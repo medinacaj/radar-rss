@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import requests
 import collect
-from events import extract_event, iso, merge_events, parse_timestamp, validate_document
+from events import extract_event, iso, merge_events, parse_timestamp, pending_breakdown, validate_document
 
 FEED_BYTE_LIMIT=8_000_000
 MAX_FEED_ENTRIES=50
@@ -100,7 +100,13 @@ def collect_document(sources,previous,now,direct_sources=()):
         if any(source['id'] in rss_ids for source in direct_sources):raise ValueError('Duplicate RSS/direct agenda source ID')
         direct_items,direct_states=event_sources.collect_sources(direct_sources,now)
         incoming.extend(direct_items);states.extend(direct_states)
-    return merge_events(previous,incoming,states,now)
+    doc=merge_events(previous,incoming,states,now)
+    if doc['pending']:
+        # Log only: where the pending items come from (never published).
+        counts,ranked=pending_breakdown(doc,{source['id'] for source in sources},{source['id'] for source in direct_sources})
+        print('Agenda, pendientes por origen: '+', '.join(f'{label}={count}' for label,count in sorted(counts.items())),file=sys.stderr)
+        print('Agenda, pendientes por fuente: '+', '.join(f'{name}={count}' for name,count in ranked),file=sys.stderr)
+    return doc
 
 
 def main(argv=None):

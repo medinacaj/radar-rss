@@ -444,6 +444,26 @@ def merge_events(previous, incoming, source_states, now, *, authoritative_detail
     return result
 
 
+def pending_breakdown(doc, rss_ids=(), direct_ids=(), top=5):
+    """Log-only counts of pending items; never published and never alters the document.
+
+    Each pending item is labelled origin/freshness/reason: origin is the RSS
+    catalog, a direct calendar, or no configured source; freshness is whether
+    this cycle saw it again (last_seen_at equals the generation) or the cache
+    only carried it over. Returns (counts, top_sources) with top_sources a list
+    of (source_name, count) so the noisiest feeds are visible.
+    """
+    counts={};by_source={}
+    for item in doc['pending']:
+        origin='directo' if item['source_id'] in direct_ids else 'rss' if item['source_id'] in rss_ids else 'sin_fuente'
+        freshness='visto_ahora' if item.get('last_seen_at')==doc['generated_at'] else 'arrastrada'
+        label=f"{origin}/{freshness}/{item.get('reason') or 'sin_motivo'}"
+        counts[label]=counts.get(label,0)+1
+        by_source[item['source_name']]=by_source.get(item['source_name'],0)+1
+    ranked=sorted(by_source.items(),key=lambda pair:(-pair[1],pair[0]))[:top]
+    return counts,ranked
+
+
 def validate_document(doc):
     """Validate an entire events-v1 payload or raise ValueError, never truncate."""
     def fail(message):raise ValueError('Invalid events document: '+message)

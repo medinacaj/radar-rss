@@ -506,6 +506,51 @@ class CollectorTests(unittest.TestCase):
             self.assertEqual(len(doc['items']),1)
             self.assertEqual(doc['sources'][0]['status'],'error')
 
+    def test_pending_breakdown_separates_origin_freshness_and_reason(self):
+        later = datetime(2026, 10, 26, 12, tzinfo=timezone.utc)
+        other = {**SOURCE, 'id': 'src2', 'name': 'Municipio'}
+        direct = {**SOURCE, 'id': 'dir1', 'name': 'Calendario oficial'}
+        carried = events.extract_event({'title': 'Concierto de primavera', 'link': 'https://cultura.example/concierto'}, SOURCE, NOW)  # pendiente de un ciclo anterior
+        previous = events.merge_events(None, [carried], [], NOW)
+        incoming = [events.extract_event({'title': 'Festival local', 'link': 'https://cultura.example/f'}, SOURCE, later),
+                    events.extract_event({'title': 'Taller de pintura', 'link': 'https://municipio.example/t'}, other, later),
+                    events.extract_event({'title': 'Feria del libro', 'link': 'https://oficial.example/l'}, direct, later),
+                    events.extract_event({'title': 'Concierto de otoño', 'link': 'https://cultura.example/c', 'summary': 'El concierto fue pospuesto.'}, SOURCE, later),
+                    events.extract_event({'title': 'Seminario', 'link': 'https://huerfano.example/s'}, {**SOURCE, 'id': 'gone', 'name': 'Retirada'}, later)]
+        doc = events.merge_events(previous, incoming, [], later)
+        before = json.dumps(doc, sort_keys=True)
+        counts, top = events.pending_breakdown(doc, {'src1', 'src2'}, {'dir1'})
+        self.assertEqual(json.dumps(doc, sort_keys=True), before)
+        self.assertEqual(sum(counts.values()), len(doc['pending']))
+        self.assertEqual(counts['rss/arrastrada/date_unverified'], 1)
+        self.assertEqual(counts['rss/visto_ahora/date_unverified'] + counts.get('rss/visto_ahora/postponed', 0), 3)
+        self.assertEqual(counts['directo/visto_ahora/date_unverified'], 1)
+        self.assertEqual(counts['sin_fuente/visto_ahora/date_unverified'], 1)
+        self.assertEqual(top[0], ('Cultura', 3))
+        self.assertEqual(len(events.pending_breakdown(doc, {'src1', 'src2'}, {'dir1'}, top=2)[1]), 2)
+        self.assertEqual(events.pending_breakdown({'pending': [], 'generated_at': events.iso(later)}), ({}, []))
+
+    def test_collector_logs_pending_origin_without_changing_the_document(self):
+        import contextlib, io
+        rss = b'<rss version="2.0"><channel><item><title>Concierto de primavera</title><link>https://cultura.example/c</link></item></channel></rss>'
+        with patch.object(collect_events, 'fetch_feed', return_value=rss), patch.object(collect_events, 'fetch_event_page', return_value=''):
+            quiet = io.StringIO()
+            with contextlib.redirect_stderr(quiet):
+                doc = collect_events.collect_document([SOURCE], None, NOW)
+        log = quiet.getvalue()
+        self.assertIn('Agenda, pendientes por origen: rss/visto_ahora/date_unverified=1', log)
+        self.assertIn('Agenda, pendientes por fuente: Cultura=1', log)
+        self.assertEqual(len(doc['pending']), 1)
+        events.validate_document(doc)
+        # Sin pendientes no se imprime nada.
+        done = {'title': 'Concierto', 'link': 'https://cultura.example/ok', 'ev_startdate': '2026-11-01'}
+        item = events.extract_event(done, SOURCE, NOW)
+        with patch.object(collect_events, 'fetch_feed', side_effect=OSError('offline')):
+            quiet = io.StringIO()
+            with contextlib.redirect_stderr(quiet):
+                collect_events.collect_document([SOURCE], events.merge_events(None, [item], [], NOW), NOW)
+        self.assertNotIn('pendientes', quiet.getvalue())
+
     def test_dated_rss_candidate_still_checks_jsonld_status_update(self):
         rss=b'<rss version="2.0" xmlns:ev="https://events.example/schema"><channel><item><title>Concierto de primavera</title><link>https://cultura.example/concierto</link><ev:startdate>2026-11-01</ev:startdate></item></channel></rss>'
         item=events.extract_event({'title':'Concierto de primavera','link':'https://cultura.example/concierto','ev_startdate':'2026-11-01'},SOURCE,NOW)
