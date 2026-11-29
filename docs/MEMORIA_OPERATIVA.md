@@ -1,5 +1,10 @@
 # Memoria operativa — Radar-RSS
 
+## Actualización 29-11-2026 — resolución de #165
+
+PR #165 cerrado sin fusionar, rama `test/sidebar-browser-contracts-20261113` y SHA `100afc385fec8c8dcdafcd1da0b46a9128504907` preservados. #170 (`e07229e3c3326a5da36c14b69139607c4e3ec406`) y #171 (`99e1baead79f0510c558ef0f63081b08325890a2`) ya están integrados. Lectura de main confirma pruebas que exigen `#topbarTools` y ausencia de `#sidebarReadingToggle` y `#sidebarReadingContent`. Los cambios de #165 introducirían contratos obsoletos; no se aplican. Sin nuevas pruebas ni despliegue. CI histórica de #171 no fue toda verde; esta decisión se basa en contrato posterior vigente, no en atribuir pruebas nuevas. Siguiente: continuar agenda, fuentes y alertas de los issues abiertos y CI vigente. #190 registra además el formulario de actualizaciones para Codex.
+
+
 Corte: **28-11-2026, America/Santiago** (contraste remoto alrededor de 09:45–10:10 locales). Revalidar GitHub al retomar; esta memoria no promete salud permanente. La sección «Actualización 28-11» manda sobre las tablas anteriores cuando difieran; estas se conservan como historia del corte del 26-11.
 
 ## Actualización 28-11 (estado real contrastado)
