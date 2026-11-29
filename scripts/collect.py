@@ -790,6 +790,8 @@ def collect(opml: Path, out: Path, days: int, workers: int, max_per_feed: int, *
             fresh_status[feed['id']] = st
             current_items.extend(items)
             print(f"[{st['state']:>5}] {feed['name'][:57]} ({st['count']})", flush=True)
+            if st['state'] == 'error' and st.get('error'):
+                print(f"         motivo: {str(st['error'])[:200]}", flush=True)
 
     merged = {}
     catalog = {source['id']: source for source in sources}
