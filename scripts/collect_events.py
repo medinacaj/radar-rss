@@ -6,12 +6,13 @@ import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import sys
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import requests
 import collect
-from events import extract_event, iso, merge_events, parse_timestamp, validate_document
+from events import extract_event, iso, merge_events, parse_timestamp, pending_breakdown, validate_document
 
 FEED_BYTE_LIMIT=8_000_000
 MAX_FEED_ENTRIES=50
@@ -68,7 +69,7 @@ def fetch_event_page(url,source):
 
 def collect_document(sources,previous,now,direct_sources=()):
     if previous is not None:validate_document(previous)
-    incoming=[];states=[];pages=0
+    incoming=[];states=[];pages=0;diagnostics={}
     for source in sources:
         state={'source_id':source['id'],'source_name':source['name'],'url':source['url'],
                'timezone':source['timezone'],'checked_at':iso(now),'status':'ok','error':None}
@@ -77,7 +78,7 @@ def collect_document(sources,previous,now,direct_sources=()):
             entries=parsed.get('entries',[])
             if parsed.get('bozo') and not entries:raise ValueError('Invalid RSS document')
             for entry in entries[:MAX_FEED_ENTRIES]:
-                item=extract_event(entry,source,now)
+                item=extract_event(entry,source,now,diagnostics=diagnostics)
                 if item is None:continue
                 # Extra page lookup only for activity candidates, never general news.
                 # A publisher may remove only the JSON-LD startDate when
@@ -90,13 +91,22 @@ def collect_document(sources,previous,now,direct_sources=()):
         except (requests.RequestException,ValueError,TypeError,OSError,KeyError) as exc:
             state['status']='error';state['error']=type(exc).__name__+': '+str(exc)[:300]
         states.append(state)
+    if diagnostics:
+        # Log only: why activity announcements stay pending (never published).
+        print('Agenda, fechas en texto: '+', '.join(f'{reason}={count}' for reason,count in sorted(diagnostics.items())),file=sys.stderr)
     if direct_sources:
         import event_sources
         rss_ids={source['id'] for source in sources}
         if any(source['id'] in rss_ids for source in direct_sources):raise ValueError('Duplicate RSS/direct agenda source ID')
         direct_items,direct_states=event_sources.collect_sources(direct_sources,now)
         incoming.extend(direct_items);states.extend(direct_states)
-    return merge_events(previous,incoming,states,now)
+    doc=merge_events(previous,incoming,states,now)
+    if doc['pending']:
+        # Log only: where the pending items come from (never published).
+        counts,ranked=pending_breakdown(doc,{source['id'] for source in sources},{source['id'] for source in direct_sources})
+        print('Agenda, pendientes por origen: '+', '.join(f'{label}={count}' for label,count in sorted(counts.items())),file=sys.stderr)
+        print('Agenda, pendientes por fuente: '+', '.join(f'{name}={count}' for name,count in ranked),file=sys.stderr)
+    return doc
 
 
 def main(argv=None):

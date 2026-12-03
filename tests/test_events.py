@@ -72,6 +72,87 @@ class EventTests(unittest.TestCase):
             self.assertIsNone(events.extract_event(self.entry(summary=summary), SOURCE, NOW)['start_date'])
         self.assertIsNone(events.extract_event(self.entry(title='Municipio informa presupuesto',summary=good['summary']),SOURCE,NOW))
 
+    def test_yearless_text_date_is_anchored_to_the_announcement(self):
+        # Anuncio del 20-11-2026: «6 de diciembre» es el próximo 6 de diciembre (16 días).
+        recent = {'published':'Fri, 20 Nov 2026 12:00:00 GMT'}
+        later = datetime(2026, 11, 21, 12, tzinfo=timezone.utc)
+        result = events.extract_event(self.entry(summary='El concierto se realizará el próximo sábado 6 de diciembre en la plaza.', **recent), SOURCE, later)
+        self.assertEqual(result['start_date'], '2026-12-06')
+        self.assertEqual(result['date_evidence']['kind'], 'text')
+        self.assertIs(result['date_evidence']['year_inferred'], True)
+        events.validate_document(events.merge_events(None, [result], [], later))
+        # El cruce de año toma la siguiente ocurrencia: un anuncio de diciembre para el 10 de enero.
+        december = {'published':'Mon, 21 Dec 2026 12:00:00 GMT'}
+        result = events.extract_event(self.entry(summary='El festival se realizará el 10 de enero.', **december), SOURCE, datetime(2026, 12, 22, tzinfo=timezone.utc))
+        self.assertEqual(result['start_date'], '2027-01-10')
+        # Un año explícito nunca se marca como deducido.
+        explicit = events.extract_event(self.entry(summary='El concierto se realizará el 6 de diciembre de 2026.', **recent), SOURCE, later)
+        self.assertNotIn('year_inferred', explicit['date_evidence'])
+
+    def test_yearless_text_date_stays_pending_without_safe_anchor(self):
+        later = datetime(2026, 11, 21, 12, tzinfo=timezone.utc)
+        summary = 'El concierto se realizará el 6 de diciembre.'
+        cases = (
+            # Sin fecha de publicación no hay referencia para el año.
+            ({'published': None}, later),
+            # Más de 90 días después del anuncio: fuera del margen.
+            ({'published':'Mon, 01 Jun 2026 12:00:00 GMT'}, later),
+        )
+        for updates, now in cases:
+            entry = {k: v for k, v in {**self.entry(summary=summary), **updates}.items() if v is not None}
+            self.assertIsNone(events.extract_event(entry, SOURCE, now)['start_date'])
+        # Sin cláusula de realización («fue anunciado») tampoco se deduce nada.
+        announced = self.entry(summary='El concierto fue anunciado el 6 de diciembre.', published='Fri, 20 Nov 2026 12:00:00 GMT')
+        self.assertIsNone(events.extract_event(announced, SOURCE, later)['start_date'])
+        # Dos fechas alternativas siguen siendo una contradicción.
+        alternative = self.entry(summary='El concierto se realizará el 6 de diciembre o el 13 de diciembre.', published='Fri, 20 Nov 2026 12:00:00 GMT')
+        self.assertIsNone(events.extract_event(alternative, SOURCE, later)['start_date'])
+        # Una fecha de publicación futura no sirve de referencia: se usa la hora actual.
+        future = self.entry(summary=summary, published='Fri, 01 Oct 2027 12:00:00 GMT')
+        self.assertEqual(events.extract_event(future, SOURCE, later)['start_date'], '2026-12-06')
+
+    def test_diagnostics_name_the_guard_that_keeps_text_dates_pending(self):
+        later = datetime(2026, 11, 21, 12, tzinfo=timezone.utc)
+        recent = {'published': 'Fri, 20 Nov 2026 12:00:00 GMT'}
+        cases = {
+            'confirmada_texto': 'El concierto se realizará el 6 de diciembre de 2026.',
+            'confirmada_ano_deducido': 'El concierto se realizará el 6 de diciembre.',
+            'sin_fecha_en_texto': 'Gran concierto de primavera para toda la familia.',
+            'fecha_sin_clausula': 'El concierto fue anunciado el 6 de diciembre.',
+            'fecha_no_inmediata': 'El concierto se realizará con entrada liberada, domingo 6 de diciembre.',
+            'contexto_inscripcion': 'La inscripción al concierto se realizará el 6 de diciembre.',
+            'alternativa': 'El concierto se realizará el 6 de diciembre o el 13 de diciembre.',
+            'negacion': 'El concierto no se realizará el 6 de diciembre.',
+        }
+        for expected, summary in cases.items():
+            with self.subTest(expected):
+                diagnostics = {}
+                entry = self.entry(summary=summary, **recent)
+                observed = events.extract_event(entry, SOURCE, later, diagnostics=diagnostics)
+                self.assertEqual(diagnostics, {expected: 1})
+                # El diagnóstico solo observa: el resultado es idéntico sin él.
+                self.assertEqual(observed, events.extract_event(entry, SOURCE, later))
+        # Sin ancla de publicación y fuera del margen se distinguen entre sí.
+        for expected, updates in (('sin_ano_sin_ancla', {'published': None}),
+                                  ('sin_ano_fuera_de_margen', {'published': 'Mon, 01 Jun 2026 12:00:00 GMT'})):
+            diagnostics = {}
+            entry = {k: v for k, v in {**self.entry(summary='El concierto se realizará el 6 de diciembre.'), **updates}.items() if v is not None}
+            events.extract_event(entry, SOURCE, later, diagnostics=diagnostics)
+            self.assertEqual(diagnostics, {expected: 1})
+        # Fechas estructuradas y titulares que no son actividades no cuentan.
+        diagnostics = {}
+        events.extract_event(self.entry(ev_startdate='2026-11-01'), SOURCE, later, diagnostics=diagnostics)
+        events.extract_event(self.entry(title='Balance económico de octubre'), SOURCE, later, diagnostics=diagnostics)
+        self.assertEqual(diagnostics, {})
+
+    def test_year_inferred_flag_is_validated(self):
+        recent = self.entry(summary='El concierto se realizará el 6 de diciembre.', published='Fri, 20 Nov 2026 12:00:00 GMT')
+        later = datetime(2026, 11, 21, 12, tzinfo=timezone.utc)
+        doc = events.merge_events(None, [events.extract_event(recent, SOURCE, later)], [], later)
+        doc['items'][0]['date_evidence']['year_inferred'] = 'sí'
+        with self.assertRaises(ValueError):
+            events.validate_document(doc)
+
     def test_malformed_dates_missing_timezone_and_reversed_ranges_pending(self):
         for values in ({'ev_startdate':'2026-02-30'}, {'ev_startdate':'11/02'},
                        {'ev_startdate':'2026-11-01','ev_enddate':'2026-10-30'}):
@@ -424,6 +505,51 @@ class CollectorTests(unittest.TestCase):
             doc=collect_events.collect_document([SOURCE],previous,NOW)
             self.assertEqual(len(doc['items']),1)
             self.assertEqual(doc['sources'][0]['status'],'error')
+
+    def test_pending_breakdown_separates_origin_freshness_and_reason(self):
+        later = datetime(2026, 10, 26, 12, tzinfo=timezone.utc)
+        other = {**SOURCE, 'id': 'src2', 'name': 'Municipio'}
+        direct = {**SOURCE, 'id': 'dir1', 'name': 'Calendario oficial'}
+        carried = events.extract_event({'title': 'Concierto de primavera', 'link': 'https://cultura.example/concierto'}, SOURCE, NOW)  # pendiente de un ciclo anterior
+        previous = events.merge_events(None, [carried], [], NOW)
+        incoming = [events.extract_event({'title': 'Festival local', 'link': 'https://cultura.example/f'}, SOURCE, later),
+                    events.extract_event({'title': 'Taller de pintura', 'link': 'https://municipio.example/t'}, other, later),
+                    events.extract_event({'title': 'Feria del libro', 'link': 'https://oficial.example/l'}, direct, later),
+                    events.extract_event({'title': 'Concierto de otoño', 'link': 'https://cultura.example/c', 'summary': 'El concierto fue pospuesto.'}, SOURCE, later),
+                    events.extract_event({'title': 'Seminario', 'link': 'https://huerfano.example/s'}, {**SOURCE, 'id': 'gone', 'name': 'Retirada'}, later)]
+        doc = events.merge_events(previous, incoming, [], later)
+        before = json.dumps(doc, sort_keys=True)
+        counts, top = events.pending_breakdown(doc, {'src1', 'src2'}, {'dir1'})
+        self.assertEqual(json.dumps(doc, sort_keys=True), before)
+        self.assertEqual(sum(counts.values()), len(doc['pending']))
+        self.assertEqual(counts['rss/arrastrada/date_unverified'], 1)
+        self.assertEqual(counts['rss/visto_ahora/date_unverified'] + counts.get('rss/visto_ahora/postponed', 0), 3)
+        self.assertEqual(counts['directo/visto_ahora/date_unverified'], 1)
+        self.assertEqual(counts['sin_fuente/visto_ahora/date_unverified'], 1)
+        self.assertEqual(top[0], ('Cultura', 3))
+        self.assertEqual(len(events.pending_breakdown(doc, {'src1', 'src2'}, {'dir1'}, top=2)[1]), 2)
+        self.assertEqual(events.pending_breakdown({'pending': [], 'generated_at': events.iso(later)}), ({}, []))
+
+    def test_collector_logs_pending_origin_without_changing_the_document(self):
+        import contextlib, io
+        rss = b'<rss version="2.0"><channel><item><title>Concierto de primavera</title><link>https://cultura.example/c</link></item></channel></rss>'
+        with patch.object(collect_events, 'fetch_feed', return_value=rss), patch.object(collect_events, 'fetch_event_page', return_value=''):
+            quiet = io.StringIO()
+            with contextlib.redirect_stderr(quiet):
+                doc = collect_events.collect_document([SOURCE], None, NOW)
+        log = quiet.getvalue()
+        self.assertIn('Agenda, pendientes por origen: rss/visto_ahora/date_unverified=1', log)
+        self.assertIn('Agenda, pendientes por fuente: Cultura=1', log)
+        self.assertEqual(len(doc['pending']), 1)
+        events.validate_document(doc)
+        # Sin pendientes no se imprime nada.
+        done = {'title': 'Concierto', 'link': 'https://cultura.example/ok', 'ev_startdate': '2026-11-01'}
+        item = events.extract_event(done, SOURCE, NOW)
+        with patch.object(collect_events, 'fetch_feed', side_effect=OSError('offline')):
+            quiet = io.StringIO()
+            with contextlib.redirect_stderr(quiet):
+                collect_events.collect_document([SOURCE], events.merge_events(None, [item], [], NOW), NOW)
+        self.assertNotIn('pendientes', quiet.getvalue())
 
     def test_dated_rss_candidate_still_checks_jsonld_status_update(self):
         rss=b'<rss version="2.0" xmlns:ev="https://events.example/schema"><channel><item><title>Concierto de primavera</title><link>https://cultura.example/concierto</link><ev:startdate>2026-11-01</ev:startdate></item></channel></rss>'
