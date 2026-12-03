@@ -1,10 +1,15 @@
-/* RadarRSS — cohesive editorial refinement, November 2026.
-   Presentation only: no changes to RSS, stored preferences, article URLs or actions. */
+/* Radar-RSS: shared presentation for the feed manager and its auxiliary views. */
 body.radar-hybrid.dimension {
   --polish-line:color-mix(in srgb,var(--line) 80%,transparent);
   --polish-shadow:0 2px 9px #101a2810,0 1px 2px #101a2808;
   --polish-shadow-hover:0 8px 25px #101a2816,0 2px 8px #101a280a;
-  --polish-radius:13px;
+  --polish-radius:14px;
+  --radar-control-radius:10px;
+  --radar-dialog-radius:20px;
+  --radar-control-border:color-mix(in srgb,var(--muted) 70%,var(--line));
+  --radar-heading-size:clamp(22px,2.4vw,30px);
+  --radar-section-size:clamp(17px,1.7vw,22px);
+  --radar-control-gap:8px;
 }
 
 /* 1. Header: a predictable one-row working area with coherent control sizes. */
@@ -122,7 +127,6 @@ body.radar-hybrid.dimension .dashboard-panel-head h2::before {
   width:3px;height:16px;margin-right:9px;box-shadow:none;
 }
 body.radar-hybrid.dimension .home-heading {margin-bottom:8px}
-body.radar-hybrid.dimension .home-heading h1 {font-size:clamp(24px,2.3vw,30px);font-weight:780}
 body.radar-hybrid.dimension .dashboard-feature-panel {margin-bottom:18px}
 
 /* 4. Compact lead story: no giant empty area below the text. */
@@ -420,4 +424,84 @@ body.radar-hybrid.dimension #dashboardView:not([hidden]) #dashboardRecent:empty:
   body.radar-hybrid.dimension :is(#dashboardFeature,#dashboardRecent,#articleGrid)>.article-card {
     border-color:CanvasText;
   }
+}
+
+/* Page titles, including the current folder in the reading workspace. */
+body.radar-hybrid.dimension :is(#dashboardTitle,#feedHeading,#agendaPageTitle,#briefingTitle) {
+  color:var(--text);
+  font:750 var(--radar-heading-size)/1.2 var(--font-ui);
+  letter-spacing:-.025em;
+  margin:0;
+  overflow-wrap:anywhere;
+}
+body.radar-hybrid.dimension.font-large {
+  --radar-heading-size:clamp(25px,2.6vw,34px);
+  --radar-section-size:clamp(19px,1.9vw,24px);
+}
+body.radar-hybrid.dimension :is(.dashboard-panel-head h2,#agendaTitle,.briefing-section-head h2) {
+  font-size:var(--radar-section-size);
+  line-height:1.35;
+  letter-spacing:-.015em;
+  overflow-wrap:anywhere;
+}
+body.radar-hybrid.dimension :is(.home-heading,.feed-reading-heading,.page-heading,.briefing-head) {
+  margin-block-end:clamp(10px,1.2vw,16px);
+}
+
+/* Shared geometry for inputs and actions. Keep semantic fills and states. */
+body.radar-hybrid.dimension :is(
+  #settingsButton,#themeToggle,#menuToggle,#searchToggle,
+  .topbar-search .search-wrap,.library-folder-actions button,
+  .agenda-controls button,.agenda-item-actions button,.agenda-filter :is(input,select),
+  .briefing-actions .briefing-button,#v12BriefingScope,
+  .setting-field :is(select,textarea),.settings-secondary,.source-row-actions button,
+  #settingsSourceSearch,#sidebarLibrarySearch,.source-filters select,
+  .library-source-folder,#sourceManagerTools>summary,
+  .reader-primary,.reader-secondary,.dialog-close,.folder-dialog-input
+) {
+  border-radius:var(--radar-control-radius);
+}
+body.radar-hybrid.dimension :is(
+  .topbar-search .search-wrap,.agenda-filter :is(input,select),
+  .setting-field :is(select,textarea),#settingsSourceSearch,#sidebarLibrarySearch,
+  #v12BriefingScope,.source-filters select,.library-source-folder,
+  .folder-dialog-input,#sourceManagerTools>summary
+) {
+  border-color:var(--radar-control-border);
+}
+body.radar-hybrid.dimension :is(.agenda-controls,.briefing-actions,.library-folder-actions,.source-portability) {
+  gap:var(--radar-control-gap);
+}
+
+/* Containers share a surface treatment without changing internal scrolling. */
+body.radar-hybrid.dimension :is(
+  .agenda-item,.agenda-calendar,.briefing-section,.radar-standalone-card,.covered-standalone-card
+) {
+  border-radius:var(--polish-radius);
+}
+body.radar-hybrid.dimension :is(
+  #settingsDialog,#articleReaderDialog,#feedHealthDialog,#aboutDialog,#shortcutsDialog,
+  #folderDialog,#librarySourceDetailsDialog
+) {
+  border-radius:var(--radar-dialog-radius);
+}
+body.radar-hybrid.dimension :is(.settings-top,.feed-health-header,.folder-dialog-top,.dialog-head) h2 {
+  line-height:1.3;
+  overflow-wrap:anywhere;
+}
+
+/* Actions reflow instead of requiring horizontal scrolling to reach Copy. */
+body.radar-hybrid.dimension .briefing-actions {
+  flex-wrap:wrap;
+  overflow:visible;
+}
+body.radar-hybrid.dimension .briefing-actions .briefing-button {
+  flex:0 1 auto;
+  min-width:0;
+  max-width:100%;
+  min-height:44px;
+  /* Switch foreground and surface together when changing theme. */
+  transition-property:transform,box-shadow;
+  white-space:normal;
+  overflow-wrap:anywhere;
 }
