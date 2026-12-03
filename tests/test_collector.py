@@ -152,7 +152,7 @@ class ReaderTests(unittest.TestCase):
     def test_collect_generates_deduplicated_static_data(self):
         import json
         import tempfile
-        from unittest.mock import patch
+        now = datetime(2026, 10, 18, 12, tzinfo=timezone.utc)
         sample = b"""<rss version='2.0'><channel><title>Test</title><item>
         <title>Noticia compartida</title><link>https://example.net/item</link>
         <description>Contenido breve</description>
@@ -165,7 +165,8 @@ class ReaderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)
             src = base / 'feeds.opml'; src.write_text(opml, encoding='utf-8')
-            with patch.object(collect, 'get_feed', return_value=sample):
+            with patch.object(collect, 'NOW', return_value=now), \
+                 patch.object(collect, 'get_feed', return_value=sample):
                 result = collect.collect(src, base / 'webdata', days=45, workers=2, max_per_feed=5)
             self.assertEqual(result['sources'], 2)
             self.assertEqual(result['articles'], 1)
