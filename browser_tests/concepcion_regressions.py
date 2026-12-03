@@ -9,7 +9,7 @@ import unittest
 from http.server import ThreadingHTTPServer
 from urllib.parse import urlsplit
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 import responsive_smoke as fixtures
 
 
@@ -67,9 +67,10 @@ class ConcepcionRegressions(unittest.TestCase):
                 self.assertTrue(manage.evaluate('(button) => document.activeElement === button'))
                 self.page.locator('#libraryFolderNav .system-folder-link').first.click()
                 heading = self.page.locator('#feedHeading')
-                self.assertEqual(heading.inner_text(), 'Inteligencia Artificial')
+                expect(heading).to_have_text('Inteligencia Artificial')
                 self.assertGreater(heading.bounding_box()['width'], 10)
                 self.page.locator('#categoryNav [data-destination="all"]').evaluate('(button) => button.click()')
+                expect(heading).to_have_text('Todas las noticias')
 
     def test_partial_latam_selection_is_completed_without_removing_concepcion(self):
         self.page.evaluate("""() => {
