@@ -98,17 +98,20 @@ jobs:
       - name: Regresiones de respaldo, Concepción y ayuda de lectura
         if: matrix.browser == 'chromium'
         run: |
-          python browser_tests/audit_regressions.py
-          python browser_tests/concepcion_regressions.py
-          python browser_tests/usability_regressions.py
-          python browser_tests/layout_regressions.py
-          python browser_tests/homepage_regressions.py
-          python browser_tests/agenda_regressions.py
-          python browser_tests/experience_regressions.py
-          python browser_tests/editorial_experience.py
-          python browser_tests/history_experience.py
-          python browser_tests/visual_comfort.py
-          python browser_tests/research_retention.py
+          python - <<'PYTEST'
+          import subprocess
+          import sys
+          suites = ("audit_regressions.py", "concepcion_regressions.py", "usability_regressions.py", "layout_regressions.py", "homepage_regressions.py", "agenda_regressions.py", "experience_regressions.py", "editorial_experience.py", "history_experience.py", "visual_comfort.py", "research_retention.py")
+          for suite in suites:
+              result = subprocess.run([sys.executable, "browser_tests/" + suite], capture_output=True, text=True)
+              print(result.stdout, end="")
+              print(result.stderr, end="", file=sys.stderr)
+              if result.returncode:
+                  detail = (result.stdout + result.stderr)[-5000:]
+                  detail = detail.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                  print(f"::error title={suite}::{detail}")
+                  sys.exit(result.returncode)
+          PYTEST
       - name: Guardar capturas para revisión
         if: always()
         uses: actions/upload-artifact@v4
