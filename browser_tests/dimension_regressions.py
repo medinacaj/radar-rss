@@ -56,6 +56,68 @@ class DimensionRegressions(unittest.TestCase):
         self.assertFalse(self.errors)
         self.context.close()
 
+    def test_shared_visual_styles_and_briefing_actions_fit(self):
+        for width in (320, 390, 1024, 1440):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({'width': width, 'height': 844})
+                for theme in ('light', 'dark'):
+                    self.page.evaluate('(theme) => setTheme(theme, true)', theme)
+                    headings = []
+                    radii = []
+                    for route, title, control in (
+                        ('inicio', '#dashboardTitle', '#settingsButton'),
+                        ('noticias', '#feedHeading', '#settingsButton'),
+                        ('agenda', '#agendaPageTitle', '.agenda-controls button'),
+                        ('resumen', '#briefingTitle', '#briefingCopy'),
+                    ):
+                        self.page.evaluate('(route) => { location.hash = route; }', route)
+                        heading = self.page.locator(title)
+                        expect(heading).to_be_visible()
+                        headings.append(heading.evaluate('n => getComputedStyle(n).fontSize'))
+                        radii.append(self.page.locator(control).first.evaluate('n => getComputedStyle(n).borderRadius'))
+                    self.assertEqual(len(set(headings)), 1, headings)
+                    self.assertEqual(len(set(radii)), 1, radii)
+                    actions = self.page.locator('.briefing-actions')
+                    self.assertTrue(actions.evaluate("""n => {
+                      const row = n.getBoundingClientRect();
+                      return n.scrollWidth <= n.clientWidth + 1 &&
+                        [...n.children].filter(a => a.getClientRects().length).every(a => {
+                          const box = a.getBoundingClientRect();
+                          return box.left >= row.left - 1 && box.right <= row.right + 1;
+                        });
+                    }"""))
+                    self.page.locator('#settingsButton').click()
+                    self.page.locator('[data-settings-tab="sources"]').click()
+                    expect(self.page.locator('#settingsSourceSearch')).to_be_visible()
+                    self.assertEqual(self.page.locator('#settingsSourceSearch').evaluate(
+                        'n => getComputedStyle(n).borderRadius'), radii[0])
+                    self.page.keyboard.press('Escape')
+
+    def test_briefing_actions_keep_contrast_during_theme_switch(self):
+        self.page.evaluate("location.hash = '#resumen'")
+        expect(self.page.locator('#briefingCopy')).to_be_visible()
+        contrast = self.page.locator('#briefingCopy').evaluate("""button => {
+          const canvas = document.createElement('canvas').getContext('2d');
+          const luminance = color => {
+            canvas.fillStyle = color;
+            canvas.fillRect(0, 0, 1, 1);
+            return [...canvas.getImageData(0, 0, 1, 1).data].slice(0,3)
+              .reduce((sum, channel, index) => {
+                const value = channel / 255;
+                return sum + [0.2126,0.7152,0.0722][index] *
+                  (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+              }, 0);
+          };
+          return ['light', 'dark', 'light'].map(theme => {
+            setTheme(theme, true);
+            const style = getComputedStyle(button);
+            const [low, high] = [luminance(style.color), luminance(style.backgroundColor)]
+              .sort((a,b) => a-b);
+            return (high + 0.05) / (low + 0.05);
+          });
+        }""")
+        self.assertGreaterEqual(min(contrast), 4.5, contrast)
+
     def test_failed_cache_upgrade_keeps_the_working_offline_reader(self):
         from cache_upgrade_fixture import check_failed_upgrade
         check_failed_upgrade(self.browser, self.server.socket.context)
