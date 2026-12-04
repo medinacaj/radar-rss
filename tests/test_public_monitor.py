@@ -1,11 +1,15 @@
 """Offline regression tests for the Pages health monitor."""
 import sys
+import io
+from contextlib import redirect_stdout
+from unittest.mock import patch
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import check_public_health
 from check_public_health import assess, MAX_ERRORS, STALE_HOURS
 
 NOW = datetime(2026, 10, 18, 13, tzinfo=timezone.utc)
@@ -24,6 +28,19 @@ class MonitorTests(unittest.TestCase):
         reports = assess(*docs(age=STALE_HOURS + 1, errors=MAX_ERRORS), NOW)
         self.assertTrue(any("sin actualizar" in x for x in reports), reports)
         self.assertTrue(any("fuentes RSS" in x for x in reports), reports)
+
+    def test_alert_output_does_not_report_a_site_outage_for_feed_health(self):
+        meta, status = docs(errors=MAX_ERRORS)
+        summary = io.StringIO()
+        with patch.object(check_public_health, "datetime") as dt, \
+             patch.object(check_public_health, "read_json", side_effect=[meta, status]), \
+             redirect_stdout(summary):
+            dt.fromisoformat.side_effect = datetime.fromisoformat
+            dt.now.return_value = NOW
+            self.assertEqual(check_public_health.main(), 1)
+        self.assertIn("Publicación de noticias:** disponible, vigente y coherente", summary.getvalue())
+        self.assertIn("Cobertura de fuentes RSS:** requiere revisión", summary.getvalue())
+        self.assertIn("5 fuentes RSS con errores", summary.getvalue())
 
     def test_names_and_causes_are_reported_without_injected_newlines(self):
         meta, status = docs(errors=MAX_ERRORS)

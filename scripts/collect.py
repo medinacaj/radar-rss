@@ -31,6 +31,7 @@ import requests
 
 from insights import independent_publishers, trending_topics, write_feeds
 from auto_sources import current_entries as current_auto_entries
+from rss_backoff import ProviderBackoff, ProviderPaused, check_provider_pause, provider_jobs
 
 # Agente identificable (convención "compatible" de lectores y buscadores) con enlace de contacto.
 AGENT = "Mozilla/5.0 (compatible; RadarRSS/1.1; +https://github.com/medinacaj/radar-rss)"
@@ -169,6 +170,7 @@ def _get_feed_once(url: str) -> bytes:
         parsed = urlsplit(target)
         if parsed.scheme not in ('https', 'http') or not parsed.hostname or not is_public_host(parsed.hostname):
             raise ValueError('Destino RSS no público / no autorizado')
+        check_provider_pause(target)
         response = requests.get(target, headers=HEADERS, stream=True, timeout=(5, 14), allow_redirects=False)
         try:
             if response.status_code in (301, 302, 303, 307, 308):
@@ -595,7 +597,7 @@ def failure_kind(exc: Exception) -> tuple[str, int | None]:
     return 'other', None
 
 
-def get_one(source: dict, now: datetime, per_feed: int) -> tuple[list[dict], dict]:
+def get_one(source: dict, now: datetime, per_feed: int, *, fetch=None) -> tuple[list[dict], dict]:
     status = {'id': source['id'], 'name': source['name'], 'category': source['category'], 'state': 'error',
               'count': 0, 'last_published_at': None, 'last_success_at': None, 'error': None}
     urls = [source['url']]
@@ -609,7 +611,7 @@ def get_one(source: dict, now: datetime, per_feed: int) -> tuple[list[dict], dic
             if source.get('is_auto'):
                 all_entries = current_auto_entries(source, now)
             else:
-                raw = get_feed(url)
+                raw = fetch(url) if fetch is not None else get_feed(url)
                 parsed = feedparser.parse(raw)
                 if not parsed.get('version') or (parsed.get('bozo') and not parsed.entries):
                     raise UnusableFeed('RSS/Atom no válido o sin datos interpretables')
@@ -630,6 +632,14 @@ def get_one(source: dict, now: datetime, per_feed: int) -> tuple[list[dict], dic
                 status['primary_error'] = failures[0]
                 status['primary_diagnostic'] = diagnostics[0]
             return items, status
+        except ProviderPaused as exc:
+            record = {'kind': 'rate_limited' if exc.attempted else 'rate_limited_deferred',
+                      'provider': exc.host, 'retry_not_before': exc.until.isoformat().replace('+00:00', 'Z')}
+            if exc.attempted:
+                record['http_status'] = 429
+            diagnostics.append(record)
+            failures.append(str(exc))
+            break
         except Exception as exc:
             kind, code = failure_kind(exc)
             diagnostic = {'kind': kind}
@@ -812,14 +822,17 @@ def collect(opml: Path, out: Path, days: int, workers: int, max_per_feed: int, *
     if not sources:
         raise ValueError('El OPML no contiene feeds utilizables.')
     prior_articles = load_json(out / 'articles.json', {}).get('items', [])
-    prior_status = {x['id']: x for x in load_json(out / 'status.json', {}).get('feeds', []) if x.get('id')}
+    status_doc = load_json(out / 'status.json', {})
+    prior_status = {x['id']: x for x in status_doc.get('feeds', []) if x.get('id')}
+    curated = [source['url'] for source in sources if not source.get('is_auto')]
+    allowed_urls = curated + [FEED_FALLBACKS[url] for url in curated if url in FEED_FALLBACKS]
+    backoff = ProviderBackoff(allowed_urls, status_doc.get('rate_limits'), NOW)
     current_items: list[dict] = []
     fresh_status: dict[str, dict] = {}
+    def fetch_source(feed):
+        return get_one(feed, now, max_per_feed, fetch=lambda url: backoff.fetch(url, get_feed))
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        pending = {pool.submit(get_one, feed, now, max_per_feed): feed for feed in sources}
-        for future in as_completed(pending):
-            feed = pending[future]
-            items, st = future.result()
+        for feed, (items, st) in provider_jobs(pool, sources, workers, fetch_source):
             old = prior_status.get(feed['id'], {})
             if not st['last_success_at']:
                 st['last_success_at'] = old.get('last_success_at')
@@ -921,7 +934,8 @@ def collect(opml: Path, out: Path, days: int, workers: int, max_per_feed: int, *
     write_json(out / 'trends.json', trending_topics(articles, now, source_catalog=sources))
     write_feeds(out.parent / 'feeds', articles, sources, now)
     write_json(out / 'status.json', {'version': 1, 'checked_at': iso(now),
-                                     'feeds': states, 'errors': sum(s['state'] == 'error' for s in states),
+                                     'feeds': states, 'rate_limits': backoff.snapshot(),
+                                     'errors': sum(s['state'] == 'error' for s in states),
                                      'stale': sum(s['state'] == 'stale' for s in states)})
     result = {'sources': len(sources), 'articles': len(articles),
               'research_articles': sum(RESEARCH_CATEGORY in item['categories'] for item in articles),

@@ -35,7 +35,7 @@ def collect_documents(fresh,cached=None,days=45,failed=False):
         root=Path(tmp);opml=root/'feeds.opml';opml.write_text(OPML)
         out=root/'data';sources=collect.parse_opml(opml)
         if cached:collect.write_json(out/'articles.json',{'items':cached(sources)})
-        def fetch(source,now,limit):
+        def fetch(source,now,limit,*,fetch=None):
             items=fresh(source) if not failed else []
             return items,dict(id=source['id'],name=source['name'],category=source['category'],
                               state='error' if failed else 'ok' if items else 'empty',count=len(items),

@@ -2,6 +2,12 @@
 
 Registro consolidado, sin reconstruir releases no demostradas. Al 26-11-2026 GitHub no mostraba releases globales. Interfaz `app.js?v=9.12.5`, caché `radar-rss-v82`.
 
+## 04-12-2026 — pausa por proveedor tras HTTP 429
+
+- Tras el [corte con 21 respuestas 429 de Google News y 29 fuentes afectadas en total](https://github.com/medinacaj/radar-rss/issues/161#issuecomment-7400290208), los RSS curados se consultan con un turno a la vez por host. Al primer 429 se detienen los siguientes intentos de ese host en la ejecución, respetando `Retry-After` (segundos/fecha HTTP, mínimo un minuto); si falta o es inválido, una hora. El estado cacheado conserva la pausa entre ciclos. Otros orígenes avanzan, priorizando los directos sobre Google News cuando compiten por turnos; sin cambiar el catálogo, los IDs o la retención.
+- El diagnóstico diferencia un 429 recibido de una consulta que no se hizo, y ambos siguen visibles y contando en la alerta de cinco. Una pausa correlacionada acreditada no equivale a cientos de fallos independientes: el guardarraíl de publicación sigue comprobando el 40 % y requiere al menos tres hosts directos con datos recién obtenidos para publicar una muestra donde la incidencia correlacionada supera ese 40 %. Si no hay suficiente cobertura, se conserva el despliegue previo.
+- La alerta separa salud de publicación y cobertura de fuentes. No hay nuevas semillas, sustituciones ni cambios a robots, al cron, ni a la política segura de ingesta AUTO.
+
 ## 04-12-2026 — triaje de fuentes y monitor RSS
 
 - [#161](https://github.com/medinacaj/radar-rss/issues/161) / [#160](https://github.com/medinacaj/radar-rss/issues/160): el colector ya no reintenta 429 ni consulta una URL alternativa tras 401/402/403/429. Cualquier respaldo configurado que se use conserva ID, atribución y error del primario. Un XML o HTML no reconocido como RSS/Atom permanece en error, distinto de un feed RSS/Atom válido sin entradas.
