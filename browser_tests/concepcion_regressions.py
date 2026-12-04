@@ -44,6 +44,45 @@ class ConcepcionRegressions(unittest.TestCase):
     def tearDown(self):
         self.context.close()
 
+    def test_opening_a_list_resets_document_scroll(self):
+        page = self.page
+        page.locator('.footer').evaluate("footer => { footer.style.minHeight = '900px'; }")
+        heading = page.locator('#feedHeading')
+        all_entries = page.locator('#categoryNav [data-destination="all"]')
+        for width in (1440, 390):
+            with self.subTest(width=width):
+                page.set_viewport_size({'width': width, 'height': 640})
+
+                def open_sidebar():
+                    if width < 950:
+                        page.locator('#menuToggle').click()
+
+                open_sidebar()
+                page.get_by_role('button', name='Nueva carpeta', exact=True).click()
+                folder = f'Lecturas {width}'
+                name = page.locator('#folderNameInput')
+                name.fill(folder)
+                name.press('Enter')
+                all_entries.click()
+                expect(heading).to_have_text('Todas las noticias')
+
+                catalog = page.locator('#libraryFolderNav .system-folder-link').first
+                personal = page.locator('#libraryFolderNav .library-folder-row .nav-link').filter(has_text=folder)
+                saved = page.locator('#categoryNav [data-mode="saved"]')
+                for control, expected in (
+                    (catalog, 'Inteligencia Artificial'),
+                    (catalog, 'Inteligencia Artificial'),
+                    (personal, folder),
+                    (all_entries, 'Todas las noticias'),
+                    (saved, 'Todas las noticias'),
+                ):
+                    page.evaluate("window.scrollTo({top: 700, behavior: 'instant'})")
+                    page.wait_for_function('() => window.scrollY >= 650')
+                    open_sidebar()
+                    control.click()
+                    expect(heading).to_have_text(expected)
+                    page.wait_for_function('() => window.scrollY === 0', timeout=2500)
+
     def test_manager_shortcuts_and_visible_folder_context(self):
         for width in (390, 1440):
             with self.subTest(width=width):

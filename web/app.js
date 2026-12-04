@@ -670,10 +670,22 @@ function initMobileNav(){
   window.addEventListener('storage',event=>{if(event.key===SIDEBAR_COLLAPSED_KEY)sync();});
   sync();
 }
+let pendingRouteScroll=null;
 function goTo(target){
   const hash=target==='home'?'#inicio':target==='all'?'#noticias':target==='briefing'?'#resumen':target==='agenda'?'#agenda':'#categoria/'+encodeURIComponent(target);
-  if(window.location.hash===hash)navigateFromHash();
-  else window.location.hash=hash;
+  navigateToRoute(hash);
+}
+function scrollToPageStart(){
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function navigateToRoute(hash){
+  if(window.location.hash===hash){
+    navigateFromHash();
+    scrollToPageStart();
+  }else{
+    pendingRouteScroll=hash;
+    window.location.hash=hash;
+  }
 }
 function decodeRouteHash(raw=window.location.hash){
   try{return decodeURIComponent(String(raw).replace(/^#/,''));}catch{return '';}
@@ -1751,7 +1763,12 @@ function initHandlers() {
   window.addEventListener('focus',()=>{if(document.visibilityState==='visible'&&Date.now()>=nextCheckAt){void refreshPublishedData();}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()>=nextCheckAt){void refreshPublishedData();}else{updateScheduleProgress();}}});
   // Resolver la función en cada cambio: library.js y features.js la amplían después de cargar app.js.
-  window.addEventListener('hashchange',()=>navigateFromHash());
+  window.addEventListener('hashchange',()=>{
+    const startAtTop=pendingRouteScroll===window.location.hash;
+    pendingRouteScroll=null;
+    navigateFromHash();
+    if(startAtTop)scrollToPageStart();
+  });
   $('feedHealthIndicator').addEventListener('click',openFeedHealth);
   $('statusDetails').addEventListener('click',openFeedHealth);
   $('statusDismiss').addEventListener('click',()=>{
@@ -1763,7 +1780,9 @@ function initHandlers() {
   $('closeFeedHealth').addEventListener('click',()=>feedHealthDialog.close());
   $('doneFeedHealth').addEventListener('click',()=>feedHealthDialog.close());
   feedHealthDialog.addEventListener('click',e=>{if(e.target===feedHealthDialog)feedHealthDialog.close();});
-  document.querySelectorAll('.mode-tab').forEach(button=>button.addEventListener('click',()=>{state.mode=button.dataset.mode;state.page=1;progressiveLoads=0;render();}));
+  document.querySelectorAll('.mode-tab').forEach(button=>button.addEventListener('click',()=>{
+    state.mode=button.dataset.mode;state.page=1;progressiveLoads=0;render();scrollToPageStart();
+  }));
   initColumnsMenu();
   document.querySelector('.view-button[data-view="list"]').addEventListener('click',()=>{
     closeColumnsMenu();
