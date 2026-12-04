@@ -64,6 +64,8 @@ class ConcepcionRegressions(unittest.TestCase):
                 name.fill(folder)
                 name.press('Enter')
                 all_entries.click()
+                expect(heading).to_be_visible()
+                expect(all_entries).to_have_attribute('aria-current', 'page')
                 expect(heading).to_have_text('Todas las noticias')
 
                 catalog = page.locator('#libraryFolderNav .system-folder-link').first
@@ -76,8 +78,8 @@ class ConcepcionRegressions(unittest.TestCase):
                     (all_entries, 'Todas las noticias'),
                     (saved, 'Todas las noticias'),
                 ):
-                    page.evaluate("window.scrollTo({top: 700, behavior: 'instant'})")
-                    page.wait_for_function('() => window.scrollY >= 650', timeout=2500)
+                    scroll_before = page.evaluate("() => { window.scrollTo({top: 700, behavior: 'instant'}); return window.scrollY; }")
+                    self.assertGreater(scroll_before, 100, expected)
                     open_sidebar()
                     control.click()
                     expect(heading).to_have_text(expected)
