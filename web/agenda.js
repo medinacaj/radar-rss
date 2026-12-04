@@ -153,7 +153,7 @@
   const dayHeading=mk('p','agenda-day-heading');dayHeading.id='agendaCalendarDayTitle';
   calendar.append(monthHeading,monthGrid,dayHeading);list.before(calendar);
   search.addEventListener('input',()=>{filters.query=search.value;paint();});
-  reset.addEventListener('click',()=>{filters.query='';search.value='';for(const key of Object.keys(selects))filters[key]='';onlySaved=false;paint();});
+  reset.addEventListener('click',()=>{filters.query='';search.value='';for(const key of Object.keys(selects))filters[key]='';pendingFilter.value='';onlySaved=false;paint();});
   function setView(view){try{restorePreferences({...exportPreferences(),view});}catch{actionStatus.textContent='No se pudo guardar la vista en este navegador.';}}
   viewList.addEventListener('click',()=>setView('list'));
   viewCalendar.addEventListener('click',()=>setView('calendar'));
@@ -191,7 +191,7 @@
     }
     const kinds=new Set(rows.map(priceKind));
     update('price',[['','Todos'],...([['free','Gratis'],['paid','De pago'],['unknown','Por confirmar']].filter(([kind])=>kinds.has(kind)))]);
-    reset.disabled=!onlySaved&&!Object.values(filters).some(Boolean);
+    reset.disabled=!onlySaved&&!pendingFilter.value&&!Object.values(filters).some(Boolean);
   }
   function toggleSaved(row){
     const saved=preferences.saved.includes(row.id)?preferences.saved.filter(id=>id!==row.id):[...preferences.saved,row.id];
