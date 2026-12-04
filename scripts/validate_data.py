@@ -3,9 +3,60 @@
 import json
 import sys
 from pathlib import Path
+from datetime import datetime
+from urllib.parse import urlsplit
 
 MAX_FAILED_SHARE=0.4
 MAX_ARTICLES=5000
+
+MIN_FRESH_DIRECT_PROVIDERS=3
+
+
+def public_feed_guard(sources, status):
+    """A known provider pause is not independent evidence of a platform outage."""
+    feeds = status.get('feeds')
+    if not isinstance(feeds, list) or not feeds:
+        raise ValueError('RSS status or sources absent')
+    catalog = {f.get('id'): f for f in sources if isinstance(f, dict) and isinstance(f.get('id'), str)}
+    limits = status.get('rate_limits')
+    def host_for(feed):
+        url = catalog.get(feed.get('id'), {}).get('url')
+        return (urlsplit(url).hostname or '').lower().rstrip('.') if isinstance(url, str) else ''
+    def limited(feed):
+        if not isinstance(limits, dict):
+            return False
+        host = host_for(feed)
+        until = limits.get(host)
+        if not host or not isinstance(until, str):
+            return False
+        try:
+            if datetime.fromisoformat(until) <= datetime.fromisoformat(status.get('checked_at', '')):
+                return False
+        except (ValueError, TypeError, OverflowError):
+            return False
+        diagnostics = feed.get('diagnostics')
+        if not isinstance(diagnostics, list) or not diagnostics or not isinstance(diagnostics[-1], dict):
+            return False
+        last = diagnostics[-1]
+        return (last.get('provider') == host and last.get('retry_not_before') == until and
+                (last.get('kind') == 'rate_limited_deferred' or
+                 (last.get('kind') == 'rate_limited' and last.get('http_status') == 429)))
+    failures = [f for f in feeds if isinstance(f, dict) and f.get('state') == 'error']
+    paused = sum(limited(f) for f in failures)
+    checked = len(feeds) - paused
+    failed = len(failures) - paused
+    if not checked or failed / checked > MAX_FAILED_SHARE:
+        raise ValueError(f'Too many independent RSS errors: {failed}/{checked}; keeping previous deploy')
+    if paused and len(failures) / len(feeds) > MAX_FAILED_SHARE:
+        fresh_direct = {host_for(f) for f in feeds if isinstance(f, dict) and f.get('state') == 'ok'
+                        and f.get('last_success_at') and f['last_success_at'] == status.get('checked_at')
+                        and isinstance(f.get('count'), int) and f['count'] > 0
+                        and catalog.get(f.get('id'), {}).get('is_radar') is False
+                        and host_for(f) not in ('', 'news.google.com')}
+        if len(fresh_direct) < MIN_FRESH_DIRECT_PROVIDERS:
+            raise ValueError('Provider pause without enough independent fresh direct feeds; keeping previous deploy')
+    return len(failures), paused
+
 
 def check(root):
     def load(name):
@@ -40,14 +91,13 @@ def check(root):
     feed_dir=root.parent/'feeds'
     if not (feed_dir/'mas-cubierto.xml').is_file():
         raise ValueError('Output RSS feeds missing')
-    feeds=load('status.json').get('feeds')
-    if not load('sources.json').get('sources') or not feeds:
+    status=load('status.json')
+    sources=load('sources.json').get('sources')
+    if not isinstance(sources,list) or not sources:
         raise ValueError('RSS status or sources absent')
-    failed=sum(1 for x in feeds if isinstance(x,dict) and x.get('state')=='error')
-    if failed/len(feeds)>MAX_FAILED_SHARE:
-        # Una caída masiva suele ser un problema de red de GitHub, no de los medios:
-        # se conserva la publicación anterior en vez de mostrar un estado alarmante.
-        raise ValueError(f'Too many RSS errors: {failed}/{len(feeds)}; keeping previous deploy')
+    if status.get('checked_at',meta.get('generated_at')) != meta.get('generated_at'):
+        raise ValueError('RSS status generation differs from news')
+    failed, paused = public_feed_guard(sources, status)
     if meta.get('events_version') != 1:
         raise ValueError('Agenda manifest absent')
     from events import validate_document
@@ -55,7 +105,7 @@ def check(root):
     if agenda['generated_at'] != meta['generated_at']:
         raise ValueError('Agenda generation differs from news')
     print('Agenda validated:', len(agenda['items']), 'events', len(agenda['pending']), 'pending')
-    print('JSON validated:' ,len(ids),'articles',len(names),'archive shards',failed,'RSS errors')
+    print('JSON validated:' ,len(ids),'articles',len(names),'archive shards',failed,'RSS errors, including',paused,'correlated provider limits')
 
 if __name__=='__main__':
     check(Path(sys.argv[1] if len(sys.argv)>1 else 'web/data'))
