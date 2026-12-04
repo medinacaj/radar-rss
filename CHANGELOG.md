@@ -2,6 +2,11 @@
 
 Registro consolidado, sin reconstruir releases no demostradas. Al 26-11-2026 GitHub no mostraba releases globales. Interfaz `app.js?v=9.12.5`, caché `radar-rss-v82`.
 
+## 04-12-2026 — anuncios y cambios de Agenda
+
+- La agenda conserva anuncios sin fecha, aplazadas y canceladas en una lista separada, filtrable por estado. Se muestran primero los anuncios más recientes, por fecha del anuncio o primera observación; nunca se usa esa fecha como fecha del evento.
+- La sección plegada no monta tarjetas. Al abrir muestra hasta 12 y permite seguir por grupos, devolviendo el foco al primer anuncio añadido. IDs, filtros, guardadas e histórico intactos; anuncios y cancelaciones siguen fuera del calendario y del archivo .ics. Caché de interfaz v87.
+
 ## 04-12-2026 — pausa por proveedor tras HTTP 429
 
 - Tras el [corte con 21 respuestas 429 de Google News y 29 fuentes afectadas en total](https://github.com/medinacaj/radar-rss/issues/161#issuecomment-7400290208), los RSS curados se consultan con un turno a la vez por host. Al primer 429 se detienen los siguientes intentos de ese host en la ejecución, respetando `Retry-After` (segundos/fecha HTTP, mínimo un minuto); si falta o es inválido, una hora. El estado cacheado conserva la pausa entre ciclos. Otros orígenes avanzan, priorizando los directos sobre Google News cuando compiten por turnos; sin cambiar el catálogo, los IDs o la retención.

@@ -206,6 +206,43 @@ class AgendaToolsRegressions(unittest.TestCase):
         expect(self.rows()).to_have_count(0)
         expect(self.page.locator('#agendaSavedOnly')).to_be_focused()
 
+    def test_pending_announcements_render_on_open_paginate_and_filter_without_export(self):
+        self.page.set_viewport_size({'width': 390, 'height': 850})
+        for number in range(1, 15):
+            self.payload['pending'].append(event(
+                f'anuncio-{number:02}', None, timezone=None, date_evidence=None,
+                reason='date_unverified', announced_at=f'2026-10-{number+10:02}T12:00:00Z'))
+        self.open()
+        summary = self.page.locator('#agendaPending > summary')
+        pending_rows = self.page.locator('#agendaPendingList > li')
+        expect(summary).to_contain_text('(17)')
+        expect(pending_rows).to_have_count(0)
+        summary.press('Enter')
+        expect(pending_rows).to_have_count(12)
+        expect(pending_rows.first).to_have_attribute('data-event-id', 'anuncio-14')
+        expect(pending_rows.first.locator('.agenda-date')).to_have_text('Fecha por confirmar')
+        expect(self.page.locator('#agendaPendingCount')).to_contain_text('12 de 17')
+        more = self.page.locator('#agendaPendingMore')
+        more.press('Enter')
+        expect(pending_rows).to_have_count(17)
+        expect(self.page.locator('#agendaPendingList [data-event-id="anuncio-02"] a')).to_be_focused()
+        expect(more).to_be_hidden()
+        self.page.locator('#agendaPendingState').select_option('cancelled')
+        expect(pending_rows).to_have_count(1)
+        expect(pending_rows.first).to_have_attribute('data-event-id', 'cancelado')
+        expect(pending_rows.first).to_have_attribute('data-agenda-state', 'cancelled')
+        expect(self.page.locator('#agendaPendingList [data-agenda-export]')).to_have_count(0)
+        expect(self.page.locator('#agendaList [data-event-id="cancelado"]')).to_have_count(0)
+        self.page.locator('#agendaPendingState').select_option('unverified')
+        expect(pending_rows).to_have_count(12)
+        expect(self.page.locator('#agendaPendingCount')).to_contain_text('12 de 15')
+        self.page.locator('#agendaResetFilters').click()
+        expect(self.page.locator('#agendaPendingState')).to_have_value('')
+        expect(self.page.locator('#agendaPendingCount')).to_contain_text('12 de 17')
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+        summary.press('Enter')
+        expect(pending_rows).to_have_count(0)
+
     def test_pending_and_cancelled_saved_items_never_enter_calendar_or_ics(self):
         # Saving changes must never turn pending/cancelled rows into active dates.
         self.open()
