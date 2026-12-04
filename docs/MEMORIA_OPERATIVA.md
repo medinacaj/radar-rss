@@ -1,5 +1,22 @@
 # Memoria operativa — Radar-RSS
 
+## Actualización 04-12-2026 — integración y pendientes
+
+**Producto.** Radar-RSS es un gestor y lector RSS/Atom. Suscripciones, carpetas y seguimiento de lectura son el flujo principal. Inicio, Resumen y Agenda son vistas complementarias.
+
+| Área | Estado verificado al mediodía en Santiago |
+|---|---|
+| Publicación | GitHub Pages sirve `app.js?v=9.12.7` y caché `radar-rss-v86`. El [último ciclo programado](https://github.com/medinacaj/radar-rss/actions/runs/47292686386) generó la edición a las 04:52 del 04-12 (07:52:26 UTC). Son 443 fuentes y 5.000 artículos. |
+| Cobertura RSS | El informe de esa edición muestra 1 respuesta 429 de Google Noticias, 206 consultas aplazadas por la pausa del mismo proveedor y 7 errores directos. La pausa mínima venció a las 05:53. El workflow sigue activo, sin una nueva ejecución programada registrada en este corte. [#161](https://github.com/medinacaj/radar-rss/issues/161) · [Estado público](https://medinacaj.github.io/radar-rss/data/status.json) |
+| Próxima integración | [#205](https://github.com/medinacaj/radar-rss/pull/205) reúne Agenda, diagnóstico de RSS y AUTO, búsqueda móvil con `/`, agrupación que conserva las fuentes acreditadas y ajuste del titular por ancho. 444 pruebas Python, suites Node y regresiones locales de navegador aprobadas. Verificar el CI del SHA final y observar el ciclo programado de #161 antes de fusionar. El despliegue por `push` genera otra recopilación. |
+| Interfaz | En producción, Chromium a 1440 y 390 px confirmó vuelta al inicio al abrir Chile e IA. Las primeras doce tarjetas medidas comparten dimensiones en varias columnas. En una columna comparten ancho y la altura se adapta al contenido. [#129](https://github.com/medinacaj/radar-rss/issues/129) · [#131](https://github.com/medinacaj/radar-rss/issues/131) |
+| AUTO | [#184](https://github.com/medinacaj/radar-rss/pull/184) está integrado. Las once semillas se rechazaron por reglas explícitas de robots en la revisión del 03-12. Cero altas verificadas. Cualquier nueva semilla requiere medir acceso, cobertura y ruido. [Registro público](https://medinacaj.github.io/radar-rss/data/discovered-sources.json) |
+| Accesibilidad y administración | [#200](https://github.com/medinacaj/radar-rss/pull/200) incorporó el protocolo físico. [#191](https://github.com/medinacaj/radar-rss/pull/191) se cerró como duplicado del formulario de #190. Siguen pendientes la validación en dispositivos/lectores reales de #31 y la evidencia de derechos, protección de `main` y métricas de campo de #177. No se identificó staging desplegado. |
+| Curación | En la edición anterior al despliegue de #205 hay 120 coincidencias heurísticas de titulares. La revisión de 15 ejemplos encontró destinos intermediados que impiden confirmar equivalencia a partir de esos datos. Se detectaron dos entradas de MuyComputerPRO que solo difieren por `/` al final del RSS y conservan IDs distintos. Verificar equivalencia y preferencias antes de cambiar el catálogo. [#32](https://github.com/medinacaj/radar-rss/issues/32) |
+| Fuentes y recuperación | [#160](https://github.com/medinacaj/radar-rss/issues/160) requiere alternativas oficiales verificadas. En [#127](https://github.com/medinacaj/radar-rss/issues/127) el radar de ElevenLabs ya está en IA, con dos artículos y ninguno sobre vídeo en esta edición. Se restauraron 5.000 artículos y 443 fuentes en local desde un artefacto real. [Evidencia de recuperación](https://github.com/medinacaj/radar-rss/issues/177#issuecomment-7408422704) |
+
+En la siguiente sesión, revalidar GitHub y Pages antes de dar por cerrado un pendiente. Las secciones siguientes conservan el historial de cortes anteriores.
+
 ## Actualización 29-11-2026 — resolución de #165
 
 PR #165 cerrado sin fusionar, rama `test/sidebar-browser-contracts-20261113` y SHA `100afc385fec8c8dcdafcd1da0b46a9128504907` preservados. #170 (`e07229e3c3326a5da36c14b69139607c4e3ec406`) y #171 (`99e1baead79f0510c558ef0f63081b08325890a2`) ya están integrados. Lectura de main confirma pruebas que exigen `#topbarTools` y ausencia de `#sidebarReadingToggle` y `#sidebarReadingContent`. Los cambios de #165 introducirían contratos obsoletos; no se aplican. Sin nuevas pruebas ni despliegue. CI histórica de #171 no fue toda verde; esta decisión se basa en contrato posterior vigente, no en atribuir pruebas nuevas. Siguiente: continuar agenda, fuentes y alertas de los issues abiertos y CI vigente. #190 registra además el formulario de actualizaciones para Codex.
