@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 import sys
@@ -86,6 +87,50 @@ class FeedFallbackTests(TestCase):
         self.assertIn("404", status["error"])
         self.assertIn("403", status["error"])
         self.assertNotIn("fallback_used", status)
+
+    def test_explicit_denial_never_attempts_alternate_and_keeps_original_diagnosis(self):
+        source = {"id": "stable", "name": "Publisher", "category": "Business",
+                  "url": "https://emprendedores.es/feed/", "is_radar": False}
+        for code, reason in ((401, "access_restricted"), (402, "payment_required"),
+                             (403, "access_restricted"), (429, "rate_limited")):
+            with self.subTest(code=code):
+                error = collect.requests.HTTPError(str(code), response=SimpleNamespace(status_code=code))
+                with patch.object(collect, "get_feed", side_effect=error) as fetch:
+                    items, status = collect.get_one(source, NOW, 10)
+                fetch.assert_called_once_with(source["url"])
+                self.assertEqual(items, [])
+                self.assertEqual(status["id"], "stable")
+                self.assertEqual(status["state"], "error")
+                self.assertIn(str(code), status["error"])
+                self.assertEqual(status["diagnostics"], [{"kind": reason, "http_status": code}])
+
+    def test_non_feed_xml_is_not_a_successfully_empty_feed(self):
+        source = {"id": "stable", "name": "Publisher", "category": "Technology",
+                  "url": "https://publisher.example/rss", "is_radar": False}
+        for raw in (b"<html><body>Unavailable</body></html>", b"<response><item>not news</item></response>",
+                    b"<rss><channel><bad></channel>"):
+            with self.subTest(raw=raw), patch.object(collect, "get_feed", return_value=raw):
+                items, status = collect.get_one(source, NOW, 10)
+                self.assertEqual(items, [])
+                self.assertEqual(status["state"], "error")
+                self.assertIsNone(status["last_success_at"])
+                self.assertEqual(status["diagnostics"], [{"kind": "invalid_feed"}])
+        empty_feeds = (b'<rss version="2.0"><channel><title>Empty</title></channel></rss>',
+                       b'<feed xmlns="http://www.w3.org/2005/Atom"><title>Empty</title></feed>')
+        for raw in empty_feeds:
+            with self.subTest(raw=raw), patch.object(collect, "get_feed", return_value=raw):
+                items, status = collect.get_one(source, NOW, 10)
+                self.assertEqual(items, [])
+                self.assertEqual(status["state"], "empty")
+                self.assertEqual(status["last_success_at"], collect.iso(NOW))
+                self.assertNotIn("diagnostics", status)
+
+    def test_failure_kind_distinguishes_network_timeout_from_other_http_status(self):
+        self.assertEqual(collect.failure_kind(collect.requests.ConnectTimeout()), ("timeout", None))
+        self.assertEqual(collect.failure_kind(collect.requests.ConnectionError()), ("network_error", None))
+        for status, category in ((410, "not_found"), (503, "upstream_error")):
+            error = collect.requests.HTTPError(response=SimpleNamespace(status_code=status))
+            self.assertEqual(collect.failure_kind(error), (category, status))
 
     def test_unlisted_source_still_reports_error_without_fetching_another_host(self):
         source = {"id": "stable", "name": "Publisher", "category": "Technology",

@@ -52,6 +52,15 @@ class ReaderTests(unittest.TestCase):
         finally:
             collect._get_feed_once, collect.RETRY_WAIT_SECONDS = original, wait
 
+    def test_rate_limit_does_not_repeat_request_or_sleep(self):
+        error = collect.requests.HTTPError("429", response=SimpleNamespace(status_code=429))
+        with patch.object(collect, '_get_feed_once', side_effect=error) as fetch, \
+             patch.object(collect.time, 'sleep') as sleep:
+            with self.assertRaises(collect.requests.HTTPError):
+                collect.get_feed('https://example.com/feed')
+            fetch.assert_called_once_with('https://example.com/feed')
+            sleep.assert_not_called()
+
     def test_retry_uses_bounded_jitter(self):
         calls = []
         def fail_once(url):

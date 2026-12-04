@@ -39,7 +39,8 @@ MAX_BYTES = 8_000_000
 HEADERS = {"User-Agent": AGENT,
            "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.6",
            "Accept-Language": "es-CL,es;q=0.9,en;q=0.7"}
-RETRY_STATUS = {429, 500, 502, 503, 504}
+RETRY_STATUS = {500, 502, 503, 504}
+STOP_FALLBACK_STATUS = {401, 402, 403, 429}
 # Public syndication alternatives, independent of OPML identities and catalog
 # snapshots. Never override a publisher feed while it responds successfully.
 FEED_FALLBACKS = {
@@ -148,7 +149,7 @@ def is_public_host(host: str) -> bool:
 
 
 def get_feed(url: str) -> bytes:
-    """Descarga con un reintento ante errores transitorios (429, 5xx, red)."""
+    """Reintenta una vez ante fallos transitorios, nunca ante un 429."""
     try:
         return _get_feed_once(url)
     except requests.HTTPError as exc:
@@ -567,6 +568,33 @@ def make_item(entry, source: dict, now: datetime) -> dict | None:
     }
 
 
+class UnusableFeed(ValueError):
+    """A response without an interpretable RSS or Atom document."""
+
+
+def failure_kind(exc: Exception) -> tuple[str, int | None]:
+    if isinstance(exc, requests.HTTPError) and exc.response is not None:
+        code = exc.response.status_code
+        if code == 429:
+            return 'rate_limited', code
+        if code == 402:
+            return 'payment_required', code
+        if code in (401, 403):
+            return 'access_restricted', code
+        if code in (404, 410):
+            return 'not_found', code
+        if code in RETRY_STATUS:
+            return 'upstream_error', code
+        return 'http_error', code
+    if isinstance(exc, requests.Timeout):
+        return 'timeout', None
+    if isinstance(exc, requests.ConnectionError):
+        return 'network_error', None
+    if isinstance(exc, UnusableFeed):
+        return 'invalid_feed', None
+    return 'other', None
+
+
 def get_one(source: dict, now: datetime, per_feed: int) -> tuple[list[dict], dict]:
     status = {'id': source['id'], 'name': source['name'], 'category': source['category'], 'state': 'error',
               'count': 0, 'last_published_at': None, 'last_success_at': None, 'error': None}
@@ -575,6 +603,7 @@ def get_one(source: dict, now: datetime, per_feed: int) -> tuple[list[dict], dic
     if alternate and alternate != source['url'] and not source.get('is_auto'):
         urls.append(alternate)
     failures = []
+    diagnostics = []
     for index, url in enumerate(urls):
         try:
             if source.get('is_auto'):
@@ -582,8 +611,8 @@ def get_one(source: dict, now: datetime, per_feed: int) -> tuple[list[dict], dic
             else:
                 raw = get_feed(url)
                 parsed = feedparser.parse(raw)
-                if parsed.get('bozo') and not parsed.entries:
-                    raise ValueError('RSS/Atom no válido o sin datos interpretables')
+                if not parsed.get('version') or (parsed.get('bozo') and not parsed.entries):
+                    raise UnusableFeed('RSS/Atom no válido o sin datos interpretables')
                 all_entries = parsed.entries
             entries = list(all_entries[:per_feed])
             items = [r for e in entries if (r := make_item(e, source, now)) is not None]
@@ -599,12 +628,21 @@ def get_one(source: dict, now: datetime, per_feed: int) -> tuple[list[dict], dic
             if index:
                 status['fallback_used'] = True
                 status['primary_error'] = failures[0]
+                status['primary_diagnostic'] = diagnostics[0]
             return items, status
         except Exception as exc:
-            # Never hide either failure. A 403 remains a 403 unless an
-            # explicitly configured public alternate RSS feed succeeds.
+            kind, code = failure_kind(exc)
+            diagnostic = {'kind': kind}
+            if code is not None:
+                diagnostic['http_status'] = code
+            diagnostics.append(diagnostic)
             failures.append(f'{type(exc).__name__}: {str(exc)[:150]}')
+            # An explicitly denied primary is not a reason to try a different
+            # hostname or feed. Preserve the original error for human review.
+            if code in STOP_FALLBACK_STATUS:
+                break
     status['error'] = ' | '.join(failures)[:320]
+    status['diagnostics'] = diagnostics
     return [], status
 
 

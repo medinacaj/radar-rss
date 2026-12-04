@@ -83,4 +83,4 @@ def parse(payload):
         for media in children(el,'enclosure'):
             entry['links'].append({'href':media.attrib.get('url'),'type':media.attrib.get('type','')})
         entries.append(entry)
-    return Result(bozo=False, entries=entries)
+    return Result(bozo=False, entries=entries, version=mode)
