@@ -80,9 +80,11 @@ def main():
                 assert card.locator('.article-title a').evaluate('n=>getComputedStyle(n).color')==before
                 expect(card.locator('.experience-read-state')).to_have_text('Leída')
                 assert card.evaluate('n=>getComputedStyle(n).opacity')=='1'
-                # Same-row cards stretch to a consistent height, with auto rows intact.
+                # Multiple columns use equal rows, while one column keeps natural heights.
                 assert page.locator('#articleGrid').evaluate('n=>getComputedStyle(n).alignItems')=='stretch'
-                assert page.locator('#articleGrid').evaluate('n=>getComputedStyle(n).gridAutoRows')=='auto'
+                auto_rows=page.locator('#articleGrid').evaluate('n=>getComputedStyle(n).gridAutoRows')
+                columns=int(page.locator('body').get_attribute('data-effective-columns'))
+                assert auto_rows==('1fr' if columns>1 else 'auto')
                 assert card.locator('.article-content').evaluate('n=>parseFloat(getComputedStyle(n).paddingTop)')<=16
                 for button in card.locator('.article-actions button').all():
                     box=button.bounding_box();assert box['width']>=44 and box['height']>=44
