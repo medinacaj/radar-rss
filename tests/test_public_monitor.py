@@ -40,14 +40,60 @@ class MonitorTests(unittest.TestCase):
             self.assertEqual(check_public_health.main(), 1)
         self.assertIn("Publicación de noticias:** disponible, vigente y coherente", summary.getvalue())
         self.assertIn("Cobertura de fuentes RSS:** requiere revisión", summary.getvalue())
-        self.assertIn("5 fuentes RSS con errores", summary.getvalue())
+        self.assertIn("5 fuentes RSS contabilizadas para la alerta", summary.getvalue())
+
+    def test_report_separates_214_flagged_feeds_without_changing_trigger(self):
+        meta, status = docs()
+        deferred = {"kind": "rate_limited_deferred", "provider": "news.google.com"}
+        actual = {"kind": "rate_limited", "provider": "news.google.com", "http_status": 429}
+        status["feeds"] = (
+            [{"state": "error", "diagnostics": [deferred]}] * 206
+            + [{"state": "error", "name": "Google con 429", "diagnostics": [actual]}]
+            + [{"state": "error", "name": "Fallo de fuente", "diagnostics": [{"kind": "timeout"}]}] * 7
+        )
+        reports = assess(meta, status, NOW)
+        self.assertIn("214 fuentes RSS contabilizadas para la alerta (umbral 5): "
+                      "8 con fallo registrado tras un intento, 206 diferidas sin intento, "
+                      "0 sin diagnóstico concluyente.", reports)
+        self.assertIn("news.google.com: 1 respuestas HTTP 429, 206 consultas en pausa sin solicitar.", reports)
+        self.assertTrue(any("Google con 429" in line for line in reports[3:11]))
+        self.assertTrue(any("Fallo de fuente" in line for line in reports[3:11]))
+        self.assertEqual(len(reports[3:]), 12)
+
+    def test_deferred_only_still_counts_at_the_same_alert_threshold(self):
+        deferred = {"state": "error", "diagnostics": [{"kind": "rate_limited_deferred"}]}
+        for count, expected in ((MAX_ERRORS - 1, 0), (MAX_ERRORS, 1)):
+            with self.subTest(count=count):
+                meta, status = docs()
+                status["feeds"] = [deferred] * count + [{"state": "ok"}]
+                summary = io.StringIO()
+                with patch.object(check_public_health, "datetime") as dt, \
+                     patch.object(check_public_health, "read_json", side_effect=[meta, status]), \
+                     redirect_stdout(summary):
+                    dt.fromisoformat.side_effect = datetime.fromisoformat
+                    dt.now.return_value = NOW
+                    self.assertEqual(check_public_health.main(), expected)
+                if expected:
+                    self.assertIn("0 con fallo registrado tras un intento, 5 diferidas sin intento", summary.getvalue())
+
+    def test_legacy_malformed_and_mixed_attempts_are_not_mislabeled_as_deferred(self):
+        meta, status = docs(errors=MAX_ERRORS)
+        deferred = {"kind": "rate_limited_deferred"}
+        status["feeds"][0]["diagnostics"] = [{"kind": "timeout"}, deferred]
+        status["feeds"][1]["diagnostics"] = [{"kind": ["malformed"]}, deferred]
+        status["feeds"][2]["diagnostics"] = [None]
+        status["feeds"][3]["diagnostics"] = [deferred]
+        # Fifth entry is a legacy record with no diagnostics.
+        reports = assess(meta, status, NOW)
+        self.assertIn("1 con fallo registrado tras un intento, 1 diferidas sin intento, "
+                      "3 sin diagnóstico concluyente.", reports[0])
 
     def test_names_and_causes_are_reported_without_injected_newlines(self):
         meta, status = docs(errors=MAX_ERRORS)
         status["feeds"][0].update(name="Fuente Prueba", error="HTTP 403\nALERTA falsa")
         alerts = assess(meta, status, NOW)
         self.assertTrue(any("Fuente Prueba: HTTP 403 ALERTA falsa" in x for x in alerts), alerts)
-        self.assertTrue(any("fuentes RSS con errores" in x for x in alerts), alerts)
+        self.assertTrue(any("fuentes RSS contabilizadas para la alerta" in x for x in alerts), alerts)
         self.assertEqual(len(alerts), MAX_ERRORS + 1, alerts)
 
     def test_traces_each_attempt_without_hiding_the_original_error(self):
