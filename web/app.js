@@ -1798,12 +1798,12 @@ function initHandlers() {
   });
   // En móvil el buscador se despliega bajo la barra para no ocupar espacio fijo.
   $('searchToggle').addEventListener('pointerdown',e=>e.preventDefault());
-  $('searchToggle').addEventListener('click',()=>{
-    const open=!document.body.classList.contains('search-open');
+  function setSearchOpen(open){
     document.body.classList.toggle('search-open',open);
     $('searchToggle').setAttribute('aria-expanded',String(open));
     if(open)$('searchInput').focus();
-  });
+  }
+  $('searchToggle').addEventListener('click',()=>setSearchOpen(!document.body.classList.contains('search-open')));
   $('searchInput').addEventListener('blur',()=>{
     if(!$('searchInput').value.trim()){document.body.classList.remove('search-open');$('searchToggle').setAttribute('aria-expanded','false');}
   });
@@ -1820,6 +1820,14 @@ function initHandlers() {
   $('closeAbout').addEventListener('click',()=>dialog.close()); $('dialogAccept').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{if(e.target === dialog) dialog.close();});
   initSettingsHandlers();
-  document.addEventListener('keydown',e=>{if(e.key==='/' && !e.ctrlKey && !e.metaKey && !e.altKey && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName) && !document.querySelector('dialog[open]') && !document.body.classList.contains('nav-open')){e.preventDefault();$('searchInput').focus();}});
+  document.addEventListener('keydown',e=>{
+    const focused=document.activeElement;
+    if(e.defaultPrevented||e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||
+       ['INPUT','TEXTAREA','SELECT'].includes(focused?.tagName)||focused?.isContentEditable||
+       document.querySelector('dialog[open]')||document.body.classList.contains('nav-open'))return;
+    e.preventDefault();
+    if($('searchToggle').getClientRects().length)setSearchOpen(true);
+    else $('searchInput').focus();
+  });
 }
 hydrateIcons(); initHandlers(); updateScheduleProgress(); boot();

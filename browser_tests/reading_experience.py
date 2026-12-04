@@ -55,7 +55,18 @@ def exercise(browser, base, width):
     try:
         page.goto(base + '#noticias', wait_until='networkidle')
         expect(page.locator('#articleGrid .article-card')).to_have_count(18)
+        # The announced slash shortcut opens the collapsed mobile search before
+        # moving focus. On wider layouts it focuses the already visible field.
+        page.locator('#themeToggle').focus()
+        page.keyboard.press('/')
+        search = page.get_by_role('searchbox', name='Buscar en todas las noticias')
+        expect(search).to_be_visible()
+        expect(search).to_be_focused()
         if width <= 640:
+            expect(page.locator('#searchToggle')).to_have_attribute('aria-expanded', 'true')
+        page.locator('#themeToggle').focus()
+        if width <= 640:
+            expect(page.locator('#searchToggle')).to_have_attribute('aria-expanded', 'false')
             expect(page.locator('#sourceSelect')).not_to_be_visible()
             page.locator('#feedFiltersToggle').click()
         else:
