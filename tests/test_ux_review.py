@@ -133,6 +133,8 @@ class UxReviewTests(unittest.TestCase):
         script = '\n'.join([
             "const mk=()=>({});",
             js_function(self.app, 'ageDate'),
+            js_function(self.app, 'providerPauseDiagnostic'),
+            js_function(self.app, 'providerPauseTiming'),
             js_function(self.app, 'friendlyFeedProblem'),
             "const now=Date.now(),ago=m=>new Date(now-m*60000).toISOString();",
             "console.log(JSON.stringify({",
