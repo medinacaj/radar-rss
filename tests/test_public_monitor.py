@@ -33,6 +33,25 @@ class MonitorTests(unittest.TestCase):
         self.assertTrue(any("fuentes RSS con errores" in x for x in alerts), alerts)
         self.assertEqual(len(alerts), MAX_ERRORS + 1, alerts)
 
+    def test_traces_each_attempt_without_hiding_the_original_error(self):
+        meta, status = docs(errors=MAX_ERRORS)
+        status["feeds"][0].update(name="Medio", error="HTTP 404 | HTML",
+                                 diagnostics=[{"kind": "not_found"}, {"kind": "invalid_feed"}])
+        status["feeds"][1]["diagnostics"] = [{"kind": ["malformed"]}]
+        reports = assess(meta, status, NOW)
+        self.assertEqual(len(reports), MAX_ERRORS + 1)
+        self.assertIn("  Medio [fuente no encontrada; RSS/Atom inválido]: HTTP 404 | HTML", reports)
+
+    def test_fresh_but_mismatched_generations_are_not_marked_healthy(self):
+        meta, status = docs()
+        status["checked_at"] = (NOW - timedelta(hours=2)).isoformat()
+        self.assertEqual(assess(meta, status, NOW), [
+            "Noticias y diagnóstico RSS no corresponden a la misma generación."
+        ])
+        # Same instant, different timezone syntax is a valid generation.
+        status["checked_at"] = (NOW - timedelta(hours=1)).astimezone(timezone(timedelta(hours=-3))).isoformat()
+        self.assertEqual(assess(meta, status, NOW), [])
+
     def test_superseded_deploy_does_not_trigger_false_alarm(self):
         self.assertEqual(assess(*docs(), NOW, 'cancelled'), [])
         self.assertEqual(assess(*docs(), NOW, 'skipped'), [])

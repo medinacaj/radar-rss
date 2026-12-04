@@ -11,6 +11,18 @@ from site_config import DATA_URL
 BASE = DATA_URL
 STALE_HOURS = 18
 MAX_ERRORS = 5
+RSS_REASONS = {
+    "access_restricted": "acceso restringido",
+    "payment_required": "pago requerido",
+    "rate_limited": "límite de solicitudes",
+    "not_found": "fuente no encontrada",
+    "upstream_error": "error del servidor de origen",
+    "http_error": "error HTTP",
+    "timeout": "tiempo de espera agotado",
+    "network_error": "error de conexión",
+    "invalid_feed": "RSS/Atom inválido",
+    "other": "otro error",
+}
 
 def read_json(name: str) -> dict:
     request = Request(BASE + name, headers={"User-Agent": "RadarRSS-HealthWatch/1.0", "Cache-Control": "no-cache"})
@@ -37,6 +49,8 @@ def assess(meta: dict, status: dict, now: datetime, deploy_conclusion: str = "")
     except (ValueError, TypeError):
         warnings.append("La fecha de actualización del sitio no es válida.")
         return warnings
+    if created != measured:
+        warnings.append("Noticias y diagnóstico RSS no corresponden a la misma generación.")
     for key, dt in (("Noticias", created), ("Diagnóstico RSS", measured)):
         age = (now - dt).total_seconds() / 3600
         if age > STALE_HOURS:
@@ -59,7 +73,15 @@ def assess(meta: dict, status: dict, now: datetime, deploy_conclusion: str = "")
                 name = str(feed.get("name") or feed.get("id") or "Fuente sin nombre")
                 cause = str(feed.get("error") or "sin detalle")
                 clean = lambda value, limit: " ".join(value.split())[:limit]
-                warnings.append(f"  {clean(name, 70)}: {clean(cause, 130)}")
+                kinds = feed.get("diagnostics")
+                labels = []
+                if isinstance(kinds, list):
+                    for info in kinds[:2]:
+                        kind = info.get("kind") if isinstance(info, dict) else None
+                        if isinstance(kind, str) and kind in RSS_REASONS:
+                            labels.append(RSS_REASONS[kind])
+                detail = f" [{'; '.join(labels)}]" if labels else ""
+                warnings.append(f"  {clean(name, 70)}{detail}: {clean(cause, 130)}")
     if type(meta.get("total_articles")) is not int or meta["total_articles"] < 50:
         warnings.append("Historial público vacío o incompleto.")
     return warnings

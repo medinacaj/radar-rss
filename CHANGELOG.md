@@ -2,6 +2,12 @@
 
 Registro consolidado, sin reconstruir releases no demostradas. Al 26-11-2026 GitHub no mostraba releases globales. Interfaz `app.js?v=9.12.5`, caché `radar-rss-v82`.
 
+## 04-12-2026 — triaje de fuentes y monitor RSS
+
+- [#161](https://github.com/medinacaj/radar-rss/issues/161) / [#160](https://github.com/medinacaj/radar-rss/issues/160): el colector ya no reintenta 429 ni consulta una URL alternativa tras 401/402/403/429. Cualquier respaldo configurado que se use conserva ID, atribución y error del primario. Un XML o HTML no reconocido como RSS/Atom permanece en error, distinto de un feed RSS/Atom válido sin entradas.
+- El estado ofrece diagnósticos opcionales por intento: acceso, pago, tasa, ausencia, red, espera, servidor o formato. El monitor conserva el límite original de cinco errores y el texto de cada fuente; también avisa si noticias y estado público no son de la misma generación.
+- [Corte público 04-12 02:50 UTC](https://medinacaj.github.io/radar-rss/data/status.json): nueve errores. Siguen pendientes TyN, AMEXCAP y Emprendedores de #160; ITSitio no está en esa alerta. No se añadió, reemplazó ni retiró ninguna suscripción. Un endpoint público no acredita derecho de reutilización; los alternativos siguen pendientes de evidencia editorial y operativa.
+
 ## 26-11-2026 — código integrado
 
 Base de código: `76c0d8a797cb0a51886a8e6646e717e8ddf9cff9`, no SHA del commit que contiene este archivo.
