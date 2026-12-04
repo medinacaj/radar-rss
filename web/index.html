@@ -80,7 +80,7 @@
           <button id="feedHealthIndicator" class="health-indicator sidebar-health-action" type="button" hidden aria-label="Abrir diagnóstico de las fuentes RSS" title="Ver qué fuentes no se pudieron leer">
             <span class="health-indicator-dot" aria-hidden="true"></span>
             <span id="feedHealthCount" class="health-indicator-count">0</span>
-            <span class="health-indicator-label">fuentes no disponibles</span>
+            <span class="health-indicator-label">fuentes con avisos</span>
             <span data-icon="chevron-right" class="ui-icon-slot sidebar-health-arrow" aria-hidden="true"></span>
           </button>
         </section>
@@ -269,7 +269,7 @@
   </dialog>
   <dialog id="feedHealthDialog" class="feed-health-dialog" aria-labelledby="feedHealthTitle">
     <div class="feed-health-header">
-      <div><span class="feed-health-kicker">DIAGNÓSTICO · RSS</span><h2 id="feedHealthTitle">Estado de las fuentes</h2><p>Medios que no se pudieron leer en la última revisión. El resto de las noticias se muestra con normalidad.</p></div>
+      <div><span class="feed-health-kicker">DIAGNÓSTICO · RSS</span><h2 id="feedHealthTitle">Estado de las fuentes</h2><p>Resultados de la última revisión, incluidos los límites del proveedor y las consultas aplazadas.</p></div>
       <button type="button" id="closeFeedHealth" aria-label="Cerrar diagnóstico RSS" title="Cerrar"><span data-icon="x" class="ui-icon-slot" aria-hidden="true"></span></button>
     </div>
     <div class="feed-health-body">
@@ -426,7 +426,7 @@
   <div id="actionToast" class="action-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
   <script src="./source-tools.js?v=1.0.2" defer></script>
   <script src="./editorial-model.js?v=1.0.0" defer></script>
-  <script src="./app.js?v=9.12.7" defer></script>
+  <script src="./app.js?v=9.12.8" defer></script>
   <script src="./library.js?v=2.1.5" defer></script>
   <script src="./sidebar-layout.js?v=1.2.3" defer></script>
   <script src="./news-effects.js?v=1.0.0" defer></script>
