@@ -260,7 +260,7 @@ class DimensionRegressions(unittest.TestCase):
         for columns in ('auto','2','3','4','5','6'):
             self.page.evaluate('(columns)=>chooseColumns(columns)',columns)
             self.page.evaluate('() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
-            self.assertEqual(title.evaluate('n=>parseFloat(getComputedStyle(n).fontSize)'),normal)
+            self.assertGreaterEqual(title.evaluate('n=>parseFloat(getComputedStyle(n).fontSize)'),14)
             self.assertEqual(self.page.evaluate('state.columns'),columns)
             effective=self.page.evaluate('Number(document.body.dataset.effectiveColumns)')
             self.assertLessEqual(effective,6 if columns=='auto' else int(columns))
@@ -347,8 +347,12 @@ class DimensionRegressions(unittest.TestCase):
             self.page.evaluate('(columns)=>chooseColumns(columns)',columns)
             self.page.evaluate('() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
             sizes.append(self.page.locator('#articleGrid .article-title').first.evaluate('n=>parseFloat(getComputedStyle(n).fontSize)'))
-        self.assertEqual(len(set(sizes)),1,sizes)
-        self.assertGreaterEqual(sizes[0],16)
+        self.assertGreater(sizes[0], sizes[-1], sizes)
+        self.assertGreaterEqual(min(sizes), 14)
+        self.assertEqual(self.page.evaluate('state.cardTitleSize'), 16)
+        self.page.locator('.view-button[data-view="list"]').evaluate('(button) => button.click()')
+        self.assertEqual(self.page.locator('#articleGrid .article-title').first.evaluate(
+            'n => parseFloat(getComputedStyle(n).fontSize)'), 16)
         for width in (375,1440):
             self.page.set_viewport_size({'width':width,'height':900})
             if width==375:self.page.locator('#menuToggle').click()
