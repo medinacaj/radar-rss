@@ -2,10 +2,13 @@
 
 Registro consolidado, sin reconstruir releases no demostradas. Al 26-11-2026 GitHub no mostraba releases globales. Interfaz `app.js?v=9.12.5`, caché `radar-rss-v82`.
 
-## 04-12-2026 — anuncios y cambios de Agenda
+## 04-12-2026 — anuncios de Agenda y ajustes de lectura
 
 - La agenda conserva anuncios sin fecha, aplazadas y canceladas en una lista separada, filtrable por estado. Se muestran primero los anuncios más recientes, por fecha del anuncio o primera observación; nunca se usa esa fecha como fecha del evento.
-- La sección plegada no monta tarjetas. Al abrir muestra hasta 12 y permite seguir por grupos, devolviendo el foco al primer anuncio añadido. IDs, filtros, guardadas e histórico intactos; anuncios y cancelaciones siguen fuera del calendario y del archivo .ics. Caché de interfaz v87.
+- La sección plegada no monta tarjetas. Al abrir muestra hasta 12 y permite seguir por grupos, devolviendo el foco al primer anuncio añadido. IDs, filtros, guardadas e histórico intactos; anuncios y cancelaciones siguen fuera del calendario y del archivo .ics.
+- El atajo `/` abre la búsqueda en móvil y las tarjetas adaptan el tamaño de sus titulares a su ancho. Las listas conservan el valor elegido.
+- El panel de fuentes y el monitor distinguen los errores de las consultas aplazadas. AUTO registra cuántas semillas quedan bloqueadas por robots y cuántas se consultan.
+- Radar agrupa ediciones con una variante acreditada en común y conserva los enlaces de cada medio. La publicación conjunta usa `app.js?v=9.12.10` y caché `radar-rss-v88`.
 
 ## 04-12-2026 — pausa por proveedor tras HTTP 429
 
@@ -36,10 +39,10 @@ Base de código: `76c0d8a797cb0a51886a8e6646e717e8ddf9cff9`, no SHA del commit q
 - [#178](https://github.com/medinacaj/radar-rss/pull/178) y [#180](https://github.com/medinacaj/radar-rss/pull/180): filtros de URL pública OPML/colector/auditoría, conservados.
 - UX/editorial: [experiencia de lectura](docs/reading-experience-2026-11-10.md) y [comodidad visual/enlaces](docs/visual-comfort-2026-11-10.md). Sus cifras de pruebas son históricas; la memoria registra evidencia actual.
 
-## Sin integrar ni publicar
+## 28–29-11-2026 — seguimiento de continuidad
 
-- [#184](https://github.com/medinacaj/radar-rss/pull/184), `fix/discovery-robots-rfc9309-20261126`, `88a653e0f12fbfcab9d8d30b22b224a557617132`: siete regresiones nuevas; 414 pruebas con tres fallos/cuatro errores. **Solo reproducción, no corrección terminada.** Protego/marca persistente siguen propuestos.
-- [#165](https://github.com/medinacaj/radar-rss/pull/165): contratos obsoletos del lateral y navegadores fallidos; conservar y resolver superposición con #170/#171.
+- [#184](https://github.com/medinacaj/radar-rss/pull/184) se integró en `7a61a00`. El descubrimiento interpreta `robots.txt` según RFC 9309; la selección de fuentes sigue sujeta a las restricciones de cada proveedor.
+- [#165](https://github.com/medinacaj/radar-rss/pull/165) se cerró conservando la rama histórica.
 - `design/pulso-editorial`: diseño separado sin PR, preservado y no adoptado.
 
 SHA final documental y resultado de su publicación se entregan fuera del archivo para evitar autorreferencia.

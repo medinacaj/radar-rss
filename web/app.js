@@ -776,12 +776,16 @@ function providerPauseDiagnostic(source){
   }
   return deferred;
 }
+function hasFailedFeedAttempt(source){
+  return source.diagnostics.some(diagnostic=>typeof diagnostic?.kind==='string'&&
+    diagnostic.kind!==''&&diagnostic.kind!=='rate_limited_deferred');
+}
 function feedHealthBreakdown(feeds){
   const totals={ok:0,empty:0,stale:0,failed:0,limited:0,deferred:0};
   for(const feed of feeds){
     const kind=providerPauseDiagnostic(feed)?.kind;
     if(kind==='rate_limited')totals.limited++;
-    else if(kind==='rate_limited_deferred')totals.deferred++;
+    else if(kind==='rate_limited_deferred'&&!hasFailedFeedAttempt(feed))totals.deferred++;
     else if(feed.state==='error')totals.failed++;
     else if(Object.hasOwn(totals,feed.state)&&['ok','empty','stale'].includes(feed.state))totals[feed.state]++;
   }
@@ -824,9 +828,13 @@ function friendlyFeedProblem(source){
   const pause=providerPauseDiagnostic(source);
   if(pause){
     const provider=pause.provider==='news.google.com'?'Google Noticias':'El proveedor';
-    const reason=pause.kind==='rate_limited'
-      ?provider+' limitó la consulta (HTTP 429).'
-      :'La consulta no se hizo debido a la pausa de '+(pause.provider==='news.google.com'?'Google Noticias.':'su proveedor.');
+    const providerName=pause.provider==='news.google.com'?'Google Noticias.':'su proveedor.';
+    let reason=provider+' limitó la consulta (HTTP 429).';
+    if(pause.kind==='rate_limited_deferred'){
+      reason=(hasFailedFeedAttempt(source)
+        ?'El RSS principal falló. La consulta alternativa se aplazó por la pausa de '
+        :'La consulta no se hizo debido a la pausa de ')+providerName;
+    }
     return reason+' '+providerPauseTiming(pause);
   }
   const raw=String(source?.error||'');
@@ -845,7 +853,7 @@ function friendlyFeedProblem(source){
 function feedProblemLabel(source){
   const kind=providerPauseDiagnostic(source)?.kind;
   if(kind==='rate_limited')return 'Límite del proveedor';
-  if(kind==='rate_limited_deferred')return 'Consulta aplazada';
+  if(kind==='rate_limited_deferred')return hasFailedFeedAttempt(source)?'Error y pausa':'Consulta aplazada';
   return source.state==='stale'?'Sin novedades':source.state==='empty'?'Sin noticias':'No disponible';
 }
 // Avisos discretos y descartables. La preferencia solo es local a este navegador.
@@ -854,10 +862,11 @@ function openFeedHealth() {
   const list=$('feedHealthIssues');
   const issues=state.health.filter(x=>x.state!=='ok');
   const totals=feedHealthBreakdown(state.health),counts=feedHealthCounts(totals);
+  const pauses=providerPauseSummary(state.health);
   $('feedHealthOverview').textContent=state.health.length
     ? `${totals.ok} de ${state.health.length} fuentes se leyeron bien en la última revisión.`+
       (counts?` ${counts}. Puedes seguir leyendo las noticias ya publicadas.`:'')+
-      (totals.limited||totals.deferred?' '+providerPauseSummary(state.health):'')
+      (pauses?' '+pauses:'')
     : 'Todavía no hay datos de la última revisión.';
   list.replaceChildren();
   if(!issues.length){

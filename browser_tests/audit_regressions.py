@@ -115,6 +115,12 @@ class AuditRegressions(unittest.TestCase):
         overview = render()
         expect(overview).to_contain_text('1 consulta aplazada sin realizar')
         expect(overview).to_contain_text('no indica cuándo')
+        source['diagnostics'].insert(0, {'kind': 'timeout'})
+        overview = render()
+        expect(overview).to_contain_text('1 consulta con otro error')
+        expect(overview).not_to_contain_text('consulta aplazada sin realizar')
+        expect(self.page.locator('#feedHealthIssues')).to_contain_text('El RSS principal falló')
+        expect(self.page.locator('#feedHealthIssues')).to_contain_text('La consulta alternativa se aplazó')
         source['state'] = 'ok'  # Structural diagnostics cannot override a successful read.
         status['errors'] = 0
         overview = render()
