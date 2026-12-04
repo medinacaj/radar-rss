@@ -30,7 +30,7 @@ class FeaturesUiTests(unittest.TestCase):
 
     def test_extensions_are_resolved_at_event_time(self):
         # library.js y features.js amplían navigateFromHash después de que app.js registra el evento.
-        self.assertIn("window.addEventListener('hashchange',()=>navigateFromHash());", self.app)
+        self.assertRegex(self.app, r"window\.addEventListener\('hashchange',\(\)=>\{[^}]*navigateFromHash\(\);")
         self.assertNotIn("window.addEventListener('hashchange',navigateFromHash);", self.app)
 
     def test_reader_compare_and_thread(self):

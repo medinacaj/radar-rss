@@ -553,7 +553,7 @@ function renderFolderNav(){
     const left=mk('span','nav-left');left.append(icon,mk('span','nav-label',name));
     b.append(left,mk('span','nav-count',newsCountText(unread(ids))));
     b.title=ids.length+' fuentes · '+newsUnreadText(unread(ids));
-    b.addEventListener('click',()=>{window.location.hash='#carpeta/'+encodeURIComponent(name);});
+    b.addEventListener('click',()=>navigateToRoute('#carpeta/'+encodeURIComponent(name)));
     wrapper.append(b);equipFolder(wrapper,b,'manual',name);nav.append(wrapper);
   });
 }

@@ -130,14 +130,13 @@
     const next=GEO.includes(value)?value:'all';
     const hash=next==='all'?'#noticias':'#region/'+(next==='latam'?'latinoamerica':next);
     state.feed='';state.page=1;
-    if(location.hash===hash){geo=next;fillSelect();syncGeoSources();syncGeoControls();render();}
-    else location.hash=hash;
+    if(location.hash===hash){geo=next;fillSelect();syncGeoSources();syncGeoControls();render();scrollToPageStart();}
+    else navigateToRoute(hash);
   }
   const originalGoTo = goTo;
   goTo = function(target) {
     if (target==='region') {
-      const hash='#region/latinoamerica';
-      if (location.hash===hash) navigateFromHash(); else location.hash=hash;
+      navigateToRoute('#region/latinoamerica');
       return;
     }
     originalGoTo(target);
