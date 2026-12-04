@@ -20,7 +20,7 @@ class SidebarHealthTests(unittest.TestCase):
   self.assertLess(html.index('id="sidebarFeedHealth"'),html.index('</aside>'))
   self.assertLess(html.index('id="feedHealthIndicator"'),html.index('</aside>'))
   self.assertNotIn('id="feedHealthIndicator"',html[html.index('<header class="topbar">'):html.index('</header>')])
-  self.assertIn('fuentes no disponibles',html)
+  self.assertIn('fuentes con avisos',html)
   self.assertIn('id="footerInfo"',html)
   self.assertNotIn('id="aboutButton"',html)
 
@@ -40,8 +40,8 @@ class SidebarHealthTests(unittest.TestCase):
   self.assertIn('section.hidden=true',self.js)
   self.assertIn('section.hidden=false',self.js)
   self.assertIn("('feedHealthIndicator').addEventListener('click',openFeedHealth)",self.js)
-  self.assertIn("('feedHealthCount').textContent=String(issues.length)",self.js)
-  self.assertIn("state.health.filter(x=>x.state==='error'||x.state==='stale')",self.js)
+  self.assertIn("('feedHealthCount').textContent=String(count)",self.js)
+  self.assertIn("totals.failed+totals.stale+totals.limited+totals.deferred",self.js)
 
  def test_assets(self):
   self.assertIn('sidebar-health.css?v=1.0.0',self.html)
