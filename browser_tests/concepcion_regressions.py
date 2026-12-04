@@ -46,7 +46,7 @@ class ConcepcionRegressions(unittest.TestCase):
 
     def test_opening_a_list_resets_document_scroll(self):
         page = self.page
-        page.locator('.footer').evaluate("footer => { footer.style.minHeight = '900px'; }")
+        page.locator('.footer').evaluate("footer => { footer.style.minHeight = '1800px'; }")
         heading = page.locator('#feedHeading')
         all_entries = page.locator('#categoryNav [data-destination="all"]')
         for width in (1440, 390):
@@ -77,7 +77,7 @@ class ConcepcionRegressions(unittest.TestCase):
                     (saved, 'Todas las noticias'),
                 ):
                     page.evaluate("window.scrollTo({top: 700, behavior: 'instant'})")
-                    page.wait_for_function('() => window.scrollY >= 650')
+                    page.wait_for_function('() => window.scrollY >= 650', timeout=2500)
                     open_sidebar()
                     control.click()
                     expect(heading).to_have_text(expected)
