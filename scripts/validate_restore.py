@@ -2,7 +2,7 @@
 """Validate a downloaded public-data backup before manual recovery.
 
 Never trust downloaded artifact content simply because it originated in Actions.
-The deploy workflow copies only validated articles.json and status.json.
+Validate core snapshot consistency while accepting older backups without a manifest.
 """
 from __future__ import annotations
 import json
@@ -30,20 +30,30 @@ def validate(folder: Path) -> dict:
         raise ValueError("Noticias con identificadores inválidos o duplicados")
     if not isinstance(feeds,list) or len(feeds)<2:
         raise ValueError("El respaldo no contiene suficientes estados RSS")
-    if not isinstance(files["articles.json"].get("generated_at"),str):
+    generated = files["articles.json"].get("generated_at")
+    if not isinstance(generated, str) or not generated.strip():
         raise ValueError("Fecha de generación inexistente")
     result = {"articles":len(articles),"feeds":len(feeds)}
     manifest = folder / 'meta.json'
     meta = json.loads(manifest.read_text(encoding='utf-8')) if manifest.is_file() else {}
+    if not isinstance(meta, dict):
+        raise ValueError('Manifiesto inválido')
+    if meta.get('version') == 2:
+        if meta.get('generated_at') != generated:
+            raise ValueError('Manifiesto de otra generación')
+        if type(meta.get('total_articles')) is not int or meta['total_articles'] != len(articles):
+            raise ValueError('Manifiesto con recuento de noticias inconsistente')
+        if files['status.json'].get('checked_at') != generated:
+            raise ValueError('Estados RSS de otra generación o sin fecha')
     agenda = folder / 'events.json'
-    if isinstance(meta, dict) and meta.get('events_version') == 1 and not agenda.is_file():
+    if meta.get('events_version') == 1 and not agenda.is_file():
         raise ValueError('Respaldo sin agenda requerida')
     if agenda.is_file():
         from events import validate_document
         if agenda.stat().st_size > 10_000_000:
             raise ValueError('Agenda excesiva')
         doc = validate_document(json.loads(agenda.read_text(encoding='utf-8')))
-        if doc['generated_at'] != files['articles.json']['generated_at']:
+        if doc['generated_at'] != generated:
             raise ValueError('Agenda de otra generación')
         result['events'] = len(doc['items'])
     return result
