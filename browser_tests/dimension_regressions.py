@@ -607,11 +607,12 @@ class DimensionRegressions(unittest.TestCase):
         self.assertLess(abs(title.bounding_box()['y']-before),tolerance)
         # A pointer or assistive activation need not move DOM focus to a button.
         self.page.evaluate('document.activeElement.blur()')
-        self.page.locator('#coveredList .covered-count').first.dispatch_event('click')
+        compare=self.page.locator('#coveredList .covered-count').first
+        compare.dispatch_event('click')
         expect(self.page.locator('#articleReaderDialog')).to_be_visible()
         self.page.keyboard.press('Escape')
         self.page.evaluate('() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
-        expect(title).to_be_focused()
+        expect(compare).to_be_focused()
         self.assertLess(abs(title.bounding_box()['y']-before),tolerance)
         self.page.locator('#trendChips .trend-chip').first.click()
         expect(self.page.locator('#feedView')).to_be_visible()
