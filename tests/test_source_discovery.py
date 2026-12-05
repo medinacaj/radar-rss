@@ -162,6 +162,57 @@ class DiscoveryStateTests(unittest.TestCase):
         self.assertEqual(blocked['last_scan']['robots_denials'], 1)
         self.assertEqual(blocked['last_scan']['outcome'], 'partial')
 
+    def test_robots_seed_counters_exclude_publisher_and_revalidation(self):
+        extra = '02 - Tecnología'
+        other = {'query': 'tecnología', 'terms': ['tecnología']}
+        policy = {CATEGORY: RULE, extra: other}
+        docs = {discovery.seed_url(RULE): discovery.FetchError('denied', reason='robots_rule'),
+                discovery.seed_url(other): seed('otro.example'),
+                'https://otro.example/': discovery.FetchError('denied', reason='robots_http'),
+                'https://nuevo.example/feed': discovery.FetchError('not due', reason='robots_delay')}
+        result, fetcher = self.run_scan(state={'sources': [accepted()]}, documents=docs, policy=policy)
+        scan = result['last_scan']
+        self.assertEqual(scan['outcome'], 'partial')
+        self.assertEqual((scan['seed_successes'], scan['seed_errors'], scan['publisher_errors']), (1, 1, 1))
+        self.assertEqual((scan['robots_rule'], scan['robots_http'], scan['robots_delay']), (1, 1, 1))
+        self.assertEqual((scan['seed_robots_rule'], scan['seed_robots_http'], scan['seed_robots_delay']), (1, 0, 0))
+        self.assertEqual(scan['robots_denials'], 3)
+        self.assertEqual(len(fetcher.calls), 4)
+        self.assertEqual(result['sources'], [accepted()])
+
+    def test_all_seed_rules_deny_before_publisher_requests(self):
+        from urllib.parse import urlsplit
+        policy = json.loads((ROOT/'sources'/'discovery-policy.json').read_text())['categories']
+        docs = {discovery.seed_url(row): discovery.FetchError('denied', reason='robots_rule')
+                for row in policy.values()}
+        result, fetcher = self.run_scan(documents=docs, policy=policy)
+        scan = result['last_scan']
+        self.assertEqual((scan['seed_folders'], scan['seed_successes'], scan['seed_errors']), (11, 0, 11))
+        self.assertEqual((scan['seed_robots_rule'], scan['seed_robots_http'], scan['seed_robots_delay']), (11, 0, 0))
+        self.assertEqual((scan['candidate_publishers'], scan['publisher_errors'], scan['added']), (0, 0, 0))
+        self.assertEqual(scan['outcome'], 'unavailable')
+        self.assertEqual(len(fetcher.calls), 11)
+        self.assertEqual({urlsplit(url).hostname for url in fetcher.calls}, {'news.google.com'})
+
+    def test_seed_counters_survive_cache_without_backfilling_legacy_attribution(self):
+        result, _ = self.run_scan(documents={discovery.seed_url(RULE):
+            discovery.FetchError('denied', reason='robots_rule')})
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'state.json'
+            path.write_text(json.dumps(result))
+            current = discovery.load_state(path, {CATEGORY: RULE}, now=NOW)
+            self.assertEqual(current['last_scan']['seed_robots_rule'], 1)
+            again, fetcher = self.run_scan(state=current)
+            self.assertEqual(again['last_scan'], current['last_scan'])
+            self.assertEqual(fetcher.calls, [])
+            current['last_scan'].pop('seed_robots_rule')
+            current['last_scan']['seed_robots_delay'] = True
+            path.write_text(json.dumps(current))
+            legacy = discovery.load_state(path, {CATEGORY: RULE}, now=NOW)
+            self.assertEqual(legacy['last_scan']['robots_rule'], 1)
+            self.assertNotIn('seed_robots_rule', legacy['last_scan'])
+            self.assertNotIn('seed_robots_delay', legacy['last_scan'])
+
     def test_empty_completed_scan_throttles_for_48h_and_boundary_runs(self):
         result, _ = self.run_scan()
         again, fetcher = self.run_scan(state=result)

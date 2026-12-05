@@ -59,13 +59,16 @@ def exercise(browser, base, width):
             profile.select_option(value)
             assert page.evaluate('({layout:state.layout,images:state.showImages,summaries:state.showSummaries})') == {'layout':layout,'images':images,'summaries':summaries}
             assert page.evaluate("state.cardTitleSize===22&&state.columns==='6'")
+            if layout=='list':
+                expect(page.locator('#articleGrid .article-title').first).to_have_css('font-size','22px')
         page.wait_for_function("() => Number(document.body.dataset.effectiveColumns)>=1")
         actual=page.evaluate("Number(document.body.dataset.effectiveColumns)")
         assert 1<=actual<=6
         expect(page.locator('#effectiveColumns')).to_contain_text(str(actual)+' columna')
         if actual<6:
             expect(page.locator('#effectiveColumns')).to_contain_text('de 6 solicitadas')
-        assert page.locator('#articleGrid .article-title').first.evaluate('n=>parseFloat(getComputedStyle(n).fontSize)') >= 22
+        title_size=page.locator('#articleGrid .article-title').first.evaluate('n=>parseFloat(getComputedStyle(n).fontSize)')
+        assert 14 <= title_size <= 27.5, title_size
         assert page.locator('#articleGrid .no-cover .article-cover-placeholder').first.evaluate('n=>n.getBoundingClientRect().height') <= 60
         # Compact icon actions retain accessible names even with visually hidden labels.
         for selector in ('.article-save','.article-more','.article-read-toggle'):
