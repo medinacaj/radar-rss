@@ -86,13 +86,17 @@ def main():
                     select.dispatchEvent(new Event('change',{bubbles:true}));
                     state.search='not in the digest'; state.feed='medio-7';
                 }""")
-                rows.first.locator('.briefing-coverage').click()
+                compare = rows.first.locator('.briefing-coverage')
+                compare.focus()
+                page.keyboard.press('Enter')
                 expect(page.locator('#readerTitle')).to_have_text(visible_titles[0])
                 page.locator('#readerNext').click()
                 expect(page.locator('#readerTitle')).to_have_text(visible_titles[1])
                 page.locator('#readerPrevious').click()
                 expect(page.locator('#readerTitle')).to_have_text(visible_titles[0])
-                page.locator('#readerClose').click()
+                page.keyboard.press('Escape')
+                expect(page.locator('#articleReaderDialog')).not_to_be_visible()
+                expect(compare).to_be_focused()
                 page.evaluate("""() => {
                     state.search=''; state.feed='';
                     const select=document.getElementById('editorialType'); select.value='all';
@@ -184,7 +188,9 @@ def main():
                 }""")
                 expect(page.locator('#articleGrid .article-card')).to_have_count(2)
                 expect(page.locator('#savedCount')).to_have_text('2')
-                page.locator('#articleGrid [data-article-id="private-group"] .article-also').click()
+                saved_compare = page.locator('#articleGrid [data-article-id="private-group"] .article-also')
+                saved_compare.focus()
+                page.keyboard.press('Enter')
                 expect(page.locator('#readerTitle')).to_have_text('Titular del medio oculto')
                 assert 'Editor oculto' in page.locator('#readerCompare').inner_text()
                 assert 'Editor visible' in page.locator('#readerCompare').inner_text()
@@ -192,7 +198,9 @@ def main():
                 expect(page.locator('#readerTitle')).to_have_text('Historia guardada de una fuente oculta')
                 page.locator('#readerPrevious').click()
                 expect(page.locator('#readerTitle')).to_have_text('Titular del medio oculto')
-                page.locator('#readerClose').click()
+                page.keyboard.press('Escape')
+                expect(page.locator('#articleReaderDialog')).not_to_be_visible()
+                expect(saved_compare).to_be_focused()
                 page.evaluate("state.mode='all'; render()")
                 expect(page.locator('#articleGrid .article-card')).to_have_count(0)
                 # Real archived saved stories survive leaving the current feed.
