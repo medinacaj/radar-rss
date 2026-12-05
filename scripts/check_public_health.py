@@ -36,6 +36,20 @@ def read_json(name: str) -> dict:
         raise ValueError(f"JSON inválido: {name}")
     return doc
 
+def diagnostic_outcome(feed: dict) -> str:
+    """Classify for display only; the alert still counts every state=error."""
+    entries = feed.get("diagnostics")
+    if not isinstance(entries, list) or not entries:
+        return "unknown"
+    kinds = [entry.get("kind") if isinstance(entry, dict) else None for entry in entries]
+    if all(kind == "rate_limited_deferred" for kind in kinds):
+        return "deferred"
+    if any(isinstance(kind, str) and kind in RSS_REASONS and kind != "rate_limited_deferred"
+           for kind in kinds):
+        return "attempted"
+    return "unknown"
+
+
 def assess_sections(meta: dict, status: dict, now: datetime, deploy_conclusion: str = "") -> tuple[list[str], list[str]]:
     site, rss = [], []
     if deploy_conclusion and deploy_conclusion not in ("success", "skipped", "cancelled", "neutral"):
@@ -67,7 +81,15 @@ def assess_sections(meta: dict, status: dict, now: datetime, deploy_conclusion: 
             rss.append(f"{malformed} entradas RSS sin estado válido.")
         failures = [feed for feed in feeds if isinstance(feed, dict) and feed.get("state") == "error"]
         if len(failures) >= MAX_ERRORS:
-            rss.append(f"{len(failures)} fuentes RSS con errores (umbral {MAX_ERRORS})")
+            classified = [(diagnostic_outcome(feed), feed) for feed in failures]
+            deferred = sum(outcome == "deferred" for outcome, _ in classified)
+            attempted = sum(outcome == "attempted" for outcome, _ in classified)
+            unknown = len(failures) - deferred - attempted
+            rss.append(
+                f"{len(failures)} fuentes RSS contabilizadas para la alerta (umbral {MAX_ERRORS}): "
+                f"{attempted} con fallo registrado tras un intento, {deferred} diferidas sin intento, "
+                f"{unknown} sin diagnóstico concluyente."
+            )
             provider_rates = {}
             for feed in failures:
                 entries = feed.get("diagnostics")
@@ -91,7 +113,9 @@ def assess_sections(meta: dict, status: dict, now: datetime, deploy_conclusion: 
                 rss.append(f"Se muestran 12 casos; el estado público registra las {len(failures)} fuentes afectadas.")
             # Actionable diagnostics, not just a count. Limit size and remove
             # line breaks so remote error text cannot inject issue content.
-            for feed in failures[:12]:
+            samples = [feed for outcome, feed in classified if outcome != "deferred"]
+            samples.extend(feed for outcome, feed in classified if outcome == "deferred")
+            for feed in samples[:12]:
                 name = str(feed.get("name") or feed.get("id") or "Fuente sin nombre")
                 cause = str(feed.get("error") or "sin detalle")
                 clean = lambda value, limit: " ".join(value.split())[:limit]
@@ -129,7 +153,7 @@ def main() -> int:
             for alert in rss:
                 print("- " + alert)
         return 1
-    print("OK RADARRSS: noticia reciente, historial válido y menos de cinco RSS con error")
+    print("OK RADARRSS: noticia reciente, historial válido y menos de cinco RSS en estado de error")
     return 0
 
 if __name__ == "__main__":

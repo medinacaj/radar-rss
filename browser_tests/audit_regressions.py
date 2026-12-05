@@ -2,6 +2,7 @@
 Run: /workspace/radar-audit-tools/bin/python browser_tests/audit_regressions.py
 """
 import json
+from datetime import datetime
 import os
 import threading
 import unittest
@@ -41,6 +42,91 @@ class AuditRegressions(unittest.TestCase):
 
     def tearDown(self):
         self.context.close()
+
+    def test_provider_pause_does_not_count_deferred_as_failed(self):
+        expiry = '2026-12-04T08:53:08.852221Z'
+        def row(i, state, kind=None):
+            feed = {'id': f'mock-{i}', 'name': f'Fuente {i}', 'state': state}
+            if kind:
+                feed['diagnostics'] = [{'kind': kind, 'provider': 'news.google.com',
+                                        'retry_not_before': expiry}]
+                if kind == 'rate_limited':
+                    feed['diagnostics'][0]['http_status'] = 429
+            return feed
+        feeds = ([row(0, 'error', 'rate_limited')] +
+                 [row(i, 'error', 'rate_limited_deferred') for i in range(1, 207)] +
+                 [row(i, 'error') for i in range(207, 214)] +
+                 [row(i, 'stale') for i in range(214, 217)] +
+                 [row(i, 'ok') for i in range(217, 443)])
+        status = {'version': 1, 'checked_at': '2026-12-04T07:52:26Z',
+                  'feeds': feeds, 'errors': 214, 'stale': 3}
+        self.page.route('**/status.json*', lambda route: route.fulfill(
+            json=status))
+        for width, when, expected in [
+            (390, '2026-12-04T08:30:00Z', 'No se volverá a intentar antes de'),
+            (1440, '2026-12-04T08:53:08.852221Z', 'no confirma que el proveedor se haya recuperado'),
+            (1440, '2026-12-04T09:30:00Z', 'no confirma que el proveedor se haya recuperado'),
+        ]:
+            with self.subTest(width=width, when=when):
+                self.page.set_viewport_size({'width': width, 'height': 850})
+                self.page.clock.set_fixed_time(datetime.fromisoformat(when))
+                self.page.reload()
+                self.page.wait_for_function("() => state.ready && state.health.length === 443")
+                if self.page.locator('#appSidebar').evaluate('(node) => node.inert'):
+                    self.page.locator('#menuToggle').click()
+                trigger = self.page.locator('#feedHealthIndicator')
+                expect(trigger).to_have_accessible_name('217 fuentes con avisos. Ver detalles')
+                trigger.press('Enter')
+                dialog = self.page.get_by_role('dialog', name='Estado de las fuentes')
+                expect(dialog).to_be_visible()
+                overview = dialog.locator('#feedHealthOverview')
+                for value in ('1 consulta limitada por un proveedor', '206 consultas aplazadas sin realizar',
+                              '7 consultas con otros errores', '3 fuentes sin novedades recientes',
+                              'Google Noticias', expected):
+                    expect(overview).to_contain_text(value)
+                expect(dialog.locator('.feed-health-item').first).to_contain_text('HTTP 429')
+                expect(dialog.locator('.feed-health-item').nth(1)).to_contain_text('La consulta no se hizo')
+                expect(dialog.locator('.feed-health-item').nth(207)).to_contain_text('No disponible')
+                self.page.keyboard.press('Escape')
+                expect(dialog).not_to_be_visible()
+                if width == 1440:
+                    expect(trigger).to_be_focused()
+                self.page.evaluate("goTo('all')")
+                expect(self.page.locator('#articleGrid .article-card').first).to_be_visible()
+                self.page.locator('#themeToggle').click()
+                self.page.evaluate("openSettings('health')")
+                expect(self.page.locator('#healthSummary')).to_contain_text(expected)
+                expect(self.page.locator('#healthSummary')).to_contain_text('206 consultas aplazadas sin realizar')
+        self.assertFalse(self.errors)
+
+    def test_provider_pause_schema_fallback_and_recovery(self):
+        source = {'id': 'mock', 'name': 'Prueba', 'state': 'error', 'error': 'HTTP 429'}
+        status = {'version': 1, 'checked_at': fixtures.STAMP, 'feeds': [source], 'errors': 1, 'stale': 0}
+        self.page.route('**/status.json*', lambda route: route.fulfill(json=status))
+        def render():
+            self.page.reload()
+            self.page.wait_for_function("() => state.ready && state.health.length === 1")
+            self.page.evaluate("openFeedHealth()")
+            return self.page.locator('#feedHealthOverview')
+        overview = render()
+        expect(overview).to_contain_text('1 consulta con otro error')
+        expect(self.page.locator('#feedHealthIssues')).to_contain_text('no indica cuándo')
+        source['diagnostics'] = [None, {'kind': 'rate_limited_deferred', 'retry_not_before': 'inválido'}]
+        overview = render()
+        expect(overview).to_contain_text('1 consulta aplazada sin realizar')
+        expect(overview).to_contain_text('no indica cuándo')
+        source['diagnostics'].insert(0, {'kind': 'timeout'})
+        overview = render()
+        expect(overview).to_contain_text('1 consulta con otro error')
+        expect(overview).not_to_contain_text('consulta aplazada sin realizar')
+        expect(self.page.locator('#feedHealthIssues')).to_contain_text('El RSS principal falló')
+        expect(self.page.locator('#feedHealthIssues')).to_contain_text('La consulta alternativa se aplazó')
+        source['state'] = 'ok'  # Structural diagnostics cannot override a successful read.
+        status['errors'] = 0
+        overview = render()
+        expect(overview).to_have_text('1 de 1 fuentes se leyeron bien en la última revisión.')
+        expect(self.page.locator('#feedHealthIndicator')).not_to_be_visible()
+        self.assertFalse(self.errors)
 
     def test_invalid_hash_and_reset(self):
         self.page.goto(self.base + '#%')
