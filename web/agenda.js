@@ -272,6 +272,7 @@
     if(!calendarMonth||calendarMonth<firstDay.slice(0,7)||calendarMonth>lastDay.slice(0,7))calendarMonth=firstDay.slice(0,7);
     if(!selectedDay||!selectedDay.startsWith(calendarMonth))selectedDay=calendarMonth===firstDay.slice(0,7)?firstDay:calendarMonth+'-01';
     monthTitle.textContent=new Intl.DateTimeFormat('es',{timeZone:'UTC',month:'long',year:'numeric'}).format(new Date(calendarMonth+'-01T00:00:00Z'));
+    const activeMonthControl=document.activeElement;
     previousMonth.disabled=calendarMonth<=firstDay.slice(0,7);nextMonth.disabled=calendarMonth>=lastDay.slice(0,7);
     const monthStart=calendarMonth+'-01', next=new Date(monthStart+'T00:00:00Z');next.setUTCMonth(next.getUTCMonth()+1);
     const monthEnd=addDays(next.toISOString().slice(0,10),-1), counts=new Map();
@@ -295,6 +296,11 @@
       const weeks=[];for(let i=0;i<cells.length;i+=7){const week=mk('tr');week.append(...cells.slice(i,i+7));weeks.push(week);}
       monthBody.replaceChildren(...weeks);monthBody.dataset.signature=signature;
       if(focused)[...monthBody.querySelectorAll('button')].find(node=>node.dataset.agendaDate===focused)?.focus({preventScroll:true});
+    }
+    if((activeMonthControl===previousMonth||activeMonthControl===nextMonth)&&activeMonthControl.disabled){
+      const other=activeMonthControl===previousMonth?nextMonth:previousMonth;
+      const selected=monthBody.querySelector('button[aria-pressed="true"]');
+      (other.disabled?(selected||viewCalendar):other).focus({preventScroll:true});
     }
     dayHeading.textContent='Actividades del '+dateLabel(selectedDay);
     return rows.filter(row=>row.start_date<=selectedDay&&(row.end_date||row.start_date)>=selectedDay&&selectedDay>=todayByZone.get(row.timezone)&&selectedDay<=addDays(todayByZone.get(row.timezone),horizon));
