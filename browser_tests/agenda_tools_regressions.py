@@ -123,6 +123,21 @@ class AgendaToolsRegressions(unittest.TestCase):
         expect(self.page.locator('#agendaList [data-event-id="fuera90"]')).to_have_count(0)
         self.assertEqual(self.page.locator('#agendaSection').count(), 1)
 
+    def test_keyboard_month_navigation_keeps_focus_at_both_limits(self):
+        self.open()
+        self.page.locator('[data-agenda-days="7"]').click()
+        self.page.locator('#agendaViewCalendar').click()
+        previous = self.page.locator('#agendaCalendarPrev')
+        following = self.page.locator('#agendaCalendarNext')
+        expect(previous).to_be_disabled()
+        following.focus()
+        self.page.keyboard.press('Enter')
+        expect(following).to_be_disabled()
+        expect(previous).to_be_focused()
+        self.page.keyboard.press('Space')
+        expect(previous).to_be_disabled()
+        expect(following).to_be_focused()
+
     def test_filters_use_explicit_details_and_keep_unknowns_accessible(self):
         # Guessing commune/type/price from prose or dropping legacy rows fails.
         self.open()
