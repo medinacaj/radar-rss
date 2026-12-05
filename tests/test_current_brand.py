@@ -37,7 +37,9 @@ class CurrentBrandTests(unittest.TestCase):
         self.assertGreaterEqual(version, 82)
         self.assertIn(f"serviceWorker.register('./sw.js?v={version}'", features)
         self.assertIn("updateViaCache: 'none'", features)
-        for name, minimum in (("features.js", (1, 4, 9)),
+        for name, minimum in (("app.js", (9, 12, 11)),
+                              ("library.js", (2, 1, 6)),
+                              ("features.js", (1, 4, 10)),
                               ("agenda.js", (1, 1, 7)),
                               ("reader-ux.js", (1, 1, 2))):
             with self.subTest(asset=name):
