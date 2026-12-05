@@ -125,8 +125,8 @@ class AgendaToolsRegressions(unittest.TestCase):
 
     def test_keyboard_month_navigation_keeps_focus_at_both_limits(self):
         self.open()
-        self.page.locator('[data-agenda-days="7"]').click()
-        self.page.locator('#agendaViewCalendar').click()
+        self.page.locator('[data-agenda-days="7"]').press('Enter')
+        self.page.locator('#agendaViewCalendar').press('Enter')
         previous = self.page.locator('#agendaCalendarPrev')
         following = self.page.locator('#agendaCalendarNext')
         expect(previous).to_be_disabled()
