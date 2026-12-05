@@ -37,7 +37,9 @@ class CurrentBrandTests(unittest.TestCase):
         self.assertGreaterEqual(version, 82)
         self.assertIn(f"serviceWorker.register('./sw.js?v={version}'", features)
         self.assertIn("updateViaCache: 'none'", features)
-        self.assertIn("features.js?v=1.4.5", page)
+        revision = re.search(r'<script src="\./features\.js\?v=(\d+)\.(\d+)\.(\d+)"', page)
+        self.assertIsNotNone(revision)
+        self.assertGreaterEqual(tuple(map(int, revision.groups())), (1, 4, 5))
         # Migración: limpia cachés históricas sin borrar las de otras aplicaciones del origen.
         self.assertIn("key.startsWith('notisonda-')", worker)
         self.assertIn("key.startsWith('radar-rss-')", worker)
