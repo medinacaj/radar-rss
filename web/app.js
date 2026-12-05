@@ -931,6 +931,7 @@ function applyFilters(mode=state.mode) {
   // (library.js reemplaza esta función; el filtro «solo nuevas» se aplica en features.js)
   const query=stripAccents(state.search.trim());
   const blocked=state.mutedKeywords.split(',').map(w=>stripAccents(w.trim())).filter(w=>w.length>1).slice(0,30);
+  const needsText=Boolean(query||blocked.length);
   const filtered=state.items.filter(item=>{
     if(state.category!=='all'&&!(item.categories||[]).includes(state.category))return false;
     if(!(item.source_ids||[]).some(id=>!state.hiddenSources.has(id)))return false;
@@ -939,6 +940,7 @@ function applyFilters(mode=state.mode) {
     if(mode==='saved'&&!state.saved.has(item.id))return false;
     if(mode==='unread'&&state.read.has(item.id))return false;
     if(state.hideRead&&mode!=='saved'&&state.read.has(item.id))return false;
+    if(!needsText)return true;
     const haystack=newsSearchText(item);
     if(query&&!haystack.includes(query))return false;
     if(blocked.some(x=>haystack.includes(x)))return false;
@@ -960,6 +962,7 @@ function dashboardEligible(){
       const date=new Date(item.published_at).getTime();
       if(!Number.isFinite(date)||(Date.now()-date)>state.maxAge*86400000)return false;
     }
+    if(!words.length)return true;
     const text=newsSearchText(item);
     return !words.some(word=>text.includes(word));
   }).sort((a,b)=>new Date(b.published_at||b.first_seen_at||0)-new Date(a.published_at||a.first_seen_at||0));
