@@ -1114,7 +1114,9 @@ class DimensionRegressions(unittest.TestCase):
                 self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'))
             self.page.set_viewport_size({'width':1440,'height':1000})
 
-            self.page.locator('#articleGrid .article-also').first.click()
+            compare=self.page.locator('#articleGrid .article-also').first
+            origin=compare.evaluate("n=>n.closest('[data-article-id]').dataset.articleId")
+            compare.click()
             expect(self.page.locator('#articleReaderDialog')).to_be_visible()
             for selector in ('.reader-primary', '.reader-primary .reader-open-hint'):
                 self.assertGreaterEqual(self.page.locator(selector).evaluate(contrast), 4.5, (theme, selector))
@@ -1122,6 +1124,10 @@ class DimensionRegressions(unittest.TestCase):
             for selector in ('.reader-primary', '.reader-primary .reader-open-hint'):
                 self.assertGreaterEqual(self.page.locator(selector).evaluate(contrast), 4.5, (theme, 'hover', selector))
             self.page.keyboard.press('Escape')
+            expect(self.page.locator('#articleReaderDialog')).not_to_be_visible()
+            # The reader restores focus on the next animation frame. Wait for that
+            # return before asking the next theme iteration to drive the top bar.
+            expect(self.page.locator(f'#articleGrid [data-article-id="{origin}"] .article-title a')).to_be_focused()
 
 
 if __name__=='__main__':
