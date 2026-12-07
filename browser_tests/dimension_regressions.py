@@ -651,6 +651,27 @@ class DimensionRegressions(unittest.TestCase):
         expect(self.page.locator('#dashboardFeature .dashboard-empty')).to_be_visible()
         expect(self.page.locator('.homepage-latest')).to_be_hidden()
 
+    def test_sidebar_palette_switches_with_page_theme(self):
+        self.page.emulate_media(reduced_motion='reduce')
+        sidebar = self.page.locator('#appSidebar')
+        title = sidebar.locator('#sidebarNavigationToggle')
+        active = sidebar.locator('#categoryNav .nav-link.active')
+        for width in (1366, 390):
+            self.page.set_viewport_size({'width': width, 'height': 900})
+            if width <= 950:
+                self.page.locator('#menuToggle').click()
+                expect(self.page.locator('#menuToggle')).to_have_attribute('aria-expanded', 'true')
+            for theme, bg, fg, selected in (
+                ('light', 'rgb(255, 255, 255)', 'rgb(81, 80, 85)', 'rgb(248, 230, 233)'),
+                ('dark', 'rgb(25, 24, 27)', 'rgb(215, 203, 211)', 'rgb(81, 37, 50)'),
+                ('light', 'rgb(255, 255, 255)', 'rgb(81, 80, 85)', 'rgb(248, 230, 233)'),
+            ):
+                self.page.evaluate('(theme)=>setTheme(theme,true)', theme)
+                expect(sidebar).to_have_css('background-color', bg)
+                expect(title).to_have_css('color', fg)
+                expect(active).to_have_css('background-color', selected)
+                self.assertEqual(active.evaluate("n=>getComputedStyle(n,'::before').display"), 'none')
+
     def test_selected_source_folder_and_icon_remain_legible_in_both_themes(self):
         self.page.emulate_media(reduced_motion='reduce')
         categories=[*fixtures.CATEGORIES,'08 - Monagas']

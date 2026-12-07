@@ -97,6 +97,9 @@ def exercise(browser, base, width):
         expect(pin).to_have_text('')
         expect(pin).to_have_attribute('aria-label','Priorizar carpeta: Mis lecturas')
         expect(pin.locator('svg')).to_have_attribute('aria-hidden','true')
+        pin_path = pin.locator('svg path').first.get_attribute('d')
+        saved_path = page.locator('#articleGrid .article-save svg path').first.get_attribute('d')
+        assert pin_path and saved_path and pin_path != saved_path, (pin_path, saved_path)
         box=pin.bounding_box()
         assert box and min(box['width'],box['height'])>=43.99,box
         # Storage quota/security errors cannot silently create a saved preference.

@@ -29,13 +29,14 @@ body.radar-hybrid.dimension.light{
   --agenda-accent:var(--edition-red); --agenda-on-accent:#fff;
   --error:#a51b2c; --accent-soft:#faeff1; --editorial-amber:var(--edition-red);
 }
-body.radar-hybrid.dimension :is(.sidebar,.sidebar-navigation,.sidebar-bottom){
+/* El menú toma la paleta del modo claro; solo el modo oscuro usa sus tonos propios. */
+body.radar-hybrid.dimension:not(.light) .sidebar{
   --surface:#211f22; --surface2:#19181b; --text:#fff7fa; --muted:#d7cbd3;
   --dim:#bbb0ba; --line:#4a4048; --control-line:#827480; --hover:#35292f;
   --edition-red:#ffa4b1; --accent:var(--edition-red); --nav-selected:#512532;
-  color:var(--text);
 }
-body.radar-hybrid.dimension .sidebar{background:#19181b!important;border-color:var(--line)}
+body.radar-hybrid.dimension .sidebar{background:var(--surface)!important;color:var(--text);border-color:var(--line)}
+body.radar-hybrid.dimension:not(.light) .sidebar{background:var(--surface2)!important}
 body.radar-hybrid.dimension .sidebar :is(.sidebar-label,.sidebar-section-toggle,.sidebar-tools-heading,.sidebar-feed-status-heading,.sidebar-library-search label,.update-label,.folder-group-head,.health-indicator,.minimal-button){color:var(--muted)!important}
 body.radar-hybrid.dimension .sidebar :is(.nav-link,.mode-tab,.briefing-nav-link){color:var(--text)}
 body.radar-hybrid.dimension .sidebar :is(.nav-link.active,.mode-tab.active,.briefing-nav-link.active,[aria-current=page]){

@@ -251,7 +251,7 @@
       const value=destination(group);
       let pin=row.querySelector('.experience-pin');
       if(!pin){
-        pin=mk('button','experience-pin');pin.type='button';pin.append(svgIcon('bookmark'));
+        pin=mk('button','experience-pin');pin.type='button';pin.append(svgIcon('folder-priority'));
         pin.addEventListener('click',event=>{event.stopPropagation();togglePinned(pin.dataset.destination,pin);});
         row.append(pin);
       }
