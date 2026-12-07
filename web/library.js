@@ -524,10 +524,8 @@ buildNav=function(){
   ];
   buttons.forEach(button=>{
     const destination=button.dataset.destination;
-    if(!destination||['home','agenda'].includes(destination))return;
-    const ids=destination==='all'
-      ? state.sources.filter(source=>!state.hiddenSources.has(source.id)).map(source=>source.id)
-      : folderSources('default',destination);
+    if(!destination||['home','agenda','all'].includes(destination))return;
+    const ids=folderSources('default',destination);
     const count=unread(ids);
     const label=button.querySelector('.nav-count');if(label)label.textContent=newsCountText(count);
     button.title=newsUnreadText(count)+' · '+ids.length+' fuentes';
@@ -845,8 +843,8 @@ function updateUnreadCounts(){
   ];
   buttons.forEach(button=>{
     const destination=button.dataset.destination;
-    if(!destination||['home','agenda'].includes(destination))return;
-    const ids=destination==='all'?state.sources.map(source=>source.id):folderSources('default',destination);
+    if(!destination||['home','agenda','all'].includes(destination))return;
+    const ids=folderSources('default',destination);
     const total=unread(ids),count=button.querySelector('.nav-count');
     if(count)count.textContent=newsCountText(total);
     button.title=newsUnreadText(total);

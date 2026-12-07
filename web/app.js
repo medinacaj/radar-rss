@@ -591,7 +591,7 @@ function buildNav() {
     left.append(symbol,mk('span','nav-label',entry.label));
     const sources=entry.id==='all'?state.sources.filter(s=>!state.hiddenSources.has(s.id)):
       state.sources.filter(s=>s.category===entry.id&&!state.hiddenSources.has(s.id));
-    button.append(left,mk('span','nav-count',['home','agenda'].includes(entry.id)?'':String(sources.length)));
+    button.append(left,mk('span','nav-count',entry.id==='all'?'…':['home','agenda'].includes(entry.id)?'':String(sources.length)));
     button.addEventListener('click',()=>{if(entry.id==='all')state.mode='all';goTo(entry.id);});
     parent.append(button);
   }
@@ -1457,7 +1457,14 @@ function renderFeed() {
   }
   const allNewsActive=state.pageView==='feed'&&state.category==='all'&&state.mode==='all';
   const allNewsLink=$('categoryNav')?.querySelector('[data-destination="all"]');
-  if(allNewsLink){allNewsLink.classList.toggle('active',allNewsActive);allNewsLink.setAttribute('aria-current',allNewsActive?'page':'false');}
+  if(allNewsLink){
+    allNewsLink.classList.toggle('active',allNewsActive);
+    allNewsLink.setAttribute('aria-current',allNewsActive?'page':'false');
+    // Noticias and Sin leer expose the same unread badge and active filters.
+    const count=allNewsLink.querySelector('.nav-count');
+    if(count)count.textContent=$('unreadCount').textContent;
+    allNewsLink.title=newsCountsComplete()?newsUnreadText(modeCounts.unread)+' con los filtros activos':newsUnreadText(modeCounts.unread);
+  }
   document.querySelectorAll('.mode-tab').forEach(button=>{
     const active=button.dataset.mode===state.mode&&state.pageView==='feed'&&state.category==='all';
     button.classList.toggle('active',active);

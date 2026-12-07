@@ -153,16 +153,21 @@ class CountRegressions(unittest.TestCase):
         self.page.locator('#sidebarFeedOptions > summary').click()
         self.page.select_option('#sourceSelect', 'medio-7')
         self.expect_count('#allCount', 625)
+        self.expect_count('#unreadCount', 625)
+        self.expect_count('#categoryNav [data-destination="all"] .nav-count', 625)
         # The desktop filter flyout now closes after applying a source.
         self.page.locator('#sidebarFeedOptions > summary').click()
         self.page.select_option('#sourceSelect', '')
         self.page.locator('#searchInput').fill('Archivo exclusivo')
         self.expect_count('#allCount', 1)
+        self.expect_count('#unreadCount', 1)
+        self.expect_count('#categoryNav [data-destination="all"] .nav-count', 1)
         expect(self.page.locator('#articleGrid [data-article-id="history-4999"]')).to_be_visible()
         self.page.locator('#searchInput').fill('')
         self.page.evaluate("() => {state.hiddenSources.add('medio-7');render();}")
         self.expect_count('#allCount', 4375)
         self.expect_count('#unreadCount', 4373)
+        self.expect_count('#categoryNav [data-destination="all"] .nav-count', 4373)
         self.assertFalse(self.errors)
 
     def test_failed_archive_is_not_a_fake_total_and_can_retry(self):
