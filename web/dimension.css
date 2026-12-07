@@ -847,7 +847,7 @@ body.radar-hybrid.dimension #coverageTools{
 }
 body.radar-hybrid.dimension #coverageTools .newsroom-discovery-aside{
   display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);
-  grid-template-areas:"radar covered" "trends covered";align-items:start;column-gap:18px;row-gap:18px;min-width:0;
+  grid-template-areas:"radar covered";align-items:stretch;column-gap:18px;row-gap:18px;min-width:0;
 }
 body.radar-hybrid.dimension #coverageTools .radar-standalone-card,
 body.radar-hybrid.dimension #coverageTools .covered-standalone-card{
@@ -861,7 +861,7 @@ body.radar-hybrid.dimension #coverageTools .covered-standalone-card .dashboard-p
   margin-bottom:14px;
 }
 body.radar-hybrid.dimension #coverageTools .radar-standalone-card .radar-layout{
-  display:block;min-width:0;
+  display:grid;align-content:center;flex:1 1 auto;min-width:0;
 }
 body.radar-hybrid.dimension #coverageTools .radar-standalone-card .radar-figure{
   margin:0 auto;width:100%;min-width:0;max-width:380px;
@@ -882,12 +882,12 @@ body.radar-hybrid.dimension #coverageTools .covered-standalone-card .covered-ite
 body.radar-hybrid.dimension #coverageTools .radar-standalone-card{grid-area:radar}
 body.radar-hybrid.dimension #coverageTools .covered-standalone-card{grid-area:covered}
 body.radar-hybrid.dimension #coverageTools .trends-panel{
-  grid-area:trends;min-width:0;margin:0;padding:20px 22px;
+  grid-column:1 / -1;min-width:0;margin:0;padding:20px 22px;
   border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--glass-shadow);
 }
 @media(max-width:940px){
   body.radar-hybrid.dimension #coverageTools .newsroom-discovery-aside{
-    grid-template-columns:minmax(0,1fr);grid-template-areas:"radar" "covered" "trends";gap:14px;
+    grid-template-columns:minmax(0,1fr);grid-template-areas:"radar" "covered";gap:14px;
   }
   body.radar-hybrid.dimension #coverageTools .radar-standalone-card,
   body.radar-hybrid.dimension #coverageTools .covered-standalone-card{

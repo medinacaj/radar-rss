@@ -299,6 +299,10 @@ def main():
                                   if urlsplit(route.request.url).hostname == "127.0.0.1"
                                   else route.abort())
                     page.route("**/data/**", make_route)
+                    page.route("**/data/trends.json*", lambda route: route.fulfill(
+                        json={**RESPONSES["trends.json"], "topics": [
+                            {"label": "Tecnología", "stories": 6, "sources": 3, "is_new": True}
+                        ]}))
                     page.route("https://example.com/radar-fixture-cover.svg",
                                lambda route: route.fulfill(
                                    status=200, content_type="image/svg+xml",
@@ -332,6 +336,18 @@ def main():
                         }""")
                         assert separate["distinct"] and not separate["overlap"],separate
                         assert separate["border"]!="0px",separate
+                        trends=page.locator('#trendsPanel')
+                        expect(trends).to_be_visible()
+                        # Paired panels share a baseline; trends comes below both.
+                        ar,br,tr=[node.bounding_box() for node in (radar_card,covered_card,trends)]
+                        assert all((ar,br,tr)),(width,ar,br,tr)
+                        if width>940:
+                            assert abs(ar['y']-br['y'])<1,(width,ar,br)
+                            assert abs(ar['height']-br['height'])<1,(width,ar,br)
+                        else:
+                            assert ar['y']+ar['height']<=br['y'] and abs(ar['width']-br['width'])<1,(width,ar,br)
+                        assert tr['y']>=max(ar['y']+ar['height'],br['y']+br['height']),(width,ar,br,tr)
+                        assert abs(tr['x']-ar['x'])<1 and abs(tr['x']+tr['width']-br['x']-br['width'])<1,(width,ar,br,tr)
                         if categories_only:
                             check_concepcion_category(page)
                             assert not javascript_errors, javascript_errors
