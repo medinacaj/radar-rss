@@ -14,10 +14,20 @@ APP = (ROOT / "web/app.js").read_text(encoding="utf-8")
 class VisualRefreshTests(unittest.TestCase):
     def test_last_stylesheet_and_offline_copy(self):
         styles = re.findall(r'href="\./([^"?]+\.css)\?', HTML)
-        self.assertEqual(styles[-1], "visual-refresh.css")
+        self.assertEqual(styles[-2:], ["visual-refresh.css", "edicion-roja.css"])
         self.assertIn("'./visual-refresh.css'", SW)
         self.assertNotIn("@import", CSS)
         self.assertNotIn("url(https:", CSS)
+
+    def test_editorial_palette_and_local_font_work_offline(self):
+        edition = (ROOT / "web/edicion-roja.css").read_text(encoding="utf-8")
+        self.assertNotIn("@import", edition)
+        self.assertIn('url("./fonts/inter-latin-variable.woff2")', edition)
+        self.assertIn("'./fonts/inter-latin-variable.woff2'", SW)
+        self.assertEqual((ROOT / "web/fonts/inter-latin-variable.woff2").read_bytes()[:4], b"wOF2")
+        self.assertIn("SIL OPEN FONT LICENSE", (ROOT / "web/fonts/Inter-OFL.txt").read_text())
+        self.assertIn("border-color:transparent!important;box-shadow:none!important", edition)
+        self.assertIn("::before{content:none!important;display:none!important}", edition)
 
     def test_featured_story_is_compact_and_preserves_links(self):
         self.assertIn("#dashboardFeature>.article-card", CSS)
