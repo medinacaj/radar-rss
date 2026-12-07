@@ -94,6 +94,11 @@ def exercise(browser, base, width):
         expect(page.locator('#libraryFolderNav .library-folder-row')).to_be_visible()
         expect(page.locator('#libraryFolderNav .folder-default-row').first).not_to_be_visible()
         pin = page.locator('#libraryFolderNav .library-folder-row .experience-pin')
+        expect(pin).to_have_text('')
+        expect(pin).to_have_attribute('aria-label','Priorizar carpeta: Mis lecturas')
+        expect(pin.locator('svg')).to_have_attribute('aria-hidden','true')
+        box=pin.bounding_box()
+        assert box and min(box['width'],box['height'])>=43.99,box
         # Storage quota/security errors cannot silently create a saved preference.
         page.evaluate("""() => {window.experienceSetItem=Storage.prototype.setItem;
           Storage.prototype.setItem=function(key,value){if(key==='radar-experience-v1')throw new Error('quota fixture');return window.experienceSetItem.call(this,key,value)};}""")

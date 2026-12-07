@@ -324,7 +324,7 @@ class DimensionRegressions(unittest.TestCase):
         expect(self.page.locator('#effectiveColumns')).to_contain_text('de 6 solicitadas')
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'))
 
-    def test_visual_grid_cards_share_dimensions_across_rows(self):
+    def test_visual_grid_cards_align_within_each_natural_row(self):
         self.page.set_viewport_size({'width': 1440, 'height': 900})
         self.page.evaluate("goTo('all')")
         grid = self.page.locator('#articleGrid')
@@ -335,9 +335,14 @@ class DimensionRegressions(unittest.TestCase):
           return [rect.width, rect.height, rect.top];
         })""")
         self.assertGreater(len({round(card[2]) for card in cards}), 1)
-        for dimension in (0, 1):
-            values = [card[dimension] for card in cards]
-            self.assertLessEqual(max(values) - min(values), 2, values)
+        rows = {}
+        for width, height, top in cards:
+            rows.setdefault(round(top), []).append(height)
+        widths = [card[0] for card in cards]
+        self.assertLessEqual(max(widths) - min(widths), 2, widths)
+        for heights in rows.values():
+            self.assertLessEqual(max(heights) - min(heights), 2, heights)
+        self.assertEqual(grid.evaluate('n=>getComputedStyle(n).gridAutoRows'), 'auto')
 
     def test_all_column_sizes_preserve_chosen_text_and_sidebar_rows_are_compact(self):
         self.page.set_viewport_size({'width':1842,'height':1000})
