@@ -76,7 +76,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 def check_uniform_card_heights(page, label):
-    """Cards share a height across rows in multi-column grids."""
+    """Cards align within each row without reserving space for other rows."""
     result = page.evaluate("""() => {
       const grid = document.querySelector('#articleGrid');
       if (!grid || grid.classList.contains('list-view')) return {error:'not in cards view'};
@@ -101,18 +101,13 @@ def check_uniform_card_heights(page, label):
     rows=result.get("rows", [])
     if sum(map(len,rows))<6 or not result["hasImage"] or not result["hasNoImage"]:
         raise AssertionError(f"{label}: fixture lacks mixed images: {result}")
-    multiple_columns = any(len(row) > 1 for row in rows)
-    if multiple_columns:
-        heights = [height for row in rows for height in row]
-        if max(heights) - min(heights) > 2:
-            raise AssertionError(f"{label}: grid cards differ in height: {result}")
-    elif result["gridAutoRows"] != "auto":
-        raise AssertionError(f"{label}: single-column cards should keep their natural height: {result}")
+    if result["gridAutoRows"] != "auto":
+        raise AssertionError(f"{label}: rows should keep their natural height: {result}")
     if result["alignItems"] != "stretch":
         raise AssertionError(f"{label}: card tops and bottoms should align within rows: {result}")
     if any(max(row)-min(row)>2 for row in rows if len(row)>1):
         raise AssertionError(f"{label}: cards on the same row differ in height: {result}")
-    if not result["proportional"] or result["maxImageHeight"]>241 or result["maxPlaceholderHeight"]>241:
+    if not result["proportional"] or result["maxImageHeight"]>135 or result["maxPlaceholderHeight"]>241:
         raise AssertionError(f"{label}: image/placeholder unnecessarily tall: {result}")
 
 

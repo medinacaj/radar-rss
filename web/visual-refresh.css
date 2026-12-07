@@ -183,12 +183,7 @@ body.radar-hybrid.dimension #dashboardFeature>.article-card.no-cover .article-co
 
 /* 5. Reading cards: tidy image ratio, consistent controls and equal rows. */
 body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view) {
-  column-gap:15px;row-gap:16px;align-items:stretch;
-}
-/* Match rows to their tallest natural card when the reader shows several columns. */
-body.radar-hybrid.dimension[data-effective-columns]:not([data-effective-columns="1"])
-#articleGrid.article-grid:not(.list-view) {
-  grid-auto-rows:1fr;
+  column-gap:15px;row-gap:16px;align-items:stretch;grid-auto-rows:auto;
 }
 body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card {
   height:100%;min-height:0;align-self:stretch;
@@ -509,4 +504,40 @@ body.radar-hybrid.dimension .briefing-actions .briefing-button {
   transition-property:transform,box-shadow;
   white-space:normal;
   overflow-wrap:anywhere;
+}
+
+/* Keep the preference and touch target, without repeating a text label in every row. */
+body.radar-hybrid.dimension .source-folders-section .folder-entry>.experience-pin {
+  flex-basis:44px;padding:0;
+}
+body.radar-hybrid.dimension .experience-pin .ui-icon {
+  width:16px;height:16px;
+}
+body.radar-hybrid.dimension .experience-pin:not([aria-pressed="true"]) .ui-icon path {
+  fill:none;
+}
+body.radar-hybrid.dimension .experience-pin[aria-pressed="true"] .ui-icon path {
+  fill:currentColor;fill-opacity:.55;
+}
+
+/* Main news grid only. Reduce media and vertical spacing, not type or touch targets. */
+body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card>.cover {
+  aspect-ratio:3.15;max-height:134px;flex-shrink:0;
+}
+body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-content {
+  padding-block:10px;gap:5px;
+}
+body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-title {
+  margin:0;
+}
+body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-footer {
+  padding-top:4px;gap:4px;
+}
+@media(max-width:710px) {
+  body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card>.cover {
+    aspect-ratio:2.8;max-height:120px;
+  }
+}
+body.radar-hybrid.dimension.compact #articleGrid.article-grid:not(.list-view)>.article-card>.cover {
+  max-height:96px;
 }

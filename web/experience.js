@@ -233,7 +233,7 @@
   function togglePinned(value,button){
     const pinned=getPinnedDestinations();
     const next=pinned.includes(value)?pinned.filter(item=>item!==value):[...pinned,value];
-    if(next.length>25){actionToast('Puedes fijar hasta 25 carpetas.');return;}
+    if(next.length>25){actionToast('Puedes priorizar hasta 25 carpetas.');return;}
     try{storePreferences({pinnedDestinations:next});}
     catch{actionToast('No se pudieron guardar los favoritos. Revisa el espacio de este navegador.');return;}
     decorateNavigation();button.focus({preventScroll:true});
@@ -251,15 +251,15 @@
       const value=destination(group);
       let pin=row.querySelector('.experience-pin');
       if(!pin){
-        pin=mk('button','experience-pin');pin.type='button';
+        pin=mk('button','experience-pin');pin.type='button';pin.append(svgIcon('bookmark'));
         pin.addEventListener('click',event=>{event.stopPropagation();togglePinned(pin.dataset.destination,pin);});
         row.append(pin);
       }
       pin.dataset.destination=value;
       const selected=pinned.has(value);
-      pin.textContent=selected?'Fijada':'Fijar';pin.setAttribute('aria-pressed',String(selected));
-      const label=(selected?'Desfijar carpeta: ':'Fijar carpeta: ')+group.name;
-      pin.title=label;pin.setAttribute('aria-label',label);
+      pin.setAttribute('aria-pressed',String(selected));
+      pin.setAttribute('aria-label','Priorizar carpeta: '+group.name);
+      pin.title=(selected?'Quitar prioridad: ':'Subir al inicio: ')+group.name;
       row.classList.toggle('experience-pinned',selected);
     }
     // Move existing nodes, retaining their listeners, menus and current navigation.
