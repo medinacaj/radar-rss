@@ -415,8 +415,8 @@ class DimensionRegressions(unittest.TestCase):
 
     def test_editorial_tech_palette_surface_depth_hover_and_reduced_motion(self):
         # Real computed-style contract: both themes and user motion preferences.
-        for theme, bg, accent in (('dark', '#10151d', '#ff8968'),
-                                  ('light', '#edf1f5', '#b5422a')):
+        for theme, bg, accent in (('dark', '#151416', '#ff93a1'),
+                                  ('light', '#f5f5f5', '#9e2032')):
             self.page.evaluate('(theme)=>setTheme(theme,true)', theme)
             tokens=self.page.evaluate("""() => {
                 const style=getComputedStyle(document.body);
@@ -427,6 +427,20 @@ class DimensionRegressions(unittest.TestCase):
             self.assertEqual(tokens['bg'], bg)
             self.assertEqual(tokens['accent'], accent)
             self.assertNotEqual(tokens['bg'], tokens['surface'])
+            self.page.evaluate("goTo('home')")
+            active_style = self.page.locator('#categoryNav .nav-link.active').evaluate(
+                """node => {
+                    const style = getComputedStyle(node);
+                    return {border: style.borderLeftColor, shadow: style.boxShadow,
+                            rail: getComputedStyle(node, '::before').display,
+                            font: style.fontFamily, fill: style.backgroundColor,
+                            sidebar: getComputedStyle(document.querySelector('#appSidebar')).backgroundColor};
+                }""")
+            self.assertEqual(active_style['border'], 'rgba(0, 0, 0, 0)')
+            self.assertEqual(active_style['shadow'], 'none')
+            self.assertEqual(active_style['rail'], 'none')
+            self.assertIn('Inter Radar', active_style['font'].split(',')[0])
+            self.assertNotEqual(active_style['fill'], active_style['sidebar'])
             for width in (320, 390, 768, 950, 951, 1440, 2560):
                 self.page.set_viewport_size({'width':width,'height':950})
                 for target in ('home','all','agenda','briefing'):
