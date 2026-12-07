@@ -81,9 +81,11 @@ class RadarStandaloneTests(unittest.TestCase):
         self.assertIn('#coverageTools .radar-standalone-card',self.css)
         self.assertIn('#coverageTools .covered-standalone-card',self.css)
         self.assertIn('grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr)',self.css)
-        self.assertIn('grid-template-columns:minmax(0,1fr);grid-template-areas:"radar" "covered" "trends";gap:14px',self.css)
+        self.assertIn('grid-template-columns:minmax(0,1fr);grid-template-areas:"radar" "covered";gap:14px',self.css)
         self.assertIn('background:var(--surface);box-shadow:var(--glass-shadow)',self.css)
         self.assertIn('#coverageTools .radar-standalone-card .radar-caption',self.css)
+        self.assertIn('grid-template-areas:"radar covered";align-items:stretch',self.css)
+        self.assertRegex(self.css,r'#coverageTools \.trends-panel\{\s*grid-column:1 / -1;')
 
 
 if __name__=='__main__':
