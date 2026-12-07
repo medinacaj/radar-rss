@@ -1,0 +1,56 @@
+/* Radar RSS — edición roja. Paleta, tipografía y selección sin borde; misma composición. */
+@font-face{
+  font-family:Inter Radar;
+  src:url("./fonts/inter-latin-variable.woff2") format("woff2");
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+}
+body.radar-hybrid.dimension{
+  --edition-red:#ff93a1; --edition-action:#ff8597; --edition-on-action:#26080e;
+  --bg:#151416; --surface:#211f22; --surface2:#1b1a1c; --card:var(--surface);
+  --text:#f8f6f7; --muted:#c9c3c9; --dim:#b7afb8; --line:#444147;
+  --accent:var(--edition-red); --blue:#a7c3ff; --hover:#302b31; --nav-selected:#512b35;
+  --control-line:#817782; --brand-petrol:#19181b; --brand-teal:#89d6ac; --brand-coral:var(--edition-red);
+  --action-lime:var(--edition-action); --action-ink:var(--edition-on-action);
+  --agenda-accent:var(--edition-red); --agenda-on-accent:var(--edition-on-action);
+  --error:#ffb5bd; --accent-soft:#3d272f; --editorial-amber:var(--edition-red);
+  --font-ui:"Inter Radar",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-editorial:var(--font-ui);
+  font-family:var(--font-ui);
+}
+body.radar-hybrid.dimension.light{
+  --edition-red:#9e2032; --edition-action:#b1172b; --edition-on-action:#fff;
+  --bg:#f5f5f5; --surface:#fff; --surface2:#ededee; --card:var(--surface);
+  --text:#19181b; --muted:#515055; --dim:#5e5b62; --line:#dddbdf;
+  --accent:var(--edition-red); --blue:#345a97; --hover:#f5eff0; --nav-selected:#f8e6e9;
+  --control-line:#8a8189; --brand-petrol:#19181b; --brand-teal:#27634b; --brand-coral:var(--edition-red);
+  --action-lime:var(--edition-action); --action-ink:var(--edition-on-action);
+  --agenda-accent:var(--edition-red); --agenda-on-accent:#fff;
+  --error:#a51b2c; --accent-soft:#faeff1; --editorial-amber:var(--edition-red);
+}
+body.radar-hybrid.dimension :is(.sidebar,.sidebar-navigation,.sidebar-bottom){
+  --surface:#211f22; --surface2:#19181b; --text:#fff7fa; --muted:#d7cbd3;
+  --dim:#bbb0ba; --line:#4a4048; --control-line:#827480; --hover:#35292f;
+  --edition-red:#ffa4b1; --accent:var(--edition-red); --nav-selected:#512532;
+  color:var(--text);
+}
+body.radar-hybrid.dimension .sidebar{background:#19181b!important;border-color:var(--line)}
+body.radar-hybrid.dimension .sidebar :is(.sidebar-label,.sidebar-section-toggle,.sidebar-tools-heading,.sidebar-feed-status-heading,.sidebar-library-search label,.update-label,.folder-group-head,.health-indicator,.minimal-button){color:var(--muted)!important}
+body.radar-hybrid.dimension .sidebar :is(.nav-link,.mode-tab,.briefing-nav-link){color:var(--text)}
+body.radar-hybrid.dimension .sidebar :is(.nav-link.active,.mode-tab.active,.briefing-nav-link.active,[aria-current=page]){
+  color:var(--text)!important;background:var(--nav-selected)!important;border-color:transparent!important;box-shadow:none!important;
+}
+body.radar-hybrid.dimension .sidebar :is(.nav-link.active,.mode-tab.active,.briefing-nav-link.active,[aria-current=page]) :is(.nav-label,.nav-count,.nav-glyph,.mode-tab-count,.mode-tab-icon){color:var(--text)!important}
+body.radar-hybrid.dimension .sidebar :is(.nav-link.active,.mode-tab.active,.briefing-nav-link.active,[aria-current=page])::before{content:none!important;display:none!important}
+body.radar-hybrid.dimension .sidebar :is(input,.sidebar-library-actions button,.sidebar-health-action){background:var(--surface);color:var(--text);border-color:var(--control-line)}
+body.radar-hybrid.dimension .topbar{background:var(--surface);color:var(--text);border-color:var(--line)}
+body.radar-hybrid.dimension #appSidebar #refreshNow,
+body.radar-hybrid.dimension #publicationApply,
+body.radar-hybrid.dimension :is(.reader-primary,.settings-primary,.briefing-whatsapp){
+  background:var(--edition-action)!important;color:var(--edition-on-action)!important;border-color:var(--edition-action)!important;
+}
+body.radar-hybrid.dimension :is(.home-heading,.page-heading,.section-heading) :is(h1,h2),
+body.radar-hybrid.dimension :is(.article-title,.dashboard-recent-title,.agenda-item-title,.briefing-title){
+  font-family:var(--font-editorial);
+}
