@@ -651,6 +651,27 @@ class DimensionRegressions(unittest.TestCase):
         expect(self.page.locator('#dashboardFeature .dashboard-empty')).to_be_visible()
         expect(self.page.locator('.homepage-latest')).to_be_hidden()
 
+    def test_sidebar_palette_switches_with_page_theme(self):
+        self.page.emulate_media(reduced_motion='reduce')
+        sidebar = self.page.locator('#appSidebar')
+        title = sidebar.locator('#sidebarNavigationToggle')
+        active = sidebar.locator('#categoryNav .nav-link.active')
+        for width in (1366, 390):
+            self.page.set_viewport_size({'width': width, 'height': 900})
+            if width <= 950:
+                self.page.locator('#menuToggle').click()
+                expect(self.page.locator('#menuToggle')).to_have_attribute('aria-expanded', 'true')
+            for theme, bg, fg, selected in (
+                ('light', 'rgb(255, 255, 255)', 'rgb(81, 80, 85)', 'rgb(248, 230, 233)'),
+                ('dark', 'rgb(25, 24, 27)', 'rgb(215, 203, 211)', 'rgb(81, 37, 50)'),
+                ('light', 'rgb(255, 255, 255)', 'rgb(81, 80, 85)', 'rgb(248, 230, 233)'),
+            ):
+                self.page.evaluate('(theme)=>setTheme(theme,true)', theme)
+                expect(sidebar).to_have_css('background-color', bg)
+                expect(title).to_have_css('color', fg)
+                expect(active).to_have_css('background-color', selected)
+                self.assertEqual(active.evaluate("n=>getComputedStyle(n,'::before').display"), 'none')
+
     def test_selected_source_folder_and_icon_remain_legible_in_both_themes(self):
         self.page.emulate_media(reduced_motion='reduce')
         categories=[*fixtures.CATEGORIES,'08 - Monagas']
@@ -1093,7 +1114,9 @@ class DimensionRegressions(unittest.TestCase):
                 self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'))
             self.page.set_viewport_size({'width':1440,'height':1000})
 
-            self.page.locator('#articleGrid .article-also').first.click()
+            compare=self.page.locator('#articleGrid .article-also').first
+            origin=compare.evaluate("n=>n.closest('[data-article-id]').dataset.articleId")
+            compare.click()
             expect(self.page.locator('#articleReaderDialog')).to_be_visible()
             for selector in ('.reader-primary', '.reader-primary .reader-open-hint'):
                 self.assertGreaterEqual(self.page.locator(selector).evaluate(contrast), 4.5, (theme, selector))
@@ -1101,6 +1124,10 @@ class DimensionRegressions(unittest.TestCase):
             for selector in ('.reader-primary', '.reader-primary .reader-open-hint'):
                 self.assertGreaterEqual(self.page.locator(selector).evaluate(contrast), 4.5, (theme, 'hover', selector))
             self.page.keyboard.press('Escape')
+            expect(self.page.locator('#articleReaderDialog')).not_to_be_visible()
+            # The reader restores focus on the next animation frame. Wait for that
+            # return before asking the next theme iteration to drive the top bar.
+            expect(self.page.locator(f'#articleGrid [data-article-id="{origin}"] .article-title a')).to_be_focused()
 
 
 if __name__=='__main__':
