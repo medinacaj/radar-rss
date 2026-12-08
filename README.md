@@ -4,7 +4,7 @@
 
 Para retomar: [Memoria operativa](docs/MEMORIA_OPERATIVA.md), [Decisiones](docs/DECISIONES.md), [Continuidad de nueva sesión](docs/CONTINUIDAD_NUEVA_SESION.md) y [Changelog](CHANGELOG.md).
 
-Proyecto público sin backend ni cuentas. El catálogo curado contiene 443 suscripciones RSS en once carpetas OPML. El descubrimiento AUTO cada 48 horas está integrado, con procedencia pública, pero su primera revisión quedó indisponible al comprobar robots y no incorporó fuentes. [Estado y corrección pendiente](docs/automatic-source-discovery.md). La cantidad de carpetas se obtiene del catálogo, sin un máximo fijo. Las carpetas personales se configuran localmente sin modificar el catálogo público. El listado ofrece una vista conjunta de Latinoamérica sin ocultar ni modificar las carpetas de fuentes.
+Proyecto público sin backend ni cuentas. El catálogo curado contiene 444 suscripciones RSS en once carpetas OPML. El descubrimiento AUTO cada 48 horas está integrado, con procedencia pública, pero su primera revisión quedó indisponible al comprobar robots y no incorporó fuentes. [Estado y corrección pendiente](docs/automatic-source-discovery.md). La cantidad de carpetas se obtiene del catálogo, sin un máximo fijo. Las carpetas personales se configuran localmente sin modificar el catálogo público. El listado ofrece una vista conjunta de Latinoamérica sin ocultar ni modificar las carpetas de fuentes.
 
 **Gestor de fuentes:** Configuración muestra RSS/web, permite buscar por dominio o URL, filtrar visibilidad/estado/tipo, mover fuentes y exportar el catálogo completo como CSV. El OPML conserva carpetas personales y se puede importar con vista previa desde Feedly u otro lector: activa/reorganiza las fuentes reconocidas y detalla las que todavía no están en el catálogo. [Uso, correcciones y límites](docs/gestion-fuentes-2026-10-28.md).
 
@@ -12,7 +12,7 @@ Proyecto público sin backend ni cuentas. El catálogo curado contiene 443 suscr
 
 ```mermaid
 flowchart LR
-  A[OPML: 443 fuentes curadas] --> B[GitHub Actions: cada hora]
+  A[OPML: 444 fuentes curadas] --> B[GitHub Actions: cada hora]
   H[Descubrimiento AUTO: cada 48 h] --> I[Validación y catálogo derivado]
   I --> B
   B --> C[Python: RSS/Atom y deduplicación]

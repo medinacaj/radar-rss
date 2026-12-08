@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "id": "d83e3c6ff8a85e7b",
+      "name": "OFICIAL — METR",
+      "category": "01 - Inteligencia Artificial",
+      "url": "https://metr.org/feed.xml",
+      "website": "https://metr.org/",
+      "is_radar": false,
+      "feed": "https://metr.org/feed.xml",
+      "requested_on": "2026-12-07",
+      "authorization": "Solicitud expresa del propietario",
+      "evidence_urls": [
+        "https://metr.org/about",
+        "https://metr.org/research/",
+        "https://metr.org/feed.xml"
+      ],
+      "verification": {
+        "publisher_identity_confirmed": true,
+        "feed_xml_parsed": true,
+        "http_status": 200,
+        "entries_observed": 111,
+        "details": "HTTP 200 en el RSS oficial. El XML identifica METR y la primera publicación es del 5 de diciembre. get_one validó 49 artículos sobre esta copia con límite 50 y sin lanzar ingesta. Verificar el resultado de GitHub Actions y Pages tras integrar.",
+        "checked_at": "2026-12-08T20:17:01Z"
+      }
+    }
+  ]
+}

@@ -18,10 +18,46 @@ from pending_catalog_history import before_pending_expansions
 
 class AllCategoriesCatalogTests(unittest.TestCase):
     def setUp(self):
-        self.sources = parse_opml(ROOT / 'sources/feeds.opml')
+        catalog = parse_opml(ROOT / 'sources/feeds.opml')
+        manual = json.loads((ROOT / 'sources/manual-additions.json').read_text())['sources']
+        manual_urls = {row['feed'] for row in manual}
+        self.sources = [source for source in catalog if source['url'] not in manual_urls]
+        self.catalog = catalog
+        self.manual = manual
         path = ROOT / 'sources/all-categories-discovery-2026-11-10.json'
         self.record = json.loads(path.read_text()) if path.exists() else {'sources': []}
         self.additions = self.record['sources']
+
+    def test_owner_requested_sources_are_traceable_and_match_catalog(self):
+        self.assertEqual(len(self.catalog), len(self.sources) + len(self.manual))
+        self.assertEqual(len({s['id'] for s in self.catalog}), len(self.catalog))
+        self.assertEqual(audit(ROOT / 'sources/feeds.opml')['problem_count'], 0)
+        by_url = {s['url']: s for s in self.catalog}
+        for row in self.manual:
+            source = by_url[row['feed']]
+            for key in ('id', 'name', 'category', 'url', 'website', 'is_radar'):
+                self.assertEqual(source[key], row[key])
+            self.assertEqual(source['id'], hashlib.sha256(row['feed'].encode()).hexdigest()[:16])
+            self.assertTrue(row['authorization'])
+            evidence = row['verification']
+            self.assertTrue(evidence['publisher_identity_confirmed'])
+            if evidence['feed_xml_parsed']:
+                self.assertEqual(evidence['http_status'], 200)
+                self.assertGreater(evidence['entries_observed'], 0)
+                self.assertIsNotNone(datetime.fromisoformat(evidence['checked_at'].replace('Z', '+00:00')).tzinfo)
+            else:
+                self.assertIsNone(evidence['http_status'])
+                self.assertIsNone(evidence['entries_observed'])
+
+    def test_manual_metr_preserves_previous_catalog_and_fallback_order(self):
+        self.assertEqual(len(self.sources), 443)
+        self.assertEqual(len(self.catalog), 444)
+        self.assertEqual(len({s['category'] for s in self.catalog}), 11)
+        digest = hashlib.sha256(json.dumps(self.sources, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+        self.assertEqual(digest, '59ca3d7dc0f5b7e14ccb58cab4593688c9af74a88d0af93f492db21cf3a6471b')
+        fallback = json.loads((ROOT / 'web/data/sources.json').read_text())['sources']
+        self.assertEqual(fallback, self.catalog)
+        self.assertEqual([source['id'] for source in self.manual], ['d83e3c6ff8a85e7b'])
 
     def test_existing_409_source_identities_and_order_are_preserved(self):
         new = {s['feed'] for s in self.additions}

@@ -1,5 +1,9 @@
 # Memoria operativa — Radar-RSS
 
+## Actualización 08-12-2026 — METR, bloque 2
+
+[#223](https://github.com/medinacaj/radar-rss/pull/223) parte del lector ya publicado ([Pages 48150879791](https://github.com/medinacaj/radar-rss/actions/runs/48150879791)). El RSS oficial respondió 200; 111 entradas en el XML y 49 artículos normalizados por el colector local con límite 50; la fecha más reciente fue 5 de diciembre. No se inició un flujo de ingesta. Una sola alta manual (ID `d83e3c6ff8a85e7b`), catálogo 444/11, 443 registros anteriores idénticos y en el mismo orden. Verificar CI, catálogo, estado y artículos en Pages tras integrar.
+
 ## Actualización 08-12-2026 — lector opcional (#222), bloque 1
 
 Las cuatro referencias aportadas por el propietario se trasladan sobre main `af42f4efe21544dc7b93e26e46395bff0d85d522`. Se conserva edición roja, botonera, contadores separados y enlaces nativos. Panel temporal independiente: miniaturas si existen, extracto real, compare/compartir/lectura/guardados, apilado en móvil. Abrirlo no sobrescribe el perfil ni la preferencia de lista/tarjetas, y cerrar restaura foco y vista. No se añade audio, contenido inventado, dependencia ni backend. Experiencia 1.2.0, features 1.4.16 y caché v98. Integrar solo con los tres motores y verificar Pages antes de continuar con METR.
