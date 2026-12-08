@@ -56,6 +56,86 @@ class DimensionRegressions(unittest.TestCase):
         self.assertFalse(self.errors)
         self.context.close()
 
+
+    def test_headlines_are_compact_and_layout_selection_is_truthful(self):
+        self.page.evaluate("goTo('all')")
+        expect(self.page.locator('#articleGrid > .article-card').first).to_be_visible()
+        for width in (1440, 390):
+            self.page.set_viewport_size({'width': width, 'height': 900})
+            for theme in ('light', 'dark'):
+                with self.subTest(width=width, theme=theme):
+                    self.page.evaluate("""(theme) => {
+                      setTheme(theme, true); state.columns='2';
+                      state.cardTitleSize=14; state.layout='cards';
+                      applyDisplaySettings();render();
+                      const p=document.getElementById('readingProfile');
+                      p.value='headlines';p.dispatchEvent(new Event('change',{bubbles:true}));
+                    }""", theme)
+                    self.assertEqual(self.page.evaluate('state.columns'), '2')
+                    expect(self.page.locator('#articleGrid')).to_have_class('article-grid list-view')
+                    expect(self.page.locator('#effectiveColumns')).to_have_text('Lista · 1 columna')
+                    expect(self.page.locator('#columnsCurrent')).to_have_attribute('hidden','')
+                    expect(self.page.locator('[data-view="list"]')).to_have_attribute('aria-pressed','true')
+                    card=self.page.locator('#articleGrid [data-article-id="noticia-1"]')
+                    expect(card).to_be_visible()
+                    box=card.bounding_box()
+                    self.assertLess(box['height'], 90 if width==1440 else 130, box)
+                    expect(card.locator('.article-title')).to_have_css('font-size','14px')
+                    self.assertTrue(card.locator('.article-footer').evaluate("""(footer) => {
+                      const meta=footer.querySelector('.article-meta').getBoundingClientRect();
+                      const actions=footer.querySelector('.article-actions').getBoundingClientRect();
+                      const rect=footer.getBoundingClientRect();
+                      const overlap=meta.left<actions.right && actions.left<meta.right &&
+                                    meta.top<actions.bottom && actions.top<meta.bottom;
+                      return !overlap && actions.right<=rect.right+1 &&
+                        [...footer.querySelectorAll('.article-actions button')].every(b=>{
+                          const r=b.getBoundingClientRect();return r.width>=43.99&&r.height>=43.99;
+                        });
+                    }"""))
+                    if width==1440:
+                        self.assertEqual(card.locator('.article-content').evaluate('n=>getComputedStyle(n).display'),'grid')
+                        self.assertTrue(card.locator('.article-footer').evaluate("""f=>{
+                          const a=f.querySelector('.article-actions').getBoundingClientRect();
+                          const m=f.querySelector('.article-meta').getBoundingClientRect();
+                          return m.right<=a.left+1 && m.top<a.bottom && a.top<m.bottom;
+                        }"""))
+                    self.page.evaluate("""() => {
+                      const p=document.getElementById('readingProfile');
+                      p.value='visual';p.dispatchEvent(new Event('change',{bubbles:true}));
+                    }""")
+                    expect(self.page.locator('#columnsCurrent')).to_have_text('2')
+                    self.assertFalse(self.page.locator('#columnsCurrent').evaluate('n=>n.hidden'))
+                    expect(self.page.locator('[data-view="list"]')).to_have_attribute('aria-pressed','false')
+                    self.assertEqual(self.page.evaluate('state.columns'),'2')
+
+
+    def test_visual_density_and_shared_surfaces(self):
+        output=Path('test-results/dimension');output.mkdir(parents=True,exist_ok=True)
+        engine=os.environ.get('RADAR_TEST_ENGINE','chromium')
+        for width in (390,1440):
+            self.page.set_viewport_size({'width':width,'height':900})
+            for theme in ('light','dark'):
+                with self.subTest(width=width,theme=theme):
+                    self.page.evaluate('(theme)=>setTheme(theme,true)',theme)
+                    self.page.evaluate("goTo('all');state.columns='2';state.cardTitleSize=14;state.layout='cards';state.showImages=true;state.showSummaries=true;state.density='comfortable';applyDisplaySettings();render()")
+                    expect(self.page.locator('#articleGrid>.article-card').first).to_be_visible()
+                    card=self.page.locator('#articleGrid>.article-card').first
+                    self.assertLessEqual(card.locator('.article-content').evaluate('n=>parseFloat(getComputedStyle(n).paddingTop)'),16)
+                    self.assertNotEqual(card.evaluate('n=>getComputedStyle(n).boxShadow'),'none')
+                    self.page.screenshot(path=str(output/f'{engine}-cards-{theme}-{width}.png'),animations='disabled')
+                    self.page.evaluate("""() => {
+                      const p=document.getElementById('readingProfile');
+                      p.value='headlines';p.dispatchEvent(new Event('change',{bubbles:true}));
+                    }""")
+                    expect(self.page.locator('#articleGrid')).to_have_class('article-grid list-view')
+                    self.assertLessEqual(card.locator('.article-content').evaluate('n=>parseFloat(getComputedStyle(n).paddingTop)'),5)
+                    self.page.screenshot(path=str(output/f'{engine}-headlines-{theme}-{width}.png'),animations='disabled')
+                    for route, selector in (('inicio','#dashboardTitle'),('agenda','#agendaPageTitle'),('resumen','#briefingTitle')):
+                        self.page.evaluate('(route)=>{location.hash=route}',route)
+                        expect(self.page.locator(selector)).to_be_visible()
+                        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'))
+                        self.page.screenshot(path=str(output/f'{engine}-{route}-{theme}-{width}.png'),animations='disabled')
+
     def test_shared_visual_styles_and_briefing_actions_fit(self):
         for width in (320, 390, 1024, 1440):
             with self.subTest(width=width):
