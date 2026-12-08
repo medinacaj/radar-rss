@@ -47,6 +47,7 @@ El agente revisor inspecciona primero el diff y los tests; luego abre dependenci
 - `docs/agent-workflow.md`: flujo entre ChatGPT y Claude en interfaces de chat, prompts y economía de tokens.
 - `CHATGPT.md` y `CLAUDE.md`: cómo cargar el contexto en cada conversación.
 - `docs/MEMORIA_OPERATIVA.md`: estado, pruebas, ramas, bloqueos y próxima acción.
+- `docs/MEJORA_CONTINUA.md`: instrucción del proyecto para descubrir y validar nuevas fuentes, mejorar relevancia y publicar mejoras técnicas/visuales comprobadas.
 - `docs/DECISIONES.md`: decisiones confirmadas y restricciones vigentes.
 - `docs/CONTINUIDAD_NUEVA_SESION.md`: instrucción para otro chat del mismo producto.
 - `docs/project-status.md` y `docs/decisions.md`: índices y registros históricos identificados.
