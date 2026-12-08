@@ -51,6 +51,13 @@ FEED_FALLBACKS = {
         'https://produccioncientifica.luz.edu.ve/index.php/rvg/gateway/plugin/WebFeedGatewayPlugin/rss',
 }
 
+# The publisher redirects both URLs to the same feed and declares that URL as Atom self.
+# Keep both public subscription IDs; reuse only verified successful bytes within a cycle.
+MCPRO_FEED_ALIASES = frozenset({
+    'https://www.muycomputerpro.com/feed',
+    'https://www.muycomputerpro.com/feed/',
+})
+
 RETRY_WAIT_SECONDS = 4
 RETRY_MAX_WAIT_SECONDS = 30
 # Prefijos del OPML que solo organizan las suscripciones. Los que informan al lector
@@ -829,8 +836,30 @@ def collect(opml: Path, out: Path, days: int, workers: int, max_per_feed: int, *
     backoff = ProviderBackoff(allowed_urls, status_doc.get('rate_limits'), NOW)
     current_items: list[dict] = []
     fresh_status: dict[str, dict] = {}
+    mcpro_payload: bytes | None = None
+    share_mcpro = MCPRO_FEED_ALIASES.issubset(curated)
+
     def fetch_source(feed):
-        return get_one(feed, now, max_per_feed, fetch=lambda url: backoff.fetch(url, get_feed))
+        nonlocal mcpro_payload
+        fetch = lambda url: backoff.fetch(url, get_feed)
+        if not share_mcpro or feed.get('is_auto') or feed['url'] not in MCPRO_FEED_ALIASES:
+            return get_one(feed, now, max_per_feed, fetch=fetch)
+        # provider_jobs serializes these two jobs by their shared host.
+        if mcpro_payload is not None:
+            return get_one(feed, now, max_per_feed, fetch=lambda url: mcpro_payload)
+        payload = None
+
+        def capture(url):
+            nonlocal payload
+            data = fetch(url)
+            if url == feed['url']:
+                payload = data
+            return data
+
+        items, result = get_one(feed, now, max_per_feed, fetch=capture)
+        if payload is not None and result['state'] in {'ok', 'empty', 'stale'} and not result.get('fallback_used'):
+            mcpro_payload = payload
+        return items, result
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for feed, (items, st) in provider_jobs(pool, sources, workers, fetch_source):
             old = prior_status.get(feed['id'], {})
