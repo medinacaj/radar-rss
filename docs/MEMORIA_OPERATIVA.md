@@ -1,5 +1,7 @@
 # Memoria operativa — Radar-RSS
 
+Para la ejecución del inventario completo, consultar [el registro de verificación y cierre](SEGUIMIENTO_INVENTARIO_20261208.md). Las notas más antiguas conservan el estado y limitaciones de cada corte.
+
 ## Actualización 08-12-2026 — aviso estable del Resumen
 
 Después de publicar #220 ([Pages 48155076551](https://github.com/medinacaj/radar-rss/actions/runs/48155076551)), Estado de RSS y la puerta CI se verificaron. En el Resumen la mejora solo estaba en el HTML inicial: el render sobrescribía ese párrafo. Se conserva un solo texto editorial en el HTML y se comprueba en navegador que la cadencia sigue visible tras renderizar y volver a dibujar el Resumen. Sin cambios al criterio editorial, cron, catálogo ni ingesta. Editorial 1.1.3, features 1.4.18 y caché v100.
