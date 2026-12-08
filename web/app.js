@@ -351,7 +351,7 @@ function escapeXML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'
 function savePref(key,value) {try{localStorage.setItem('radar-'+key,String(value));}catch{}}
 function selectedTab(name) {
   document.querySelectorAll('[data-settings-tab]').forEach(x=>{
-    const active=x.dataset.settingsTab===name;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active));
+    const active=x.dataset.settingsTab===name;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active));x.tabIndex=active?0:-1;
   });
   document.querySelectorAll('[data-settings-pane]').forEach(x=>{const active=x.dataset.settingsPane===name;x.classList.toggle('active',active);x.hidden=!active;});
   const scroll=$('settingsPages');
@@ -366,11 +366,11 @@ function updateDataCounts(){
   $('dataMutedCount').textContent=state.sources.filter(source=>state.hiddenSources.has(source.id)).length;
 }
 function renderFeedHealth(){
-  const total=state.health.length,ok=state.health.filter(x=>x.state==='ok').length,
-    empty=state.health.filter(x=>x.state==='empty').length,
-    broken=state.health.filter(x=>x.state==='error').length,
-    stale=state.health.filter(x=>x.state==='stale').length;
-  $('healthSummary').textContent=total?`${ok} de ${total} fuentes se leyeron bien · ${broken} no disponibles · ${empty} sin noticias · ${stale} sin novedades hace más de un año`+(state.healthCheckedAt?' · Chequeo: '+shortDate(state.healthCheckedAt):''):'';
+  const total=state.health.length,totals=feedHealthBreakdown(state.health);
+  const counts=feedHealthCounts(totals);
+  $('healthSummary').textContent=total?[
+    `${totals.ok} de ${total} fuentes se leyeron bien`,counts,providerPauseSummary(state.health),state.healthCheckedAt?'Chequeo: '+shortDate(state.healthCheckedAt):''
+  ].filter(Boolean).join(' · '):'';
   const list=$('healthFeedList');list.replaceChildren();
   const issues=state.health.filter(x=>x.state!=='ok');
   if(!issues.length){list.append(mk('p','setting-hint',total?'Sin incidencias detectadas en la última actualización.':'Aún no hay un diagnóstico disponible.'));return;}
@@ -489,7 +489,20 @@ function initSettingsHandlers(){
   $('closeSettings').addEventListener('click',()=>dialog.close());
   $('settingsDone').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
-  document.querySelectorAll('[data-settings-tab]').forEach(el=>el.addEventListener('click',()=>selectedTab(el.dataset.settingsTab)));
+  const tabs=[...document.querySelectorAll('[data-settings-tab]')];
+  tabs.forEach((el,index)=>{
+    el.addEventListener('click',()=>selectedTab(el.dataset.settingsTab));
+    el.addEventListener('keydown',event=>{
+      if(event.ctrlKey||event.altKey||event.metaKey||event.shiftKey)return;
+      let next;
+      if(['ArrowRight','ArrowDown'].includes(event.key))next=(index+1)%tabs.length;
+      else if(['ArrowLeft','ArrowUp'].includes(event.key))next=(index+tabs.length-1)%tabs.length;
+      else if(event.key==='Home')next=0;
+      else if(event.key==='End')next=tabs.length-1;
+      else return;
+      event.preventDefault();selectedTab(tabs[next].dataset.settingsTab);tabs[next].focus();
+    });
+  });
   $('settingTheme').addEventListener('change',e=>setTheme(e.target.value,true));
   browserTheme?.addEventListener?.('change',()=>{if(state.theme==='system')setTheme('system');});
   $('settingLayout').addEventListener('change',e=>{state.layout=e.target.value;savePref('layout',state.layout);state.page=1;applyDisplaySettings();render();});
@@ -718,7 +731,22 @@ function fillSelect() {
   select.value = old && [...select.options].some(x => x.value === old) ? old : '';
   state.feed = select.value;
 }
-// Contadores contextuales del selector; excluyen únicamente el propio filtro fuente.
+// Limita las opciones, no las noticias; mantiene visible la selección vigente.
+function filterSourceOptions(){
+  const search=$('sourceOptionSearch'),select=$('sourceSelect'),status=$('sourceOptionStatus');
+  if(!search||!select||!status)return;
+  const query=stripAccents(search.value.trim());
+  const sources=new Map(state.sources.map(source=>[source.id,source]));
+  let matches=0;
+  for(const option of [...select.options].slice(1)){
+    const source=sources.get(option.value);
+    const matched=!query||stripAccents([source?.name,source?.url,source?.website].filter(Boolean).join(' ')).includes(query);
+    if(matched)matches++;
+    else if(option.value!==state.feed)option.remove();
+  }
+  status.textContent=query?(matches?matches+' fuentes coincidentes':'Sin fuentes coincidentes'):'';
+}
+ // Contadores contextuales del selector; excluyen únicamente el propio filtro fuente.
 // Se derivan de los artículos ya cargados, sin nuevas consultas a los medios.
 function updateSourceCounts(){
   const select=$('sourceSelect');
@@ -768,13 +796,82 @@ function describeSearch(query,count){
   }
 }
 // Traducción de errores técnicos del recolector a frases comprensibles.
+function providerPauseDiagnostic(source){
+  if(source?.state!=='error'||!Array.isArray(source.diagnostics))return null;
+  let deferred=null;
+  for(const diagnostic of source.diagnostics){
+    if(diagnostic?.kind==='rate_limited')return diagnostic;
+    if(diagnostic?.kind==='rate_limited_deferred')deferred=diagnostic;
+  }
+  return deferred;
+}
+function hasFailedFeedAttempt(source){
+  return source.diagnostics.some(diagnostic=>typeof diagnostic?.kind==='string'&&
+    diagnostic.kind!==''&&diagnostic.kind!=='rate_limited_deferred');
+}
+function feedHealthBreakdown(feeds){
+  const totals={ok:0,empty:0,stale:0,failed:0,limited:0,deferred:0};
+  for(const feed of feeds){
+    const kind=providerPauseDiagnostic(feed)?.kind;
+    if(kind==='rate_limited')totals.limited++;
+    else if(kind==='rate_limited_deferred'&&!hasFailedFeedAttempt(feed))totals.deferred++;
+    else if(feed.state==='error')totals.failed++;
+    else if(Object.hasOwn(totals,feed.state)&&['ok','empty','stale'].includes(feed.state))totals[feed.state]++;
+  }
+  return totals;
+}
+function feedHealthCounts(totals){
+  const pieces=[
+    [totals.limited,'consulta limitada por un proveedor','consultas limitadas por proveedores'],
+    [totals.deferred,'consulta aplazada sin realizar','consultas aplazadas sin realizar'],
+    [totals.failed,'consulta con otro error','consultas con otros errores'],
+    [totals.empty,'fuente sin noticias','fuentes sin noticias'],
+    [totals.stale,'fuente sin novedades recientes','fuentes sin novedades recientes']
+  ];
+  return pieces.filter(([count])=>count).map(([count,one,many])=>count+' '+(count===1?one:many)).join(' · ');
+}
+function providerPauseSummary(feeds){
+  const pauses=new Map();
+  for(const feed of feeds){
+    const pause=providerPauseDiagnostic(feed);
+    if(!pause)continue;
+    const host=typeof pause.provider==='string'&&/^[a-z0-9.-]{1,80}$/i.test(pause.provider)?pause.provider:null;
+    const name=host==='news.google.com'?'Google Noticias':host||'Proveedor RSS';
+    const previous=pauses.get(name);
+    if(!previous||Date.parse(pause.retry_not_before)>Date.parse(previous.retry_not_before)||
+      (!Number.isFinite(Date.parse(previous.retry_not_before))&&Number.isFinite(Date.parse(pause.retry_not_before)))){
+      pauses.set(name,pause);
+    }
+  }
+  return [...pauses].map(([name,pause])=>name+': '+providerPauseTiming(pause)).join(' ');
+}
+function providerPauseTiming(diagnostic, now=Date.now()){
+  const raw=diagnostic.retry_not_before;
+  const earliest=typeof raw==='string'?Date.parse(raw):NaN;
+  if(!Number.isFinite(earliest))return 'Este informe no indica cuándo se podrá volver a intentar.';
+  if(earliest<=now)return 'El plazo mínimo ya pasó; esta revisión no confirma que el proveedor se haya recuperado.';
+  return 'No se volverá a intentar antes de '+shortDate(raw)+
+    ' (hora local). Ese horario no garantiza una nueva consulta.';
+}
 function friendlyFeedProblem(source){
+  const pause=providerPauseDiagnostic(source);
+  if(pause){
+    const provider=pause.provider==='news.google.com'?'Google Noticias':'El proveedor';
+    const providerName=pause.provider==='news.google.com'?'Google Noticias.':'su proveedor.';
+    let reason=provider+' limitó la consulta (HTTP 429).';
+    if(pause.kind==='rate_limited_deferred'){
+      reason=(hasFailedFeedAttempt(source)
+        ?'El RSS principal falló. La consulta alternativa se aplazó por la pausa de '
+        :'La consulta no se hizo debido a la pausa de ')+providerName;
+    }
+    return reason+' '+providerPauseTiming(pause);
+  }
   const raw=String(source?.error||'');
   if(source?.state==='stale')return 'El medio no publica en su RSS desde hace más de un año.';
   if(source?.state==='empty')return 'El RSS respondió, pero sin noticias.';
   if(/\b(401|403)\b|Forbidden/i.test(raw))return 'El medio no permite la lectura automática de su RSS.';
   if(/\b(404|410)\b|Not Found/i.test(raw))return 'La dirección del RSS ya no existe.';
-  if(/\b429\b/.test(raw))return 'El medio limitó las consultas; se reintentará en la próxima revisión.';
+  if(/\b429\b/.test(raw))return 'El medio limitó las consultas. Esta revisión no indica cuándo se podrá volver a intentar.';
   if(/\b5\d\d\b/.test(raw))return 'El sitio del medio tuvo un error temporal.';
   if(/demasiado grande/i.test(raw))return 'El RSS es demasiado pesado para procesarlo.';
   if(/no válido|interpretables|XML/i.test(raw))return 'El RSS tiene un formato que no se pudo leer.';
@@ -783,6 +880,9 @@ function friendlyFeedProblem(source){
   return 'No se pudo leer en la última revisión.';
 }
 function feedProblemLabel(source){
+  const kind=providerPauseDiagnostic(source)?.kind;
+  if(kind==='rate_limited')return 'Límite del proveedor';
+  if(kind==='rate_limited_deferred')return hasFailedFeedAttempt(source)?'Error y pausa':'Consulta aplazada';
   return source.state==='stale'?'Sin novedades':source.state==='empty'?'Sin noticias':'No disponible';
 }
 // Avisos discretos y descartables. La preferencia solo es local a este navegador.
@@ -790,12 +890,12 @@ function openFeedHealth() {
   const modal=$('feedHealthDialog');
   const list=$('feedHealthIssues');
   const issues=state.health.filter(x=>x.state!=='ok');
-  const ok=state.health.filter(x=>x.state==='ok').length;
-  const errors=issues.filter(x=>x.state==='error').length;
-  const empty=issues.filter(x=>x.state==='empty').length;
-  const stale=issues.filter(x=>x.state==='stale').length;
+  const totals=feedHealthBreakdown(state.health),counts=feedHealthCounts(totals);
+  const pauses=providerPauseSummary(state.health);
   $('feedHealthOverview').textContent=state.health.length
-    ? `${ok} de ${state.health.length} fuentes se leyeron bien en la última revisión.`+(issues.length?` ${issues.length} no ${issues.length===1?'estuvo disponible':'estuvieron disponibles'}; el resto de las noticias no se ve afectado.`:'')
+    ? `${totals.ok} de ${state.health.length} fuentes se leyeron bien en la última revisión.`+
+      (counts?` ${counts}. Puedes seguir leyendo las noticias ya publicadas.`:'')+
+      (pauses?' '+pauses:'')
     : 'Todavía no hay datos de la última revisión.';
   list.replaceChildren();
   if(!issues.length){
@@ -845,13 +945,14 @@ function statusSummary() {
   }
   // Las fuentes caídas no impiden leer el resto: se informa solo en el menú lateral
   // (y en Configuración), sin avisos sobre las noticias.
-  const issues=state.health.filter(x=>x.state==='error'||x.state==='stale');
-  if (!issues.length) return;
-  $('feedHealthCount').textContent=String(issues.length);
-  const label=issues.length===1?'fuente no disponible':'fuentes no disponibles';
+  const totals=feedHealthBreakdown(state.health);
+  const count=totals.failed+totals.stale+totals.limited+totals.deferred;
+  if(!count)return;
+  $('feedHealthCount').textContent=String(count);
+  const label=count===1?'fuente con aviso':'fuentes con avisos';
   indicator.querySelector('.health-indicator-label').textContent=label;
-  indicator.setAttribute('aria-label',`${issues.length} ${label}. Ver detalles`);
-  indicator.title='Ver qué fuentes no se pudieron leer en la última revisión';
+  indicator.setAttribute('aria-label',`${count} ${label}. Ver detalles`);
+  indicator.title='Ver consultas aplazadas, errores y fuentes sin novedades';
   indicator.hidden=false;
   section.hidden=false;
 }
@@ -859,6 +960,7 @@ function applyFilters(mode=state.mode) {
   // (library.js reemplaza esta función; el filtro «solo nuevas» se aplica en features.js)
   const query=stripAccents(state.search.trim());
   const blocked=state.mutedKeywords.split(',').map(w=>stripAccents(w.trim())).filter(w=>w.length>1).slice(0,30);
+  const needsText=Boolean(query||blocked.length);
   const filtered=state.items.filter(item=>{
     if(state.category!=='all'&&!(item.categories||[]).includes(state.category))return false;
     if(!(item.source_ids||[]).some(id=>!state.hiddenSources.has(id)))return false;
@@ -867,6 +969,7 @@ function applyFilters(mode=state.mode) {
     if(mode==='saved'&&!state.saved.has(item.id))return false;
     if(mode==='unread'&&state.read.has(item.id))return false;
     if(state.hideRead&&mode!=='saved'&&state.read.has(item.id))return false;
+    if(!needsText)return true;
     const haystack=newsSearchText(item);
     if(query&&!haystack.includes(query))return false;
     if(blocked.some(x=>haystack.includes(x)))return false;
@@ -888,6 +991,7 @@ function dashboardEligible(){
       const date=new Date(item.published_at).getTime();
       if(!Number.isFinite(date)||(Date.now()-date)>state.maxAge*86400000)return false;
     }
+    if(!words.length)return true;
     const text=newsSearchText(item);
     return !words.some(word=>text.includes(word));
   }).sort((a,b)=>new Date(b.published_at||b.first_seen_at||0)-new Date(a.published_at||a.first_seen_at||0));
@@ -1139,7 +1243,7 @@ function openArticleReader(item,event,focusTarget){
   if(!dialog.open)dialog.showModal();
   dialog.querySelector('.reader-scroll')?.scrollTo?.({top:0});
   if(focusTarget==='compare'){
-    requestAnimationFrame(()=>{const target=$('readerCompare');if(target){target.scrollIntoView({block:'start'});target.querySelector('h3')?.setAttribute('tabindex','-1');target.querySelector('h3')?.focus({preventScroll:true});}});
+    requestAnimationFrame(()=>{if(!dialog.open||activeReaderItem!==item)return;const target=$('readerCompare');if(target){target.scrollIntoView({block:'start'});target.querySelector('h3')?.setAttribute('tabindex','-1');target.querySelector('h3')?.focus({preventScroll:true});}});
   }
   markRead(item.id,true);
 }
@@ -1147,7 +1251,7 @@ function initArticleReader(){
   const dialog=$('articleReaderDialog');
   $('readerClose').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
-  dialog.addEventListener('close',()=>{activeReaderItem=null;});
+  dialog.addEventListener('close',()=>{if(!dialog.open)activeReaderItem=null;});
   $('readerSave').addEventListener('click',()=>{
     if(!activeReaderItem)return;
     const id=activeReaderItem.id;
@@ -1797,7 +1901,12 @@ function initHandlers() {
     state.layout='list';state.page=1;progressiveLoads=0;
     savePref('layout',state.layout);applyDisplaySettings();render();
   });
-  $('sourceSelect').addEventListener('change',e=>{state.feed=e.target.value;state.page=1;progressiveLoads=0;render();});
+  $('sourceOptionSearch').addEventListener('input',()=>{fillSelect();updateSourceCounts();});
+  $('sourceOptionSearch').addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&event.target.value){event.preventDefault();event.stopPropagation();event.target.value='';fillSelect();updateSourceCounts();}
+    else if(event.key==='ArrowDown'||event.key==='Enter'){event.preventDefault();$('sourceSelect').focus();}
+  });
+  $('sourceSelect').addEventListener('change',e=>{state.feed=e.target.value;$('sourceOptionSearch').value='';fillSelect();state.page=1;progressiveLoads=0;render();});
   $('searchInput').addEventListener('input',e=>{
     state.search=e.target.value;state.page=1;progressiveLoads=0;
     // Desde la portada, buscar lleva al listado completo con los resultados.
@@ -1806,12 +1915,12 @@ function initHandlers() {
   });
   // En móvil el buscador se despliega bajo la barra para no ocupar espacio fijo.
   $('searchToggle').addEventListener('pointerdown',e=>e.preventDefault());
-  $('searchToggle').addEventListener('click',()=>{
-    const open=!document.body.classList.contains('search-open');
+  function setSearchOpen(open){
     document.body.classList.toggle('search-open',open);
     $('searchToggle').setAttribute('aria-expanded',String(open));
     if(open)$('searchInput').focus();
-  });
+  }
+  $('searchToggle').addEventListener('click',()=>setSearchOpen(!document.body.classList.contains('search-open')));
   $('searchInput').addEventListener('blur',()=>{
     if(!$('searchInput').value.trim()){document.body.classList.remove('search-open');$('searchToggle').setAttribute('aria-expanded','false');}
   });
@@ -1828,6 +1937,14 @@ function initHandlers() {
   $('closeAbout').addEventListener('click',()=>dialog.close()); $('dialogAccept').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{if(e.target === dialog) dialog.close();});
   initSettingsHandlers();
-  document.addEventListener('keydown',e=>{if(e.key==='/' && !e.ctrlKey && !e.metaKey && !e.altKey && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName) && !document.querySelector('dialog[open]') && !document.body.classList.contains('nav-open')){e.preventDefault();$('searchInput').focus();}});
+  document.addEventListener('keydown',e=>{
+    const focused=document.activeElement;
+    if(e.defaultPrevented||e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||
+       ['INPUT','TEXTAREA','SELECT'].includes(focused?.tagName)||focused?.isContentEditable||
+       document.querySelector('dialog[open]')||document.body.classList.contains('nav-open'))return;
+    e.preventDefault();
+    if($('searchToggle').getClientRects().length)setSearchOpen(true);
+    else $('searchInput').focus();
+  });
 }
 hydrateIcons(); initHandlers(); updateScheduleProgress(); boot();

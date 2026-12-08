@@ -45,6 +45,34 @@ const tracked = model.groupStories([item('a'), item('b', {title: 'Un título dif
 assert.equal(tracked.length, 1, 'same original URL may group syndicated feed entries');
 const pregrouped = item('a', {coverage: 2, also_in: [{id:'b', url:'https://b.example/news', title, publisher:'b', source_id:'b'}]});
 assert.equal(model.groupStories([pregrouped, item('b'), item('c')])[0].also_in.length, 2, 'alternatives are retained once');
+// Dos registros del recolector se pueden superponer por una variante,
+// incluso cuando sus dos URL principales y fuentes acreditadas son distintas.
+const sameEdition = (name, alt, published_at) => item(name, {published_at,
+  source_ids:[name, ...alt.map(a => a.source_id)], also_in:alt});
+const alternative = (id, overrides = {}) => ({
+  id, title, url:`https://${id}.example/news`, publisher:id, source_id:id,
+  published_at: '2026-11-09T10:00:00Z', ...overrides,
+});
+const south = sameEdition('sur', [alternative('pacifico')], '2026-11-09T10:00:00Z');
+const coast = sameEdition('costa', [alternative('sur'), alternative('pacifico')], '2026-11-09T10:05:00Z');
+for (const input of [[south,coast], [coast,south], [south,coast,item('pacifico')]]) {
+  const exact = model.groupStories(input);
+  assert.equal(exact.length, 1, 'a verified URL shared through an alternative avoids a second card');
+  assert.equal(exact[0].id,input[0].id,'keeps the first visible lead');
+  assert.deepEqual([exact[0].url, ...exact[0].also_in.map(v => v.url)].sort(),
+    ['https://costa.example/news','https://pacifico.example/news','https://sur.example/news']);
+  assert.deepEqual([...exact[0].also_in].map(v => v.publisher).sort(),
+    ['costa','pacifico','sur'].filter(p => p !== exact[0].publisher));
+}
+const unrelatedEdition = sameEdition('costa', [alternative('pacifico',{url:'https://pacifico.example/distinta'})],
+  '2026-11-09T10:05:00Z');
+assert.equal(model.groupStories([south,unrelatedEdition]).length,2,'feed IDs alone or a reused ID are not proof');
+assert.equal(model.groupStories([south,{...coast,published_at:'2026-11-07T10:00:00Z'}]).length,2,
+  'shared variants outside the existing day boundary do not merge');
+assert.equal(model.groupStories([south,{...coast,title:title.replace('12','14')}]).length,2,
+  'different claims remain separate even when they cite the same alternative');
+assert.equal(model.groupStories([south,{...coast,published_at:null}]).length,2,
+  'a missing date does not widen the merge');
 const visibleGroup = item('a',{source_ids:['a','b'], summary:'Hidden lead summary',image:'https://a.example/image',
   content_type:'news',categories:['07 - Concepción','08 - Monagas'],coverage:2,
   also_in:[{id:'b',url:'https://b.example/news',title:'El medio visible publica su propio titular de la historia',

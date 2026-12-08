@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="./reader-layout.css?v=1.0.0">
   <link rel="stylesheet" href="./reading-ux.css?v=1.1.0">
   <link rel="stylesheet" href="./dimension.css?v=4.0.8">
-  <link rel="stylesheet" href="./experience.css?v=1.1.0">
+  <link rel="stylesheet" href="./experience.css?v=1.1.2">
   <link rel="stylesheet" href="./editorial-ux.css?v=1.2.3">
   <link rel="stylesheet" href="./topbar-tools.css?v=1.0.0">
   <link rel="stylesheet" href="./visual-refresh.css?v=1.1.2">
@@ -81,7 +81,7 @@
           <button id="feedHealthIndicator" class="health-indicator sidebar-health-action" type="button" hidden aria-label="Abrir diagnóstico de las fuentes RSS" title="Ver qué fuentes no se pudieron leer">
             <span class="health-indicator-dot" aria-hidden="true"></span>
             <span id="feedHealthCount" class="health-indicator-count">0</span>
-            <span class="health-indicator-label">fuentes no disponibles</span>
+            <span class="health-indicator-label">fuentes con avisos</span>
             <span data-icon="chevron-right" class="ui-icon-slot sidebar-health-arrow" aria-hidden="true"></span>
           </button>
         </section>
@@ -208,7 +208,7 @@
               <button type="button" data-mode="saved" class="mode-tab">Guardadas <span class="mode-tab-count" id="savedCount">0</span></button>
             </div>
             <div class="filter-controls">
-              <label class="source-filter"><span class="sr-only">Filtrar por fuente</span><select id="sourceSelect"><option value="">Todas las fuentes</option></select></label>
+              <div class="source-filter"><label for="sourceOptionSearch"><span class="sr-only">Buscar fuentes del filtro</span><input id="sourceOptionSearch" type="search" placeholder="Buscar fuente…" maxlength="120" autocomplete="off" aria-controls="sourceSelect" aria-describedby="sourceOptionStatus"></label><label><span class="sr-only">Filtrar por fuente</span><select id="sourceSelect"><option value="">Todas las fuentes</option></select></label><span id="sourceOptionStatus" role="status" aria-live="polite" class="sr-only"></span></div>
               <button id="markAllVisible" class="feed-tool-action" type="button" title="Marcar las noticias visibles como leídas" aria-label="Marcar las noticias visibles como leídas"><span data-icon="check" class="ui-icon-slot" aria-hidden="true"></span></button>
               <div class="display-controls" role="group" aria-label="Presentación de las noticias">
                 <div class="layout-switch" role="group" aria-label="Vista">
@@ -270,7 +270,7 @@
   </dialog>
   <dialog id="feedHealthDialog" class="feed-health-dialog" aria-labelledby="feedHealthTitle">
     <div class="feed-health-header">
-      <div><span class="feed-health-kicker">DIAGNÓSTICO · RSS</span><h2 id="feedHealthTitle">Estado de las fuentes</h2><p>Medios que no se pudieron leer en la última revisión. El resto de las noticias se muestra con normalidad.</p></div>
+      <div><span class="feed-health-kicker">DIAGNÓSTICO · RSS</span><h2 id="feedHealthTitle">Estado de las fuentes</h2><p>Resultados de la última revisión, incluidos los límites del proveedor y las consultas aplazadas.</p></div>
       <button type="button" id="closeFeedHealth" aria-label="Cerrar diagnóstico RSS" title="Cerrar"><span data-icon="x" class="ui-icon-slot" aria-hidden="true"></span></button>
     </div>
     <div class="feed-health-body">
@@ -280,9 +280,9 @@
     </div>
     <div class="feed-health-footer"><button type="button" id="doneFeedHealth">Cerrar diagnóstico</button></div>
   </dialog>
-  <dialog id="aboutDialog" class="about-dialog"><div class="dialog-head"><h2>Acerca de Radar-RSS</h2><button type="button" id="closeAbout" aria-label="Cerrar"><span data-icon="x" class="ui-icon-slot" aria-hidden="true"></span></button></div>
+  <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle"><div class="dialog-head"><h2 id="aboutTitle">Acerca de Radar-RSS</h2><button type="button" id="closeAbout" aria-label="Cerrar"><span data-icon="x" class="ui-icon-slot" aria-hidden="true"></span></button></div>
     <p>Radar-RSS reúne titulares, extractos breves y enlaces a noticias de medios y blogs externos. Cada artículo enlaza al sitio original y sus derechos siguen perteneciendo a sus respectivos autores.</p>
-    <p>Las fuentes se organizan en carpetas a partir del catálogo OPML. Los contenidos se recopilan mediante GitHub Actions y se publican de forma estática. La frecuencia programada es de aproximadamente tres horas, sujeta a disponibilidad de GitHub y de cada feed.</p>
+    <p>Las fuentes se organizan en carpetas a partir del catálogo OPML. Los contenidos se recopilan mediante GitHub Actions y se publican de forma estática. La recopilación está programada cada hora, al minuto 17 UTC, pero GitHub Actions puede retrasar u omitir ejecuciones y algunos RSS pueden no estar disponibles. El navegador comprueba lo publicado aproximadamente cada 15 minutos. Actualizar consulta la última publicación; no inicia una nueva recopilación.</p>
     <p>Los artículos guardados y marcados como leídos se conservan <strong>solo en este navegador</strong>; no hay cuentas, sincronización entre dispositivos ni seguimiento personal desde esta aplicación. Las imágenes externas pueden realizar solicitudes a los sitios de sus editores.</p>
     <p>Un RSS con error o sin noticias recientes no implica necesariamente que el periódico haya cerrado. La revisión editorial es necesaria antes de retirar una fuente.</p>
     <h3 class="about-subtitle">Sigue esta selección en tu lector</h3>
@@ -312,15 +312,15 @@
   <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
     <div class="settings-top"><div><span class="setting-eyebrow">CENTRO DE PREFERENCIAS</span><h2 id="settingsTitle">Configuración</h2><p>Personaliza Radar-RSS. Tus ajustes se guardan en este navegador.</p></div><button type="button" id="closeSettings" aria-label="Cerrar configuración"><span data-icon="x" class="ui-icon-slot" aria-hidden="true"></span></button></div>
     <div class="settings-body">
-      <nav class="settings-tabs" aria-label="Secciones de configuración">
-        <button type="button" class="settings-tab active" data-settings-tab="appearance" aria-selected="true"><span data-icon="settings" class="ui-icon-slot" aria-hidden="true"></span> <span>Apariencia</span></button>
-        <button type="button" class="settings-tab" data-settings-tab="reading" aria-selected="false"><span data-icon="newspaper" class="ui-icon-slot" aria-hidden="true"></span> <span>Lectura y filtros</span></button>
-        <button type="button" class="settings-tab" data-settings-tab="sources" aria-selected="false"><span data-icon="rss" class="ui-icon-slot" aria-hidden="true"></span> <span>Mis fuentes</span></button>
-        <button type="button" class="settings-tab" data-settings-tab="data" aria-selected="false"><span data-icon="bookmark" class="ui-icon-slot" aria-hidden="true"></span> <span>Datos y privacidad</span></button>
-        <button type="button" class="settings-tab" data-settings-tab="health" aria-selected="false"><span data-icon="clock" class="ui-icon-slot" aria-hidden="true"></span> <span>Estado de RSS</span></button>
+      <nav class="settings-tabs" role="tablist" aria-label="Secciones de configuración">
+        <button type="button" class="settings-tab active" data-settings-tab="appearance" aria-selected="true" role="tab" id="settingsTab-appearance" aria-controls="settingsPane-appearance" tabindex="0"><span data-icon="settings" class="ui-icon-slot" aria-hidden="true"></span> <span>Apariencia</span></button>
+        <button type="button" class="settings-tab" data-settings-tab="reading" aria-selected="false" role="tab" id="settingsTab-reading" aria-controls="settingsPane-reading" tabindex="-1"><span data-icon="newspaper" class="ui-icon-slot" aria-hidden="true"></span> <span>Lectura y filtros</span></button>
+        <button type="button" class="settings-tab" data-settings-tab="sources" aria-selected="false" role="tab" id="settingsTab-sources" aria-controls="settingsPane-sources" tabindex="-1"><span data-icon="rss" class="ui-icon-slot" aria-hidden="true"></span> <span>Mis fuentes</span></button>
+        <button type="button" class="settings-tab" data-settings-tab="data" aria-selected="false" role="tab" id="settingsTab-data" aria-controls="settingsPane-data" tabindex="-1"><span data-icon="bookmark" class="ui-icon-slot" aria-hidden="true"></span> <span>Datos y privacidad</span></button>
+        <button type="button" class="settings-tab" data-settings-tab="health" aria-selected="false" role="tab" id="settingsTab-health" aria-controls="settingsPane-health" tabindex="-1"><span data-icon="clock" class="ui-icon-slot" aria-hidden="true"></span> <span>Estado de RSS</span></button>
       </nav>
       <div class="settings-pages" id="settingsPages" tabindex="0" role="region" aria-label="Contenido de configuración, desplazable">
-        <section class="settings-pane active" data-settings-pane="appearance" aria-label="Apariencia">
+        <section class="settings-pane active" data-settings-pane="appearance" id="settingsPane-appearance" role="tabpanel" aria-labelledby="settingsTab-appearance">
           <h3>Apariencia</h3><p class="setting-hint">Personaliza la lectura en este navegador. Para llevar tus ajustes a otro dispositivo, exporta e importa un respaldo en Datos y privacidad.</p>
           <div class="setting-grid editorial-primary-settings">
             <label class="setting-field" for="settingTheme"><span>Tema</span><select id="settingTheme"><option value="system">Automático (sistema)</option><option value="dark">Oscuro</option><option value="light">Claro</option></select></label>
@@ -357,7 +357,7 @@
             </div>
           </section>
         </section>
-        <section class="settings-pane" data-settings-pane="reading" aria-label="Lectura y filtros" hidden>
+        <section class="settings-pane" data-settings-pane="reading" id="settingsPane-reading" role="tabpanel" aria-labelledby="settingsTab-reading" hidden>
           <h3>Lectura y filtros</h3><p class="setting-hint">Controla qué noticias aparecen primero y cuáles prefieres evitar.</p>
           <div class="setting-grid">
             <label class="setting-field" for="settingPageSize"><span>Noticias por carga</span><select id="settingPageSize"><option value="12">12</option><option value="24">24</option><option value="36">36</option><option value="60">60</option></select></label>
@@ -371,7 +371,7 @@
           <label class="setting-toggle"><span><b>Abrir el artículo completo en pestaña nueva</b><small>El titular y la imagen abren el medio original. Este ajuste permite abrirlo en otra pestaña.</small></span><input id="settingNewTab" type="checkbox"></label>
           <label class="setting-field wide" for="settingKeywords"><span>Silenciar palabras o temas</span><textarea id="settingKeywords" rows="3" maxlength="600" placeholder="Ej.: fútbol, horóscopo, celebridades"></textarea><small>Separa los términos por comas. Se filtran titulares y resúmenes en tu navegador.</small></label>
         </section>
-        <section class="settings-pane" data-settings-pane="sources" aria-label="Fuentes visibles" hidden>
+        <section class="settings-pane" data-settings-pane="sources" id="settingsPane-sources" role="tabpanel" aria-labelledby="settingsTab-sources" hidden>
           <h3>Mis fuentes</h3><p class="setting-hint">Elige los medios que quieres visualizar sin modificar el catálogo público.</p>
           <div class="setting-source-head"><div id="settingsSourceCount" class="settings-count" aria-live="polite"></div><button type="button" id="showAllSources" class="settings-secondary">Activar todas</button></div>
           <label for="settingsSourceSearch" class="sr-only">Buscar fuente</label><input type="search" id="settingsSourceSearch" class="settings-search" placeholder="Buscar entre las fuentes…" autocomplete="off">
@@ -379,7 +379,7 @@
             <summary>Filtros y herramientas de fuentes</summary>
             <div class="source-filters">
               <label for="settingsSourceVisibility">Visibilidad<select id="settingsSourceVisibility"><option value="all">Todas las fuentes</option><option value="visible">Visibles</option><option value="hidden">Ocultas</option></select></label>
-              <label for="settingsSourceStatus">Último chequeo<select id="settingsSourceStatus"><option value="all">Cualquier estado</option><option value="ok">Lectura correcta</option><option value="error">No disponibles</option><option value="empty">Sin noticias</option><option value="stale">Sin novedades</option><option value="unknown">Sin diagnóstico</option></select></label>
+              <label for="settingsSourceStatus">Último chequeo<select id="settingsSourceStatus"><option value="all">Cualquier estado</option><option value="ok">Lectura correcta</option><option value="error">Otros errores</option><option value="limited">Límite del proveedor</option><option value="deferred">Consultas aplazadas</option><option value="mixed">Error y pausa</option><option value="empty">Sin noticias</option><option value="stale">Sin novedades</option><option value="unknown">Sin diagnóstico</option></select></label>
               <label for="settingsSourceType">Tipo de canal<select id="settingsSourceType"><option value="all">RSS y RADAR</option><option value="direct">RSS directo</option><option value="radar">RADAR · Google Noticias</option></select></label>
             </div>
             <p class="setting-hint">Busca por nombre, carpeta, dominio o dirección RSS. Los enlaces largos muestran hasta tres líneas; puedes copiar la URL completa o verla en Detalles. Visible u oculta es tu preferencia personal; el estado corresponde a la última lectura del servidor, no a una comprobación en vivo.</p>
@@ -402,14 +402,14 @@
           <div id="settingsSources" class="settings-source-list" role="group" aria-label="Seleccionar fuentes visibles"></div>
           <p class="setting-admin">Para añadir o eliminar fuentes <strong>para todos los visitantes</strong>, hay que actualizar <a href="https://github.com/medinacaj/radar-rss/blob/main/sources/feeds.opml" rel="noopener noreferrer" target="_blank">el OPML del repositorio</a>. Los cambios de este panel son personales.</p>
         </section>
-        <section class="settings-pane" data-settings-pane="data" aria-label="Datos y privacidad" hidden>
+        <section class="settings-pane" data-settings-pane="data" id="settingsPane-data" role="tabpanel" aria-labelledby="settingsTab-data" hidden>
           <h3>Datos y privacidad</h3><p class="setting-hint">No se solicita cuenta. Tus favoritos, lecturas y preferencias se almacenan en este navegador.</p>
           <div class="data-stats"><div><b id="dataSavedCount">0</b><span>Guardadas</span></div><div><b id="dataReadCount">0</b><span>Leídas</span></div><div><b id="dataMutedCount">0</b><span>Fuentes ocultas</span></div></div>
           <div class="data-actions"><button type="button" id="exportData" class="settings-secondary">Exportar mis datos (JSON)</button><label class="settings-secondary upload-label" for="importData">Importar datos (JSON)</label><input type="file" id="importData" accept="application/json,.json" hidden><button type="button" id="clearRead" class="settings-secondary">Borrar historial de lectura</button><button type="button" id="clearSaved" class="settings-secondary">Vaciar guardadas</button><button type="button" id="clearAgendaSaved" class="settings-secondary">Vaciar actividades guardadas</button><button type="button" id="resetSettings" class="settings-secondary danger">Restablecer preferencias</button></div>
           <p id="dataNotice" class="settings-notice" aria-live="polite"></p>
           <p class="setting-admin">Importar o exportar es manual. No existe sincronización entre dispositivos, cuentas ni envío de preferencias a GitHub.</p>
         </section>
-        <section class="settings-pane" data-settings-pane="health" aria-label="Estado de las fuentes RSS" hidden>
+        <section class="settings-pane" data-settings-pane="health" id="settingsPane-health" role="tabpanel" aria-labelledby="settingsTab-health" hidden>
           <h3>Estado de RSS</h3><p class="setting-hint">Medios que no se pudieron leer en la última revisión automática. Que un medio no esté disponible no significa que haya dejado de publicar.</p>
           <div id="healthSummary" class="health-summary"></div><div id="healthFeedList" class="health-list"></div>
           <p class="setting-admin">El intervalo de actualización del servidor está definido en <a href="https://github.com/medinacaj/radar-rss/blob/main/.github/workflows/deploy.yml" rel="noopener noreferrer" target="_blank">GitHub Actions</a> (aproximadamente cada tres horas). Un visitante no puede cambiarlo desde la web pública.</p>
@@ -425,20 +425,20 @@
   </div>
   <button id="backTop" class="back-to-top" type="button" aria-label="Volver arriba" title="Volver arriba" hidden><span data-icon="arrow-up" class="ui-icon-slot" aria-hidden="true"></span></button>
   <div id="actionToast" class="action-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-  <script src="./source-tools.js?v=1.0.2" defer></script>
-  <script src="./editorial-model.js?v=1.0.0" defer></script>
-  <script src="./app.js?v=9.12.9" defer></script>
-  <script src="./library.js?v=2.1.6" defer></script>
+  <script src="./source-tools.js?v=1.0.3" defer></script>
+  <script src="./editorial-model.js?v=1.0.1" defer></script>
+  <script src="./app.js?v=9.12.12" defer></script>
+  <script src="./library.js?v=2.1.7" defer></script>
   <script src="./sidebar-layout.js?v=1.2.3" defer></script>
   <script src="./news-effects.js?v=1.0.0" defer></script>
-  <script src="./features.js?v=1.4.9" defer></script>
+  <script src="./features.js?v=1.4.11" defer></script>
   <script src="./v12.js?v=1.3.2" defer></script>
   <script src="./v13.js?v=1.4.4" defer></script>
   <script src="./usability.js?v=1.1.1" defer></script>
   <script src="./homepage.js?v=1.3.0" defer></script>
-  <script src="./agenda.js?v=1.1.4" defer></script>
-  <script src="./feed-ux.js?v=1.3.1" defer></script>
-  <script src="./reader-ux.js?v=1.1.0" defer></script>
+  <script src="./agenda.js?v=1.1.7" defer></script>
+  <script src="./feed-ux.js?v=1.3.2" defer></script>
+  <script src="./reader-ux.js?v=1.1.2" defer></script>
   <script src="./experience.js?v=1.1.3" defer></script>
   <script src="./editorial-ux.js?v=1.1.2" defer></script>
 </body>

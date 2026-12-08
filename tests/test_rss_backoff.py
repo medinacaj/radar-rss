@@ -137,7 +137,11 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(public_feed_guard(sources, status), (8, 8))
         site, rss = assess_sections({'generated_at':status['checked_at'], 'total_articles':5000}, status, NOW)
         self.assertEqual(site, [])
-        self.assertIn('8 fuentes RSS con errores (umbral 5)', rss)
+        self.assertIn(
+            '8 fuentes RSS contabilizadas para la alerta (umbral 5): '
+            '1 con fallo registrado tras un intento, 7 diferidas sin intento, '
+            '0 sin diagnóstico concluyente.', rss,
+        )
         self.assertIn('news.google.com: 1 respuestas HTTP 429, 7 consultas en pausa sin solicitar.', rss)
 
     def test_guard_still_rejects_widespread_independent_errors_and_stale_directs(self):

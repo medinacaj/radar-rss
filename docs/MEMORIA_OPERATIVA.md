@@ -1,5 +1,16 @@
 # Memoria operativa — Radar-RSS
 
+## Actualización 07-12-2026 — correcciones de auditoría (candidato)
+
+Base de producción contrastada: `b3792cc70ce0e9692786c8b43fa250848cdea5d7` (#218), con [CI](https://github.com/medinacaj/radar-rss/actions/runs/47946761297) (439 Python y suites Node), [navegadores](https://github.com/medinacaj/radar-rss/actions/runs/47946761385) y [Pages](https://github.com/medinacaj/radar-rss/actions/runs/47946761232) satisfactorios. Generación 23:41:39Z: 443 fuentes, 5.000 noticias, 2 actividades próximas, 123 pendientes. Monitor #161: 144 RSS afectados, 135 consultas diferidas por pausa del proveedor; no equivale a caída de Pages.
+
+**Candidato de implementación**, rama `fix/auditoria-integral-20261207`, seguimiento [#177](https://github.com/medinacaj/radar-rss/issues/177). Se trasladan los cambios de #199/#201–#206/#208–#213 sobre la base actual sin sustituir los archivos de los PR #214–#218: Agenda, avisos de proveedor, diagnóstico AUTO, búsqueda móvil, agrupación conservadora, restauración de foco, escalado aprobado de titulares, optimización de filtros y validación de copia de Pages y de respaldos. Se añaden nombre accesible de Acerca, cadencia realista, pestañas ARIA con teclado y búsqueda acotada de opciones de fuente con selector nativo; el gestor diferencia pausas de errores. Versiones coordinadas con caché v92. No se cambian catálogo, permisos, cron, cuotas, umbral, datos privados, arquitectura ni retención.
+
+**Puerta de integración:** comprobar el diff y el CI del SHA de este candidato; no fusionar si fallan pruebas o si la base avanzó sin revisar. Código candidato no equivale a producción. El flujo de publicación recopila en cada push de código a main; no disparar recopilación manual adicional. La ejecución programada natural volvió a tener éxito, pero su intervalo observado (4,7–11,75 h) no acredita cadencia horaria: el origen del retraso sigue sin verificarse. No falsear el monitor ni sortear 429/robots.
+
+**Pendientes no cerrados:** #31 (dispositivos físicos/lectores reales), #161/#160 (cobertura y alternativas oficiales), #177 (protección de main, permisos de imágenes/extractos, rendimiento de campo, staging), cero altas AUTO acreditadas. Revisar cada PR preexistente y su cobertura en el candidato antes de cerrarlo; no borrar ramas. No se han ejecutado restauración productiva ni pruebas de carga contra producción. Próximo paso: inspeccionar CI del nuevo PR y verificar publicación efectiva si procede.
+
+
 ## Actualización 04-12-2026 — integración y pendientes
 
 **Producto.** Radar-RSS es un gestor y lector RSS/Atom. Suscripciones, carpetas y seguimiento de lectura son el flujo principal. Inicio, Resumen y Agenda son vistas complementarias.

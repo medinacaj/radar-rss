@@ -11,8 +11,15 @@
   }
   const fold=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
   const sourceKind=source=>source.is_radar===true||/^https?:\/\/news\.google\.com\//i.test(source.url||'')?'radar':'direct';
-  const healthState=health=>['ok','error','empty','stale'].includes(health?.state)?health.state:'unknown';
-  const statusLabels={ok:'Lectura correcta',error:'No disponible',empty:'Sin noticias',stale:'Sin novedades',unknown:'Sin diagnóstico'};
+  const healthState=health=>{
+    if(health?.state==='error'&&Array.isArray(health.diagnostics)){
+      const kinds=health.diagnostics.map(entry=>entry?.kind);
+      if(kinds.includes('rate_limited'))return 'limited';
+      if(kinds.includes('rate_limited_deferred'))return kinds.some(kind=>typeof kind==='string'&&kind&&kind!=='rate_limited_deferred')?'mixed':'deferred';
+    }
+    return ['ok','error','empty','stale'].includes(health?.state)?health.state:'unknown';
+  };
+  const statusLabels={ok:'Lectura correcta',error:'No disponible',limited:'Límite del proveedor',deferred:'Consulta aplazada',mixed:'Error y pausa',empty:'Sin noticias',stale:'Sin novedades',unknown:'Sin diagnóstico'};
   function filterSources(sources,options={}){
     const {query='',visibility='all',status='all',type='all',folder='',hiddenIds=new Set(),healthById=new Map(),foldersById=new Map()}=options;
     const needle=fold(query.trim());

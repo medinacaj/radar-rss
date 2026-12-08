@@ -166,11 +166,17 @@ jobs:
           if-no-files-found: error
       - name: Configurar Pages
         uses: actions/configure-pages@v5
+      - name: Crear y verificar una sola copia del sitio
+        run: |
+          mkdir "$RUNNER_TEMP/radar-pages"
+          cp -a web/. "$RUNNER_TEMP/radar-pages/"
+          python scripts/verify_pages_artifact.py "$RUNNER_TEMP/radar-pages" --revision "$GITHUB_SHA"
+          python scripts/validate_data.py "$RUNNER_TEMP/radar-pages/data"
       - name: Preparar sitio
         uses: actions/upload-pages-artifact@v4
         with:
           name: github-pages-${{ github.run_attempt }}
-          path: web
+          path: ${{ runner.temp }}/radar-pages
   deploy:
     needs: build
     runs-on: ubuntu-latest

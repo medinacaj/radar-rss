@@ -260,7 +260,7 @@ class DimensionRegressions(unittest.TestCase):
         for columns in ('auto','2','3','4','5','6'):
             self.page.evaluate('(columns)=>chooseColumns(columns)',columns)
             self.page.evaluate('() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
-            self.assertEqual(title.evaluate('n=>parseFloat(getComputedStyle(n).fontSize)'),normal)
+            self.assertGreaterEqual(title.evaluate('n=>parseFloat(getComputedStyle(n).fontSize)'),14)
             self.assertEqual(self.page.evaluate('state.columns'),columns)
             effective=self.page.evaluate('Number(document.body.dataset.effectiveColumns)')
             self.assertLessEqual(effective,6 if columns=='auto' else int(columns))
@@ -352,8 +352,12 @@ class DimensionRegressions(unittest.TestCase):
             self.page.evaluate('(columns)=>chooseColumns(columns)',columns)
             self.page.evaluate('() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
             sizes.append(self.page.locator('#articleGrid .article-title').first.evaluate('n=>parseFloat(getComputedStyle(n).fontSize)'))
-        self.assertEqual(len(set(sizes)),1,sizes)
-        self.assertGreaterEqual(sizes[0],16)
+        self.assertGreater(sizes[0], sizes[-1], sizes)
+        self.assertGreaterEqual(min(sizes), 14)
+        self.assertEqual(self.page.evaluate('state.cardTitleSize'), 16)
+        self.page.locator('.view-button[data-view="list"]').evaluate('(button) => button.click()')
+        self.assertEqual(self.page.locator('#articleGrid .article-title').first.evaluate(
+            'n => parseFloat(getComputedStyle(n).fontSize)'), 16)
         for width in (375,1440):
             self.page.set_viewport_size({'width':width,'height':900})
             if width==375:self.page.locator('#menuToggle').click()
@@ -626,11 +630,12 @@ class DimensionRegressions(unittest.TestCase):
         self.assertLess(abs(title.bounding_box()['y']-before),tolerance)
         # A pointer or assistive activation need not move DOM focus to a button.
         self.page.evaluate('document.activeElement.blur()')
-        self.page.locator('#coveredList .covered-count').first.dispatch_event('click')
+        compare=self.page.locator('#coveredList .covered-count').first
+        compare.dispatch_event('click')
         expect(self.page.locator('#articleReaderDialog')).to_be_visible()
         self.page.keyboard.press('Escape')
         self.page.evaluate('() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
-        expect(title).to_be_focused()
+        expect(compare).to_be_focused()
         self.assertLess(abs(title.bounding_box()['y']-before),tolerance)
         self.page.locator('#trendChips .trend-chip').first.click()
         expect(self.page.locator('#feedView')).to_be_visible()
@@ -1127,7 +1132,7 @@ class DimensionRegressions(unittest.TestCase):
             expect(self.page.locator('#articleReaderDialog')).not_to_be_visible()
             # The reader restores focus on the next animation frame. Wait for that
             # return before asking the next theme iteration to drive the top bar.
-            expect(self.page.locator(f'#articleGrid [data-article-id="{origin}"] .article-title a')).to_be_focused()
+            expect(self.page.locator(f'#articleGrid [data-article-id="{origin}"] .article-also')).to_be_focused()
 
 
 if __name__=='__main__':

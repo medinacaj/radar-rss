@@ -29,6 +29,7 @@
     .filter(node=>!node.closest('dialog')&&node.getClientRects().length>0);
   const rowKey=node=>node.dataset.articleId?'id:'+node.dataset.articleId:'url:'+node.querySelector('.dashboard-saved-title')?.href;
   const rowScope=node=>node.parentElement?.closest('[id]')?.id||'';
+  const compareSelectors=['.article-also','.briefing-coverage','.covered-count'];
   const focusable=row=>row?.querySelector('.article-title a, .briefing-title, .dashboard-recent-title, .dashboard-saved-title')||
     [...(row?.querySelectorAll('a, button, [tabindex]')||[])]
       .find(node=>node.getAttribute('aria-hidden')!=='true'&&node.tabIndex!==-1&&!node.disabled);
@@ -45,12 +46,16 @@
       ?triggerRow:visibleRows.find(node=>node.dataset.articleId===item.id);
     const scope=rowScope(origin||{}),originKey=origin?rowKey(origin):'id:'+item.id;
     const scopedRows=visibleRows.filter(node=>rowScope(node)===scope);
+    // Marking read can rebuild the opener. Keep both the original action and
+    // its equivalent selector, separately from the fallback headline.
+    const action=origin?.contains(trigger)?trigger.closest('button'):null;
+    const actionSelector=compareSelectors.find(selector=>action?.matches(selector));
     const returnKeys=inFiltered&&!origin?.matches('.dashboard-saved-item')
       ?filtered.map(entry=>'id:'+entry.id):scopedRows.map(rowKey);
     return {
       items:inFiltered?filtered:[item],index:0,
       originKey,scope,returnKeys,returnIndex:returnKeys.indexOf(originKey),
-      originFocus:focusable(origin),
+      originFocus:actionSelector?action:focusable(origin),actionSelector,
       anchorTop:origin?.getBoundingClientRect().top,
       scrollX:window.scrollX,scrollY:window.scrollY
     };
@@ -142,8 +147,10 @@
       }
     }
     row||=candidatesRows[0];
+    const equivalentAction=closed.actionSelector&&row&&rowKey(row)===closed.originKey
+      ?row.querySelector(closed.actionSelector):null;
     const target=closed.originFocus?.isConnected&&row?.contains(closed.originFocus)
-      ?closed.originFocus:focusable(row)||row||document.querySelector('.mode-tab.active');
+      ?closed.originFocus:equivalentAction||focusable(row)||row||document.querySelector('.mode-tab.active');
     if(target){
       if(target===row&&!row.hasAttribute?.('tabindex'))target.setAttribute('tabindex','-1');
       target.focus({preventScroll:true});
@@ -153,6 +160,8 @@
     window.scrollTo({left:closed.scrollX,top,behavior:'instant'});
   }
   dialog.addEventListener('close',()=>{
+    // Native close events are queued; a reopened reader owns a newer session.
+    if(dialog.open)return;
     const closed=session,version=openingVersion;session=null;
     if(!closed)return;
     requestAnimationFrame(()=>{
