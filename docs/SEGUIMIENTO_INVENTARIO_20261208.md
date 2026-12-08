@@ -44,6 +44,7 @@ Las ramas `design/pulso-editorial`, `feat/visual-refresh-integral-20261114` y la
 El 08-12 ambas variantes oficiales de MuyComputerPRO respondieron 200 con el mismo documento RSS, finalizaron en `https://www.muycomputerpro.com/feed` y declararon ese destino en `atom:link rel="self"`. Se comparte únicamente el RSS ya validado durante la misma recopilación, sin cambiar sus dos registros/IDs. Una respuesta inválida o un fallo de red no se reutiliza; siguen vigentes las protecciones y pausas de cada consulta. Las pruebas simulan ambos casos y comprueban una única cobertura con las dos suscripciones disponibles. No da por cerrada la revisión manual de los demás grupos en #32.
 
 ## Bloque 3: validación y gobierno
+[Verificación técnica y controles pendientes](QA_GOBIERNO_20261208.md): pruebas, laboratorio, respaldo y propuesta de protección.
 
 | Seguimiento | Evidencia o decisión todavía necesaria |
 | --- | --- |
