@@ -177,6 +177,7 @@
     workspace.classList.remove('rss-workspace-active');toggle.setAttribute('aria-pressed','false');
     if(workspace.isConnected){workspace.before(articleGrid);if(moreWrap)workspace.before(moreWrap);workspace.remove();}
     articleGrid.querySelectorAll('.rss-preview-select').forEach(node=>node.remove());
+    document.querySelectorAll('.rss-preview-select').forEach(node=>node.remove());
     syncPreviewButtons();syncColumns();
     if(restore){
       const target=previewTrigger?.isConnected?previewTrigger:articleGrid.querySelector('.article-title a');
@@ -246,10 +247,10 @@
     selectedItem=item;previewTrigger=button;
     renderPreview();syncPreviewButtons();
     pane.querySelector('.rss-preview-title')?.focus({preventScroll:true});
-    if(getComputedStyle(workspace).gridTemplateColumns.split(' ').length===1)pane.scrollIntoView({block:'start',behavior:'instant'});
+    if(pane.getBoundingClientRect().left<list.getBoundingClientRect().right-1)pane.scrollIntoView({block:'start',behavior:'instant'});
   }
   function decoratePreview(node,item){
-    if(!item||!enabled||state.pageView!=='feed')return node;
+    if(!item||!enabled||state.pageView!=='feed'||state.layout!=='list')return node;
     const button=mk('button','rss-preview-select');button.type='button';
     button.append(svgIcon('newspaper'));button.title='Ver extracto en el panel';
     button.setAttribute('aria-label','Vista previa: '+(item.title||'Noticia'));
