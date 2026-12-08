@@ -130,10 +130,11 @@ class CountRegressions(unittest.TestCase):
 
     def test_full_archive_counts_and_filters(self):
         self.hold = True
+        news = self.page.locator('#categoryNav [data-destination="all"]')
         self.open()
         expect(self.page.locator('#articleGrid .article-card').first).to_be_visible()
         expect(self.page.locator('#allCount')).to_have_text('…', timeout=1500)
-        expect(self.page.locator('#categoryNav > .nav-link').nth(1).locator('.nav-count')).to_have_text('…')
+        expect(news.locator('.nav-count')).to_have_text('…')
         self.assertEqual(self.page.evaluate('state.items.length'), 300)
         self.page.set_viewport_size({'width': 375, 'height': 812})
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'))
@@ -148,8 +149,21 @@ class CountRegressions(unittest.TestCase):
         self.page.evaluate("() => {markRead('history-0',true);markRead('history-300',true);}")
         self.expect_count('#allCount', 5000)
         self.expect_count('#unreadCount', 4998)
-        expect(self.page.locator('#categoryNav > .nav-link').nth(1).locator('.nav-count')).to_have_text('4.998')
+        expect(news.locator('.nav-count')).to_have_text('5.000', timeout=2500)
+        expect(news).to_have_attribute('title', 'Noticias: 5.000 en total con los filtros activos.')
+        self.page.locator('.mode-tab[data-mode="unread"]').click()
+        expect(self.page.locator('#visibleCount')).to_have_text('4.998 ARTÍCULOS')
+        self.expect_count('#categoryNav [data-destination="all"] .nav-count', 5000)
+        news.click()
+        expect(self.page.locator('#visibleCount')).to_have_text('5.000 ARTÍCULOS')
+        expect(news.locator('.nav-count')).to_have_text('5.000', timeout=2500)
+        expect(news).to_have_attribute('title', 'Noticias: 5.000 en total con los filtros activos.')
         expect(self.page.locator('#libraryFolderNav .system-folder-link').nth(7).locator('.nav-count')).to_have_text('625')
+        self.page.locator('#sidebarFeedOptions > summary').click()
+        self.page.select_option('#sourceSelect', 'medio-0')
+        self.expect_count('#allCount', 625)
+        self.expect_count('#unreadCount', 624)
+        self.expect_count('#categoryNav [data-destination="all"] .nav-count', 625)
         self.page.locator('#sidebarFeedOptions > summary').click()
         self.page.select_option('#sourceSelect', 'medio-7')
         self.expect_count('#allCount', 625)
@@ -158,6 +172,10 @@ class CountRegressions(unittest.TestCase):
         # The desktop filter flyout now closes after applying a source.
         self.page.locator('#sidebarFeedOptions > summary').click()
         self.page.select_option('#sourceSelect', '')
+        self.page.locator('#searchInput').fill('Noticia de referencia 0')
+        self.expect_count('#allCount', 1)
+        self.expect_count('#unreadCount', 0)
+        self.expect_count('#categoryNav [data-destination="all"] .nav-count', 1)
         self.page.locator('#searchInput').fill('Archivo exclusivo')
         self.expect_count('#allCount', 1)
         self.expect_count('#unreadCount', 1)
@@ -167,7 +185,7 @@ class CountRegressions(unittest.TestCase):
         self.page.evaluate("() => {state.hiddenSources.add('medio-7');render();}")
         self.expect_count('#allCount', 4375)
         self.expect_count('#unreadCount', 4373)
-        self.expect_count('#categoryNav [data-destination="all"] .nav-count', 4373)
+        self.expect_count('#categoryNav [data-destination="all"] .nav-count', 4375)
         self.assertFalse(self.errors)
 
     def test_failed_archive_is_not_a_fake_total_and_can_retry(self):
@@ -176,12 +194,16 @@ class CountRegressions(unittest.TestCase):
         self.open()
         expect(self.page.locator('#allCount')).to_have_text('—', timeout=2500)
         expect(self.page.locator('#visibleCount')).to_contain_text('TOTAL NO DISPONIBLE')
+        news = self.page.locator('#categoryNav [data-destination="all"]')
+        expect(news.locator('.nav-count')).to_have_text('—')
+        expect(news).to_have_attribute('title', 'Noticias: total no disponible.')
         expect(self.page.locator('#loadMore')).to_have_text('Reintentar historial')
         self.assertEqual(self.page.evaluate('state.items.length'), 300)
         self.archive_failure = False
         self.page.locator('#loadMore').click()
         self.expect_count('#allCount', 900)
         self.expect_count('#unreadCount', 900)
+        self.expect_count('#categoryNav [data-destination="all"] .nav-count', 900)
         self.assertFalse(self.errors)
 
     def test_reaching_retry_does_not_paginate_or_move_the_failed_archive_action(self):

@@ -1,5 +1,38 @@
 # Memoria operativa — Radar-RSS
 
+## Actualización 08-12-2026 — pruebas de fuentes y cadencia en pantalla, bloque 3
+
+[#220](https://github.com/medinacaj/radar-rss/pull/220) conecta la sintaxis de `source-tools.js` y sus pruebas de estado/filtrado RSS a CI. Resumen y Estado de RSS ya distinguen la programación horaria, sus demoras y la consulta de lo publicado. No se cambia cron, lógica de ingesta, fuentes ni umbral. Features 1.4.17 y caché v99. Verificar CI y ambas superficies de Pages antes de cerrar.
+
+## Actualización 08-12-2026 — METR, bloque 2
+
+[#223](https://github.com/medinacaj/radar-rss/pull/223) parte del lector ya publicado ([Pages 48150879791](https://github.com/medinacaj/radar-rss/actions/runs/48150879791)). El RSS oficial respondió 200; 111 entradas en el XML y 49 artículos normalizados por el colector local con límite 50; la fecha más reciente fue 5 de diciembre. No se inició un flujo de ingesta. Una sola alta manual (ID `d83e3c6ff8a85e7b`), catálogo 444/11, 443 registros anteriores idénticos y en el mismo orden. Publicado tras CI de calidad y tres navegadores. [Primer ciclo de Pages 48153142982](https://github.com/medinacaj/radar-rss/actions/runs/48153142982): estado OK con 12 entradas de METR.
+
+## Actualización 08-12-2026 — lector opcional (#222), bloque 1
+
+Las cuatro referencias aportadas por el propietario se trasladan sobre main `af42f4efe21544dc7b93e26e46395bff0d85d522`. Se conserva edición roja, botonera, contadores separados y enlaces nativos. Panel temporal independiente: miniaturas si existen, extracto real, compare/compartir/lectura/guardados, apilado en móvil. Abrirlo no sobrescribe el perfil ni la preferencia de lista/tarjetas, y cerrar restaura foco y vista. No se añade audio, contenido inventado, dependencia ni backend. Experiencia 1.2.0, features 1.4.16 y caché v98. Integrado después de pasar los tres motores. [Pages 48150879791](https://github.com/medinacaj/radar-rss/actions/runs/48150879791) y panel verificado en 1440/390 px.
+
+## Actualización 08-12-2026 — contador estable al volver a Noticias
+
+Tras publicar #225 (`4fb2704583281b4b829a2d0e2f70dfb007ebfdf1`), la prueba en Pages confirmó que al marcar una noticia solo baja Sin leer. Al volver a Noticias el menú se reconstruía por segunda vez y borraba el total ya pintado, aunque el archivo siguiera completo. Se elimina esa reconstrucción redundante y se comprueba el total tras volver desde Sin leer. Caché v97 publicada y navegación verificada en [Pages 48145597115](https://github.com/medinacaj/radar-rss/actions/runs/48145597115) sin tocar filtros.
+
+## Actualización 08-12-2026 — contadores de Noticias y Sin leer
+
+Candidato sobre `6acf67233d73e58cfa07c1d654dc6f499d309025` (#224). Noticias muestra el total de Todas con los filtros activos; Sin leer muestra el subconjunto pendiente. Si el usuario filtra para ocultar las leídas, ambos pueden coincidir. No se modifican historial de lectura, filtros, carpetas ni catálogo. Mientras se completa el archivo se muestra «…»; si no está disponible se muestra «—». La regresión de navegador cubre lectura, búsqueda, fuente activa, fuentes ocultas y recuperación del archivo. App 9.12.13, features 1.4.14 y caché v96. Verificar CI del SHA y Pages antes de cerrar.
+
+## Actualización 08-12-2026 — botonera editorial (candidato)
+
+En respuesta a la observación posterior al PR #221: Filtros, Vista, Configuración y Tema dejan de parecer cuatro tarjetas grises. Se consolida en la edición roja una geometría de controles de 5 px, iconos cuadrados de 18 px en cabecera, fondo neutro sin relieve en reposo, acento solo para estados y foco visible. La misma familia cubre acciones de artículos, navegación, Agenda, Resumen, ajustes y diálogos. En móvil la barra conserva objetivos de 44 px. No se cambian fuentes, datos, preferencias, enlaces originales ni interacción.
+
+Base `fd9ff5bb5ebd523f370e987b3080906fde86385f` (#221). CSS edición roja v4, trabajador v95 y features 1.4.13 coordinados. Prueba de la barra en ambos temas, 7 anchos y los motores del CI. Revisar el head exacto y verificar la publicación de Pages antes de cerrar.
+
+## Actualización 07-12-2026 — renovación visual y aceptación
+
+Solicitud expresa: mejoras perceptibles, no solo QA interno; corregir Solo titulares según captura del propietario. Base integrada #219, SHA `868b6c7f310ffab2b52aa90cc440866961e758b5`; publicación [47958139920](https://github.com/medinacaj/radar-rss/actions/runs/47958139920) aprobada y verificador público reportó 443 fuentes, 5.000 noticias y generación 08-12 00:56:05 UTC. Monitor #161 registró 7 incidencias, ninguna consulta aplazada en ese ciclo.
+
+Candidato [#221](https://github.com/medinacaj/radar-rss/pull/221), rama `fix/compact-headlines-layout-20261207`: se conserva Solo titulares como lista, columnas guardadas y enlaces originales; se compactan filas, categoría, acciones y metadatos. Se consolidan geometría de tarjetas, cabecera, paneles Inicio/Agenda/Resumen y estados seleccionados en `visual-refresh.css`; paleta confirmada y escala 14–22 px conservadas. Caché v93, versiones coordinadas. Regresiones de altura, solapamiento, tamaños, contraste/estados y capturas reales de fixture en ambos temas y anchos 390/1440. No se ha fusionado ni publicado este candidato; revisar CI del SHA definitivo y evidencia de navegador antes de integrar. No se declara auditoría visual exhaustiva ni inspección directa de Pages desde el chat. PR #220 (refuerzo QA) se mantiene separado para evitar mezclar tareas. Seguimiento #129/#177. Próxima acción: resolver cualquier prueba fallida, fusionar candidato validado y verificar la edición publicada.
+
+
 ## Actualización 07-12-2026 — correcciones de auditoría (candidato)
 
 Base de producción contrastada: `b3792cc70ce0e9692786c8b43fa250848cdea5d7` (#218), con [CI](https://github.com/medinacaj/radar-rss/actions/runs/47946761297) (439 Python y suites Node), [navegadores](https://github.com/medinacaj/radar-rss/actions/runs/47946761385) y [Pages](https://github.com/medinacaj/radar-rss/actions/runs/47946761232) satisfactorios. Generación 23:41:39Z: 443 fuentes, 5.000 noticias, 2 actividades próximas, 123 pendientes. Monitor #161: 144 RSS afectados, 135 consultas diferidas por pausa del proveedor; no equivale a caída de Pages.

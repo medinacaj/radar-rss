@@ -87,8 +87,9 @@
   columnStatus.setAttribute('aria-label','Columnas visibles');
   get('cardsColumnsControl')?.after(columnStatus);
   const columnToggle=get('columnsToggle');
+  const columnNumber=get('columnsCurrent');
   if(columnToggle&&!columnToggle.querySelector('.experience-columns-label')){
-    const label=mk('span','experience-columns-label','Columnas');
+    const label=mk('span','experience-columns-label','Tarjetas');
     columnToggle.prepend(label);
   }
   const listButton=document.querySelector('[data-view="list"]');
@@ -105,6 +106,14 @@
     profile.value=Object.entries(profiles).find(([,value])=>
       Object.entries(value).every(([key,setting])=>state[key]===setting))?.[0]||'custom';
     profile.querySelector('[value="custom"]').disabled=true;
+    const isList=state.layout==='list';
+    listButton?.setAttribute('aria-pressed',String(isList));
+    columnToggle?.setAttribute('data-active',String(!isList));
+    if(columnNumber)columnNumber.hidden=isList;
+    if(isList&&columnToggle){
+      columnToggle.title='Cambiar a tarjetas · columnas guardadas: '+(state.columns==='auto'?'automáticas':state.columns);
+      columnToggle.setAttribute('aria-label',columnToggle.title);
+    }
   }
   function syncColumns(){
     const grid=get('articleGrid');
@@ -112,16 +121,17 @@
     const width=grid.getBoundingClientRect().width;
     if(!width)return;
     const gap=parseFloat(getComputedStyle(grid).columnGap)||20;
-    const count=state.layout==='list'?1:effectiveColumns(width,state.cardTitleSize,state.fontSize,state.columns,gap);
+    const isList=state.layout==='list'||enabled;
+    const count=isList?1:effectiveColumns(width,state.cardTitleSize,state.fontSize,state.columns,gap);
     const raw=String(count);
     if(grid.style.getPropertyValue('--experience-columns')!==raw)grid.style.setProperty('--experience-columns',raw);
     document.body.dataset.effectiveColumns=raw;
-    columnStatus.hidden=state.layout==='list';
-    const constrained=state.columns!=='auto'&&Number(state.columns)>count;
-    const text=count+' '+(count===1?'columna':'columnas')+
+    columnStatus.hidden=false;
+    const constrained=!isList&&state.columns!=='auto'&&Number(state.columns)>count;
+    const text=enabled?'Panel de lectura · 1 columna':isList?'Lista · 1 columna':count+' '+(count===1?'columna':'columnas')+
       (state.columns==='auto'?' · Auto':constrained?' · de '+state.columns+' solicitadas':'');
     if(columnStatus.textContent!==text)columnStatus.textContent=text;
-    columnStatus.title=constrained
+    columnStatus.title=isList?'Lista de una columna; la configuración de tarjetas se conserva.':constrained
       ? 'No caben '+state.columns+' columnas con este ancho y tamaño de letra. Amplía la ventana, reduce el ancho del menú lateral o el tamaño de los títulos.'
       : 'Se adaptan al espacio y al tamaño de letra. Tu elección de columnas se conserva.';
     const header=document.querySelector('.topbar');
@@ -132,7 +142,138 @@
     }
   }
   const baseDisplay=applyDisplaySettings;
-  applyDisplaySettings=function(...args){const result=baseDisplay.apply(this,args);syncProfile();syncColumns();return result;};
+  applyDisplaySettings=function(...args){const result=baseDisplay.apply(this,args);syncWorkspaceLayout();syncProfile();syncColumns();return result;};
+
+
+  /* Optional three-pane reader. It is a session workspace, not a new stored
+     reading preference. Only the separate Preview button selects a story;
+     title and cover retain their original native publisher links. */
+  const articleGrid=get('articleGrid');
+  const workspace=mk('div','rss-workspace');workspace.id='rssWorkspace';
+  const list=mk('div','rss-workspace-list');
+  const moreWrap=get('loadMore')?.parentElement;
+  const pane=mk('section','rss-preview-pane');pane.id='rssPreviewPane';pane.hidden=true;
+  pane.setAttribute('aria-label','Panel de lectura');
+  workspace.append(list,pane);
+  const toggle=mk('button','rss-workspace-toggle','Panel de lectura');toggle.id='rssWorkspaceToggle';toggle.type='button';
+  toggle.setAttribute('aria-controls',pane.id);toggle.setAttribute('aria-pressed','false');
+  document.querySelector('.display-controls')?.append(toggle);
+  let enabled=false,selectedItem=null;
+  function paneButton(label,icon,action){
+    const button=mk('button','rss-preview-action');button.type='button';
+    button.append(svgIcon(icon),mk('span','',label));button.addEventListener('click',action);
+    return button;
+  }
+  function syncPreviewButtons(){
+    const selected=selectedItem?.id;
+    for(const row of articleGrid.querySelectorAll('.article-card')){
+      const button=row.querySelector('.rss-preview-select');
+      if(button)button.setAttribute('aria-pressed',String(enabled&&selected===row.dataset.articleId));
+      row.classList.toggle('rss-preview-selected',Boolean(enabled&&selected===row.dataset.articleId));
+    }
+  }
+  function syncWorkspaceLayout(){
+    const isList=enabled||state.layout==='list';
+    articleGrid.classList.toggle('list-view',isList);
+    document.body.classList.toggle('layout-list',isList);
+  }
+  function closeWorkspace(restore=false,redraw=true){
+    if(!enabled)return;
+    const returnId=selectedItem?.id;
+    enabled=false;selectedItem=null;pane.hidden=true;pane.replaceChildren();
+    workspace.classList.remove('rss-workspace-active');toggle.setAttribute('aria-pressed','false');
+    if(workspace.isConnected){workspace.before(articleGrid);if(moreWrap)workspace.before(moreWrap);workspace.remove();}
+    document.querySelectorAll('.rss-preview-select').forEach(node=>node.remove());
+    syncWorkspaceLayout();syncPreviewButtons();
+    if(redraw)render();
+    if(restore){
+      const row=[...articleGrid.querySelectorAll('.article-card')].find(node=>node.dataset.articleId===returnId);
+      const target=row?.querySelector('.article-title a')||articleGrid.querySelector('.article-title a')||get('feedHeading');
+      target?.focus();
+    }
+  }
+  function renderPreview(){
+    const header=mk('div','rss-preview-header');
+    header.append(mk('span','rss-preview-kicker','Vista previa RSS'),paneButton('Cerrar','x',()=>closeWorkspace(true)));
+    pane.replaceChildren(header);
+    if(!selectedItem){
+      const empty=mk('div','rss-preview-empty');empty.append(svgIcon('newspaper'),mk('h2','','Selecciona una noticia'),mk('p','','Usa el botón de vista previa para consultar el extracto. Los titulares siguen abriendo el medio original.'));
+      pane.append(empty);return;
+    }
+    const item=selectedItem;
+    const body=mk('div','rss-preview-body');
+    const heading=mk('h2','rss-preview-title',item.title||'Noticia sin título');heading.tabIndex=-1;
+    const meta=mk('div','rss-preview-meta');
+    meta.append(mk('strong','',sourceLabel(item.publisher||item.source)),mk('span','',ageDate(item.published_at)));
+    body.append(meta,heading);
+    const actions=mk('div','rss-preview-actions');
+    const original=link(item.url,'Abrir noticia completa','rss-preview-action rss-preview-original');
+    if(safeURL(item.url)){
+      original.target=state.newTab?'_blank':'_self';
+      original.prepend(svgIcon('external'));
+      original.addEventListener('click',event=>visitArticle(item,event));
+      actions.append(original);
+    }
+    const readButton=paneButton(state.read.has(item.id)?'Marcar no leída':'Marcar leída','check',()=>{
+      markRead(item.id,!state.read.has(item.id));syncPaneActions();
+    });readButton.id='rssPreviewRead';
+    const saveButton=paneButton(state.saved.has(item.id)?'Quitar de guardadas':'Guardar','bookmark',()=>{
+      if(state.saved.has(item.id))state.saved.delete(item.id);else state.saved.add(item.id);
+      persist('radar-saved',state.saved);render();syncPaneActions();
+    });saveButton.id='rssPreviewSave';
+    actions.append(readButton,saveButton,paneButton('Compartir','share',()=>void shareArticle(item)));
+    if(coverageOf(item)>1)actions.append(paneButton('Comparar','layers',()=>openArticleReader(item,null,'compare')));
+    body.append(actions);
+    if(state.showImages&&!state.lite&&safeURL(item.image)){
+      const image=mk('img','rss-preview-image');image.src=safeURL(item.image);image.alt='';
+      image.referrerPolicy='no-referrer';image.addEventListener('error',()=>image.remove(),{once:true});body.append(image);
+    }
+    const summary=mk('p','rss-preview-summary',String(item.summary||'').trim()||'Esta fuente no proporciona un extracto.');
+    body.append(summary,mk('p','rss-preview-note','Extracto proporcionado por el RSS. Consulta el sitio original para leer el contenido íntegro.'));
+    pane.append(body);syncPaneActions();
+  }
+  function syncPaneActions(){
+    if(!selectedItem)return;
+    if(!state.showImages||state.lite)pane.querySelector('.rss-preview-image')?.remove();
+    for(const [id,pressed,on,off] of [['rssPreviewRead',state.read.has(selectedItem.id),'Marcar no leída','Marcar leída'],['rssPreviewSave',state.saved.has(selectedItem.id),'Quitar de guardadas','Guardar']]){
+      const button=get(id);if(button){button.setAttribute('aria-pressed',String(pressed));button.querySelector('span').textContent=pressed?on:off;}
+    }
+  }
+  function openWorkspace(){
+    if(state.pageView!=='feed')return;
+    enabled=true;selectedItem=null;pane.hidden=false;
+    articleGrid.before(workspace);list.append(articleGrid);if(moreWrap)list.append(moreWrap);
+    workspace.classList.add('rss-workspace-active');toggle.setAttribute('aria-pressed','true');
+    renderPreview();applyDisplaySettings();render();syncSettings();
+  }
+  toggle.addEventListener('click',()=>enabled?closeWorkspace():openWorkspace());
+  pane.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();closeWorkspace(true);}
+  });
+  // Leave the temporary panel when a reader explicitly picks another layout.
+  document.addEventListener('click',event=>{
+    if(enabled&&event.target.closest('.view-button[data-view],#columnsMenu [data-columns]'))closeWorkspace(false,false);
+  },true);
+  document.addEventListener('change',event=>{
+    if(enabled&&event.target.matches('#readingProfile,#settingLayout'))closeWorkspace(false,false);
+  },true);
+  function selectPreview(item){
+    if(!enabled)return;
+    selectedItem=item;
+    renderPreview();syncPreviewButtons();
+    pane.querySelector('.rss-preview-title')?.focus({preventScroll:true});
+    if(pane.getBoundingClientRect().left<list.getBoundingClientRect().right-1)pane.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  function decoratePreview(node,item){
+    if(!item||!enabled||state.pageView!=='feed')return node;
+    const button=mk('button','rss-preview-select');button.type='button';
+    button.append(svgIcon('newspaper'));button.title='Ver extracto en el panel';
+    button.setAttribute('aria-label','Vista previa: '+(item.title||'Noticia'));
+    button.setAttribute('aria-pressed',String(enabled&&selectedItem?.id===item.id));
+    button.addEventListener('click',()=>selectPreview(item));
+    node.querySelector('.article-actions')?.prepend(button);
+    return node;
+  }
 
   function labelAction(button,text){
     if(!button||button.querySelector('.experience-action-label'))return;
@@ -148,7 +289,7 @@
     return node;
   }
   const baseCard=card;
-  card=function(...args){return decorateCard(baseCard.apply(this,args));};
+  card=function(...args){return decoratePreview(decorateCard(baseCard.apply(this,args)),args[0]);};
   // Cards already rendered while the deferred scripts were being loaded.
   document.querySelectorAll('.article-card').forEach(decorateCard);
 
@@ -277,7 +418,12 @@
   const baseBuildNav=buildNav;
   buildNav=function(...args){const result=baseBuildNav.apply(this,args);decorateNavigation();return result;};
   const baseRender=render;
-  render=function(...args){const result=baseRender.apply(this,args);syncProfile();syncColumns();decorateNavigation();return result;};
+  render=function(...args){
+    if(enabled&&state.pageView!=='feed')closeWorkspace(false,false);
+    const result=baseRender.apply(this,args);
+    syncWorkspaceLayout();syncProfile();syncColumns();decorateNavigation();syncPreviewButtons();syncPaneActions();
+    return result;
+  };
   const baseMarkRead=markRead;
   markRead=function(...args){
     const result=baseMarkRead.apply(this,args);

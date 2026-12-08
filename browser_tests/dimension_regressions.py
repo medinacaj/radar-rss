@@ -56,6 +56,151 @@ class DimensionRegressions(unittest.TestCase):
         self.assertFalse(self.errors)
         self.context.close()
 
+
+    def test_headlines_are_compact_and_layout_selection_is_truthful(self):
+        self.page.evaluate("goTo('all')")
+        expect(self.page.locator('#articleGrid > .article-card').first).to_be_visible()
+        for width in (1440, 390):
+            self.page.set_viewport_size({'width': width, 'height': 900})
+            for theme in ('light', 'dark'):
+                with self.subTest(width=width, theme=theme):
+                    self.page.evaluate("""(theme) => {
+                      setTheme(theme, true); state.columns='2';
+                      state.cardTitleSize=14; state.layout='cards';
+                      applyDisplaySettings();render();
+                      const p=document.getElementById('readingProfile');
+                      p.value='headlines';p.dispatchEvent(new Event('change',{bubbles:true}));
+                    }""", theme)
+                    self.assertEqual(self.page.evaluate('state.columns'), '2')
+                    expect(self.page.locator('#articleGrid')).to_have_class('article-grid list-view')
+                    expect(self.page.locator('#effectiveColumns')).to_have_text('Lista · 1 columna')
+                    expect(self.page.locator('#columnsCurrent')).to_have_attribute('hidden','')
+                    expect(self.page.locator('[data-view="list"]')).to_have_attribute('aria-pressed','true')
+                    card=self.page.locator('#articleGrid [data-article-id="noticia-1"]')
+                    expect(card).to_be_visible()
+                    box=card.bounding_box()
+                    self.assertLess(box['height'], 90 if width==1440 else 130, box)
+                    expect(card.locator('.article-title')).to_have_css('font-size','14px')
+                    self.assertTrue(card.locator('.article-footer').evaluate("""(footer) => {
+                      const meta=footer.querySelector('.article-meta').getBoundingClientRect();
+                      const actions=footer.querySelector('.article-actions').getBoundingClientRect();
+                      const rect=footer.getBoundingClientRect();
+                      const overlap=meta.left<actions.right && actions.left<meta.right &&
+                                    meta.top<actions.bottom && actions.top<meta.bottom;
+                      return !overlap && actions.right<=rect.right+1 &&
+                        [...footer.querySelectorAll('.article-actions button')].every(b=>{
+                          const r=b.getBoundingClientRect();return r.width>=43.99&&r.height>=43.99;
+                        });
+                    }"""))
+                    if width==1440:
+                        self.assertEqual(card.locator('.article-content').evaluate('n=>getComputedStyle(n).display'),'grid')
+                        self.assertTrue(card.locator('.article-footer').evaluate("""f=>{
+                          const a=f.querySelector('.article-actions').getBoundingClientRect();
+                          const m=f.querySelector('.article-meta').getBoundingClientRect();
+                          return m.right<=a.left+1 && m.top<a.bottom && a.top<m.bottom;
+                        }"""))
+                    self.page.evaluate("""() => {
+                      const p=document.getElementById('readingProfile');
+                      p.value='visual';p.dispatchEvent(new Event('change',{bubbles:true}));
+                    }""")
+                    expect(self.page.locator('#columnsCurrent')).to_have_text('2')
+                    self.assertFalse(self.page.locator('#columnsCurrent').evaluate('n=>n.hidden'))
+                    expect(self.page.locator('[data-view="list"]')).to_have_attribute('aria-pressed','false')
+                    self.assertEqual(self.page.evaluate('state.columns'),'2')
+
+
+    def test_visual_density_and_shared_surfaces(self):
+        output=Path('test-results/dimension');output.mkdir(parents=True,exist_ok=True)
+        engine=os.environ.get('RADAR_TEST_ENGINE','chromium')
+        for width in (390,1440):
+            self.page.set_viewport_size({'width':width,'height':900})
+            for theme in ('light','dark'):
+                with self.subTest(width=width,theme=theme):
+                    self.page.evaluate('(theme)=>setTheme(theme,true)',theme)
+                    self.page.evaluate("goTo('all');state.columns='2';state.cardTitleSize=14;state.layout='cards';state.showImages=true;state.showSummaries=true;state.density='comfortable';applyDisplaySettings();render()")
+                    expect(self.page.locator('#articleGrid>.article-card').first).to_be_visible()
+                    card=self.page.locator('#articleGrid>.article-card').first
+                    self.assertLessEqual(card.locator('.article-content').evaluate('n=>parseFloat(getComputedStyle(n).paddingTop)'),16)
+                    self.assertNotEqual(card.evaluate('n=>getComputedStyle(n).boxShadow'),'none')
+                    self.page.screenshot(path=str(output/f'{engine}-cards-{theme}-{width}.png'),animations='disabled')
+                    self.page.evaluate("""() => {
+                      const p=document.getElementById('readingProfile');
+                      p.value='headlines';p.dispatchEvent(new Event('change',{bubbles:true}));
+                    }""")
+                    expect(self.page.locator('#articleGrid')).to_have_class('article-grid list-view')
+                    self.assertLessEqual(card.locator('.article-content').evaluate('n=>parseFloat(getComputedStyle(n).paddingTop)'),5)
+                    self.page.screenshot(path=str(output/f'{engine}-headlines-{theme}-{width}.png'),animations='disabled')
+                    for route, selector in (('inicio','#dashboardTitle'),('agenda','#agendaPageTitle'),('resumen','#briefingTitle')):
+                        self.page.evaluate('(route)=>{location.hash=route}',route)
+                        expect(self.page.locator(selector)).to_be_visible()
+                        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'))
+                        self.page.screenshot(path=str(output/f'{engine}-{route}-{theme}-{width}.png'),animations='disabled')
+
+
+    def test_optional_reader_workspace_preserves_original_links(self):
+        self.page.route('https://example.com/radar-fixture-cover.svg', lambda route: route.fulfill(
+            content_type='image/svg+xml', body='<svg xmlns="http://www.w3.org/2000/svg" width="180" height="120"><rect width="180" height="120" fill="teal"/></svg>'))
+        self.page.evaluate("goTo('all')")
+        expect(self.page.locator('#articleGrid>.article-card').first).to_be_visible()
+        for width in (1440,390):
+            self.page.set_viewport_size({'width':width,'height':900})
+            for theme in ('light','dark'):
+                with self.subTest(width=width,theme=theme):
+                    self.page.evaluate("""(theme)=>{
+                      setTheme(theme,true);state.columns='2';state.layout='cards';savePref('layout','cards');
+                      state.showImages=true;state.showSummaries=true;
+                      applyDisplaySettings();render();
+                    }""",theme)
+                    menu = self.page.locator('#presentationSummary' if width >= 1024 else '#feedViewToggle')
+                    menu.click()
+                    self.page.locator('#rssWorkspaceToggle').click()
+                    if width < 1024:
+                        self.page.locator('#feedFiltersDone').click()
+                        expect(self.page.locator('#feedFilterPanel')).to_be_hidden()
+                    else:
+                        menu.press('Escape')
+                        expect(self.page.locator('#presentationControl')).not_to_have_attribute('open','')
+                    expect(self.page.locator('#rssPreviewPane')).to_be_visible()
+                    expect(self.page.locator('#articleGrid')).to_have_class('article-grid list-view')
+                    self.assertEqual(self.page.evaluate("localStorage.getItem('radar-layout')"),'cards')
+                    self.assertEqual(self.page.evaluate('state.layout'),'cards')
+                    expect(self.page.locator('#rssPreviewPane h2')).to_have_text('Selecciona una noticia')
+                    card=self.page.locator('#articleGrid [data-article-id="noticia-1"]')
+                    title=card.locator('.article-title a')
+                    self.assertEqual(title.get_attribute('href'),'https://example.com/noticias/1')
+                    cover=self.page.locator('#articleGrid [data-article-id="noticia-0"] a.cover')
+                    self.assertEqual(cover.get_attribute('href', timeout=3500),'https://example.com/noticias/0')
+                    self.assertEqual(self.page.evaluate('state.columns'),'2')
+                    self.assertFalse(self.page.evaluate("state.read.has('noticia-1')"))
+                    card.locator('.rss-preview-select').click()
+                    expect(self.page.locator('.rss-preview-title')).to_have_text(title.inner_text())
+                    expect(card.locator('.rss-preview-select')).to_have_attribute('aria-pressed','true')
+                    expect(self.page.locator('.rss-preview-title')).to_be_focused()
+                    self.assertFalse(self.page.evaluate("state.read.has('noticia-1')"))
+                    self.assertEqual(self.page.locator('.rss-preview-original').get_attribute('href'),title.get_attribute('href'))
+                    self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'))
+                    if width==1440:
+                        self.assertTrue(self.page.locator('#rssWorkspace').evaluate("""n=>{
+                          const a=n.firstElementChild.getBoundingClientRect(),b=n.lastElementChild.getBoundingClientRect();
+                          return a.right<=b.left+1;
+                        }"""))
+                    self.page.locator('#rssPreviewRead').click()
+                    self.assertTrue(self.page.evaluate("state.read.has('noticia-1')"))
+                    self.page.locator('#rssPreviewRead').click()
+                    self.assertFalse(self.page.evaluate("state.read.has('noticia-1')"))
+                    self.page.locator('#rssPreviewSave').click()
+                    self.assertTrue(self.page.evaluate("state.saved.has('noticia-1')"))
+                    self.page.locator('#rssPreviewSave').click()
+                    self.assertFalse(self.page.evaluate("state.saved.has('noticia-1')"))
+                    output=Path('test-results/dimension');output.mkdir(parents=True,exist_ok=True)
+                    self.page.screenshot(path=str(output/f'workspace-{os.environ.get("RADAR_TEST_ENGINE","chromium")}-{theme}-{width}.png'),animations='disabled')
+                    self.page.locator('.rss-preview-header button').click()
+                    expect(self.page.locator('#rssWorkspace')).to_have_count(0)
+                    expect(self.page.locator('#feedView > #articleGrid')).to_be_visible()
+                    expect(self.page.locator('#articleGrid')).to_have_class('article-grid')
+                    expect(self.page.locator('#articleGrid [data-article-id="noticia-1"] .article-title a')).to_be_focused()
+                    expect(self.page.locator('#articleGrid .rss-preview-select')).to_have_count(0)
+
     def test_shared_visual_styles_and_briefing_actions_fit(self):
         for width in (320, 390, 1024, 1440):
             with self.subTest(width=width):
