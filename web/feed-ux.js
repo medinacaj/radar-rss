@@ -187,7 +187,8 @@
   // Dismiss the floating desktop filter menu after applying a selection.
   // Otherwise it can cover the article buttons and saved-search shortcuts.
   optionsBody.addEventListener('change',event=>{
-    if(window.innerWidth>640&&['SELECT','INPUT'].includes(event.target.tagName))options.open=false;
+    // Editing the source query is not a committed filter selection; blur must not close the popover.
+    if(window.innerWidth>640&&event.target.id!=='sourceOptionSearch'&&['SELECT','INPUT'].includes(event.target.tagName))options.open=false;
   });
   clear.addEventListener('click',()=>{if(window.innerWidth>640)options.open=false;});
   const movable=[source,presentation,tag,densityToggle,clear].filter(Boolean);
