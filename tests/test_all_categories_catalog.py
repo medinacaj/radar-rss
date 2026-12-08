@@ -18,10 +18,32 @@ from pending_catalog_history import before_pending_expansions
 
 class AllCategoriesCatalogTests(unittest.TestCase):
     def setUp(self):
-        self.sources = parse_opml(ROOT / 'sources/feeds.opml')
+        catalog = parse_opml(ROOT / 'sources/feeds.opml')
+        manual = json.loads((ROOT / 'sources/manual-additions.json').read_text())['sources']
+        manual_urls = {row['feed'] for row in manual}
+        self.sources = [source for source in catalog if source['url'] not in manual_urls]
+        self.catalog = catalog
+        self.manual = manual
         path = ROOT / 'sources/all-categories-discovery-2026-11-10.json'
         self.record = json.loads(path.read_text()) if path.exists() else {'sources': []}
         self.additions = self.record['sources']
+
+    def test_owner_requested_sources_are_traceable_and_match_catalog(self):
+        self.assertEqual(len(self.catalog), len(self.sources) + len(self.manual))
+        self.assertEqual(len({s['id'] for s in self.catalog}), len(self.catalog))
+        self.assertEqual(audit(ROOT / 'sources/feeds.opml')['problem_count'], 0)
+        by_url = {s['url']: s for s in self.catalog}
+        for row in self.manual:
+            source = by_url[row['feed']]
+            for key in ('id', 'name', 'category', 'url', 'website', 'is_radar'):
+                self.assertEqual(source[key], row[key])
+            self.assertEqual(source['id'], hashlib.sha256(row['feed'].encode()).hexdigest()[:16])
+            self.assertTrue(row['authorization'])
+            evidence = row['verification']
+            self.assertTrue(evidence['publisher_identity_confirmed'])
+            if not evidence['feed_xml_parsed']:
+                self.assertIsNone(evidence['http_status'])
+                self.assertIsNone(evidence['entries_observed'])
 
     def test_existing_409_source_identities_and_order_are_preserved(self):
         new = {s['feed'] for s in self.additions}
