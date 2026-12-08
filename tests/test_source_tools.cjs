@@ -53,3 +53,20 @@ test('CSV export includes explicit addresses/state and neutralizes spreadsheet f
  assert.match(csv,/'=WEBSERVICE/);assert.match(csv,/'\+injected/);
  assert.match(csv,/Oculta/);assert.match(csv,/Sin diagnóstico/);
 });
+
+test('RSS diagnostics distinguish provider limits, deferred and mixed failures without hiding genuine errors',()=>{
+ const errors={
+  limited:{state:'error',diagnostics:[{kind:'rate_limited'}]},
+  deferred:{state:'error',diagnostics:[{kind:'rate_limited_deferred'}]},
+  mixed:{state:'error',diagnostics:[{kind:'rate_limited_deferred'},{kind:'http_error'}]},
+  error:{state:'error',diagnostics:[{kind:'http_error'}]}
+ };
+ for(const [expected,health] of Object.entries(errors))assert.equal(tools.healthState(health),expected);
+ assert.equal(tools.healthState({state:'error',diagnostics:[]}), 'error');
+ assert.equal(tools.healthState({state:'ok',diagnostics:[{kind:'rate_limited_deferred'}]}), 'ok');
+ const catalog=Object.keys(errors).map(id=>({id,name:id,url:'https://example.com/'+id}));
+ const healthById=new Map(Object.entries(errors));
+ for(const status of Object.keys(errors)){
+  assert.deepEqual(tools.filterSources(catalog,{status,healthById}).map(source=>source.id),[status]);
+ }
+});
