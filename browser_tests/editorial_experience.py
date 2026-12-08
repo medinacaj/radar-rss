@@ -59,6 +59,8 @@ def main():
                 page.goto(f'http://127.0.0.1:{server.server_port}/#resumen')
                 rows = page.locator('#briefingSections .briefing-item')
                 expect(rows).to_have_count(7)
+                note = page.locator('.briefing-note')
+                expect(note).to_contain_text('se programa cada hora, pero puede demorarse',timeout=2500)
                 assert page.locator('.editorial-digest').count() == 1
                 expect(page.locator('#v12BriefingScope')).to_be_visible()
                 assert rows.first.locator('time').get_attribute('datetime')
@@ -70,6 +72,7 @@ def main():
                     Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(value){window.spokenDigest=value.text;}}});
                     render();
                 }""")
+                expect(note).to_contain_text('Se renueva con cada publicación')
                 visible_titles = rows.locator('.briefing-title').all_text_contents()
                 page.locator('#briefingCopy').click()
                 page.wait_for_function('() => Boolean(window.copiedDigest)')
