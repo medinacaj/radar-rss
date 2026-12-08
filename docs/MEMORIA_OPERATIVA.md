@@ -1,5 +1,9 @@
 # Memoria operativa — Radar-RSS
 
+## Actualización 08-12-2026 — contadores de Noticias y Sin leer
+
+Candidato sobre `6acf67233d73e58cfa07c1d654dc6f499d309025` (#224). Noticias muestra el total de Todas con los filtros activos; Sin leer muestra el subconjunto pendiente. Si el usuario filtra para ocultar las leídas, ambos pueden coincidir. No se modifican historial de lectura, filtros, carpetas ni catálogo. Mientras se completa el archivo se muestra «…»; si no está disponible se muestra «—». La regresión de navegador cubre lectura, búsqueda, fuente activa, fuentes ocultas y recuperación del archivo. App 9.12.13, features 1.4.14 y caché v96. Verificar CI del SHA y Pages antes de cerrar.
+
 ## Actualización 08-12-2026 — botonera editorial (candidato)
 
 En respuesta a la observación posterior al PR #221: Filtros, Vista, Configuración y Tema dejan de parecer cuatro tarjetas grises. Se consolida en la edición roja una geometría de controles de 5 px, iconos cuadrados de 18 px en cabecera, fondo neutro sin relieve en reposo, acento solo para estados y foco visible. La misma familia cubre acciones de artículos, navegación, Agenda, Resumen, ajustes y diálogos. En móvil la barra conserva objetivos de 44 px. No se cambian fuentes, datos, preferencias, enlaces originales ni interacción.
