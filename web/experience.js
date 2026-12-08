@@ -150,9 +150,8 @@
      title and cover retain their original native publisher links. */
   const articleGrid=get('articleGrid');
   const workspace=mk('div','rss-workspace');workspace.id='rssWorkspace';
-  articleGrid.before(workspace);
-  const list=mk('div','rss-workspace-list');list.append(articleGrid);
-  const moreWrap=get('loadMore')?.parentElement;if(moreWrap)list.append(moreWrap);
+  const list=mk('div','rss-workspace-list');
+  const moreWrap=get('loadMore')?.parentElement;
   const pane=mk('section','rss-preview-pane');pane.id='rssPreviewPane';pane.hidden=true;
   pane.setAttribute('aria-label','Panel de lectura');
   workspace.append(list,pane);
@@ -176,6 +175,8 @@
   function closeWorkspace(restore=false){
     enabled=false;selectedItem=null;pane.hidden=true;pane.replaceChildren();
     workspace.classList.remove('rss-workspace-active');toggle.setAttribute('aria-pressed','false');
+    if(workspace.isConnected){workspace.before(articleGrid);if(moreWrap)workspace.before(moreWrap);workspace.remove();}
+    articleGrid.querySelectorAll('.rss-preview-select').forEach(node=>node.remove());
     syncPreviewButtons();syncColumns();
     if(restore){
       const target=previewTrigger?.isConnected?previewTrigger:articleGrid.querySelector('.article-title a');
@@ -225,6 +226,7 @@
   }
   function syncPaneActions(){
     if(!selectedItem)return;
+    if(!state.showImages||state.lite)pane.querySelector('.rss-preview-image')?.remove();
     for(const [id,pressed,on,off] of [['rssPreviewRead',state.read.has(selectedItem.id),'Marcar no leída','Marcar leída'],['rssPreviewSave',state.saved.has(selectedItem.id),'Quitar de guardadas','Guardar']]){
       const button=get(id);if(button){button.setAttribute('aria-pressed',String(pressed));button.querySelector('span').textContent=pressed?on:off;}
     }
@@ -234,6 +236,7 @@
       state.layout='list';state.page=1;savePref('layout',state.layout);
     }
     enabled=true;selectedItem=null;pane.hidden=false;
+    articleGrid.before(workspace);list.append(articleGrid);if(moreWrap)list.append(moreWrap);
     workspace.classList.add('rss-workspace-active');toggle.setAttribute('aria-pressed','true');
     renderPreview();applyDisplaySettings();render();syncSettings();
   }
@@ -246,7 +249,7 @@
     if(getComputedStyle(workspace).gridTemplateColumns.split(' ').length===1)pane.scrollIntoView({block:'start',behavior:'instant'});
   }
   function decoratePreview(node,item){
-    if(!item)return node;
+    if(!item||!enabled||state.pageView!=='feed')return node;
     const button=mk('button','rss-preview-select');button.type='button';
     button.append(svgIcon('newspaper'));button.title='Ver extracto en el panel';
     button.setAttribute('aria-label','Vista previa: '+(item.title||'Noticia'));
