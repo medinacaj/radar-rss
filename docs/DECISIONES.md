@@ -24,7 +24,7 @@ Preservar titulares, fechas, extractos y atribución. No inventar noticias, foto
 
 ## D-06 — Fuentes y retención [CONFIRMADO] [NO MODIFICAR]
 
-443 curadas/once carpetas e IDs estables salvo cambios aprobados/validados. Noticias 45 días; investigación 730 con hasta 200 plazas dentro de 5.000; agenda independiente de 90 días. No importar límites históricos 9.000/90 días, snapshots viejos ni segunda agenda. No eliminar medios por una caída.
+444 suscripciones curadas/once carpetas e IDs estables salvo cambios aprobados/validados. Alta de METR solicitada expresamente el 07-12-2026; validación de ingesta pendiente, registrada en `sources/manual-additions.json`. Noticias 45 días; investigación 730 con hasta 200 plazas dentro de 5.000; agenda independiente de 90 días. No importar límites históricos 9.000/90 días, snapshots viejos ni segunda agenda. No eliminar medios por una caída.
 
 ## D-07 — Actualizar y AUTO [CONFIRMADO]
 
