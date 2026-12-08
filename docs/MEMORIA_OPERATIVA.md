@@ -1,5 +1,11 @@
 # Memoria operativa — Radar-RSS
 
+## Actualización 08-12-2026 — botonera editorial (candidato)
+
+En respuesta a la observación posterior al PR #221: Filtros, Vista, Configuración y Tema dejan de parecer cuatro tarjetas grises. Se consolida en la edición roja una geometría de controles de 5 px, iconos cuadrados de 18 px en cabecera, fondo neutro sin relieve en reposo, acento solo para estados y foco visible. La misma familia cubre acciones de artículos, navegación, Agenda, Resumen, ajustes y diálogos. En móvil la barra conserva objetivos de 44 px. No se cambian fuentes, datos, preferencias, enlaces originales ni interacción.
+
+Base `fd9ff5bb5ebd523f370e987b3080906fde86385f` (#221). CSS edición roja v4, trabajador v95 y features 1.4.13 coordinados. Prueba de la barra en ambos temas, 7 anchos y los motores del CI. Revisar el head exacto y verificar la publicación de Pages antes de cerrar.
+
 ## Actualización 07-12-2026 — renovación visual y aceptación
 
 Solicitud expresa: mejoras perceptibles, no solo QA interno; corregir Solo titulares según captura del propietario. Base integrada #219, SHA `868b6c7f310ffab2b52aa90cc440866961e758b5`; publicación [47958139920](https://github.com/medinacaj/radar-rss/actions/runs/47958139920) aprobada y verificador público reportó 443 fuentes, 5.000 noticias y generación 08-12 00:56:05 UTC. Monitor #161 registró 7 incidencias, ninguna consulta aplazada en ese ciclo.
