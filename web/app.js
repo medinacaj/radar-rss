@@ -1564,10 +1564,13 @@ function renderFeed() {
   if(allNewsLink){
     allNewsLink.classList.toggle('active',allNewsActive);
     allNewsLink.setAttribute('aria-current',allNewsActive?'page':'false');
-    // Noticias and Sin leer expose the same unread badge and active filters.
+    // Noticias opens Todas: reuse its total, not the unread subset.
+    const total=$('allCount').textContent;
     const count=allNewsLink.querySelector('.nav-count');
-    if(count)count.textContent=$('unreadCount').textContent;
-    allNewsLink.title=newsCountsComplete()?newsUnreadText(modeCounts.unread)+' con los filtros activos':newsUnreadText(modeCounts.unread);
+    if(count)count.textContent=total;
+    allNewsLink.title=newsCountsComplete()
+      ?`Noticias: ${total} en total con los filtros activos.`
+      :`Noticias: ${newsCountsUnavailable()?'total no disponible':'calculando el total del archivo'}.`;
   }
   document.querySelectorAll('.mode-tab').forEach(button=>{
     const active=button.dataset.mode===state.mode&&state.pageView==='feed'&&state.category==='all';
