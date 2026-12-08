@@ -1,5 +1,9 @@
 # Memoria operativa — Radar-RSS
 
+## Actualización 08-12-2026 — aviso estable del Resumen
+
+Después de publicar #220 ([Pages 48155076551](https://github.com/medinacaj/radar-rss/actions/runs/48155076551)), Estado de RSS y la puerta CI se verificaron. En el Resumen la mejora solo estaba en el HTML inicial: el render sobrescribía ese párrafo. Se conserva un solo texto editorial en el HTML y se comprueba en navegador que la cadencia sigue visible tras renderizar y volver a dibujar el Resumen. Sin cambios al criterio editorial, cron, catálogo ni ingesta. Editorial 1.1.3, features 1.4.18 y caché v100.
+
 ## Actualización 08-12-2026 — pruebas de fuentes y cadencia en pantalla, bloque 3
 
 [#220](https://github.com/medinacaj/radar-rss/pull/220) conecta la sintaxis de `source-tools.js` y sus pruebas de estado/filtrado RSS a CI. Resumen y Estado de RSS ya distinguen la programación horaria, sus demoras y la consulta de lo publicado. No se cambia cron, lógica de ingesta, fuentes ni umbral. Features 1.4.17 y caché v99. Verificar CI y ambas superficies de Pages antes de cerrar.

@@ -197,8 +197,6 @@
     $('briefingListen').hidden = !('speechSynthesis' in window) || speaking;
     $('briefingListen').disabled = !currentDigest.length;
     $('briefingStop').hidden = !speaking;
-    const note = $('briefingView')?.querySelector('.briefing-note');
-    if (note) note.textContent = 'Selección automática por cobertura, actualidad y variedad de secciones. Los titulares y extractos pertenecen a cada medio; Radar no los reescribe.';
   };
 
   const localSection = mk('section','dashboard-panel editorial-local'); localSection.id = 'editorialLocal';
