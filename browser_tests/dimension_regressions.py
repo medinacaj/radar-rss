@@ -107,6 +107,35 @@ class DimensionRegressions(unittest.TestCase):
                     self.assertFalse(self.page.locator('#columnsCurrent').evaluate('n=>n.hidden'))
                     expect(self.page.locator('[data-view="list"]')).to_have_attribute('aria-pressed','false')
                     self.assertEqual(self.page.evaluate('state.columns'),'2')
+                    # Compare the real headline and card routes in both themes.
+
+
+    def test_visual_density_and_shared_surfaces(self):
+        output=Path('test-results/dimension');output.mkdir(parents=True,exist_ok=True)
+        engine=os.environ.get('RADAR_TEST_ENGINE','chromium')
+        for width in (390,1440):
+            self.page.set_viewport_size({'width':width,'height':900})
+            for theme in ('light','dark'):
+                with self.subTest(width=width,theme=theme):
+                    self.page.evaluate('(theme)=>setTheme(theme,true)',theme)
+                    self.page.evaluate("goTo('all');state.columns='2';state.cardTitleSize=14;state.layout='cards';state.showImages=true;state.showSummaries=true;state.density='comfortable';applyDisplaySettings();render()")
+                    expect(self.page.locator('#articleGrid>.article-card').first).to_be_visible()
+                    card=self.page.locator('#articleGrid>.article-card').first
+                    self.assertLessEqual(card.locator('.article-content').evaluate('n=>parseFloat(getComputedStyle(n).paddingTop)'),16)
+                    self.assertEqual(card.evaluate('n=>getComputedStyle(n).boxShadow'),'none')
+                    self.page.screenshot(path=str(output/f'{engine}-cards-{theme}-{width}.png'),animations='disabled')
+                    self.page.evaluate("""() => {
+                      const p=document.getElementById('readingProfile');
+                      p.value='headlines';p.dispatchEvent(new Event('change',{bubbles:true}));
+                    }""")
+                    expect(self.page.locator('#articleGrid')).to_have_class('article-grid list-view')
+                    self.assertLessEqual(card.locator('.article-content').evaluate('n=>parseFloat(getComputedStyle(n).paddingTop)'),5)
+                    self.page.screenshot(path=str(output/f'{engine}-headlines-{theme}-{width}.png'),animations='disabled')
+                    for route, selector in (('inicio','#dashboardTitle'),('agenda','#agendaPageTitle'),('resumen','#briefingTitle')):
+                        self.page.evaluate('(route)=>{location.hash=route}',route)
+                        expect(self.page.locator(selector)).to_be_visible()
+                        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'))
+                        self.page.screenshot(path=str(output/f'{engine}-{route}-{theme}-{width}.png'),animations='disabled')
 
     def test_shared_visual_styles_and_briefing_actions_fit(self):
         for width in (320, 390, 1024, 1440):
