@@ -794,12 +794,14 @@ fillSelect=function(){
       $('sourceSelect').value='';state.feed='';
     }
   }
+  filterSourceOptions();
 };
 const oldApplyFilters=applyFilters;
 applyFilters=function(mode=state.mode){
   // Same filter semantics, with archived saved items, tags, and source folders.
   const blocked=state.mutedKeywords.split(',').map(x=>stripAccents(x.trim())).filter(x=>x.length>1).slice(0,30);
   const query=stripAccents(state.search.trim());
+  const needsText=Boolean(query||blocked.length);
   const input=mode==='saved'?savedNews():state.items;
   const categoryIds=state.category==='all'?null:new Set(folderSources('default',state.category));
   const manualIds=activeFolder?new Set(folders[activeFolder]||[]):null;
@@ -816,6 +818,7 @@ applyFilters=function(mode=state.mode){
     if(mode==='unread'&&state.read.has(item.id))return false;
     if(state.hideRead&&mode!=='saved'&&state.read.has(item.id))return false;
     if(activeTag&&!(tags[item.id]||[]).includes(activeTag))return false;
+    if(!needsText)return true;
     const text=newsSearchText(item,tags[item.id]||[]);
     return(!query||text.includes(query))&&!blocked.some(w=>text.includes(w));
   });
@@ -950,7 +953,7 @@ function mount(){
   toggle.addEventListener('click',()=>setExpanded(nav.hidden));
   const wrapper=mk('label','library-tag-filter-wrap'),filter=mk('select','library-tag-filter');
   filter.id='libraryTagFilter';filter.setAttribute('aria-label','Filtrar por etiqueta');wrapper.append(filter);
-  $('sourceSelect').closest('label').after(wrapper);
+  $('sourceSelect').closest('.source-filter').after(wrapper);
   filter.addEventListener('change',()=>{activeTag=filter.value;state.page=1;render();});
   const section=mk('section','reader-organize');
   section.append(mk('strong','','Etiquetas personales'));

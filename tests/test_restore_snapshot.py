@@ -37,6 +37,31 @@ class SnapshotRecoveryTests(unittest.TestCase):
             (root/'meta.json').write_text(json.dumps({'events_version': 1}))
             with self.assertRaises(ValueError):validate(root)
 
+    def test_checks_versioned_manifest_matches_snapshot(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.make(root)
+            expected = '2026-10-18T00:00:00Z'
+            status = {'version': 1, 'checked_at': expected,
+                      'feeds': [{'state': 'ok'}, {'state': 'ok'}]}
+            (root / 'status.json').write_text(json.dumps(status))
+            meta = {'version': 2, 'generated_at': expected, 'total_articles': 50}
+            (root / 'meta.json').write_text(json.dumps(meta))
+            self.assertEqual(validate(root)['feeds'], 2)
+
+            for changes in ({'generated_at': '2026-10-17T00:00:00Z'},
+                            {'total_articles': 51}, {'total_articles': None}):
+                with self.subTest(changes=changes):
+                    (root / 'meta.json').write_text(json.dumps({**meta, **changes}))
+                    with self.assertRaisesRegex(ValueError, 'Manifiesto'):
+                        validate(root)
+
+            (root / 'meta.json').write_text(json.dumps(meta))
+            status['checked_at'] = '2026-10-17T00:00:00Z'
+            (root / 'status.json').write_text(json.dumps(status))
+            with self.assertRaisesRegex(ValueError, 'Estados RSS'):
+                validate(root)
+
     def test_rejects_repeated_ids(self):
         with tempfile.TemporaryDirectory() as d:
             self.make(Path(d),duplicate=True)

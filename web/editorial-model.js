@@ -82,29 +82,35 @@
       // Full-title equality keeps numbers, dates, places and negation significant.
       // Short/generic headlines and unknown dates never justify a title merge.
       const key = text.split(' ').length >= 7 ? text : '';
-      const candidates = new Set([...(key ? byTitle.get(key) || [] : []), ...(url ? byURL.get(url) || [] : [])]);
+      const incoming = variants(item);
+      const incomingURLs = new Set(incoming.map(variant => originalURL(variant.url)).filter(Boolean));
+      const candidates = new Set([...(key ? byTitle.get(key) || [] : []),
+        ...Array.from(incomingURLs).flatMap(identity => byURL.get(identity) || [])]);
       let match = -1;
       for (const index of candidates) {
         const lead = groups[index], date = instant(lead);
         if (stamp === null || date === null || Math.abs(stamp - date) > DAY) continue;
-        const sameURL = url && variants(lead).some(alt => originalURL(alt.url) === url);
+        const current = variants(lead);
+        const sameURL = url && current.some(alt => originalURL(alt.url) === url);
+        // A pregrouped record can point back to another card as an alternative.
+        // Require both the existing full headline and an exact shared article URL;
+        // overlapping feed IDs or loosely related headlines do not prove identity.
+        const sameStory = key && headline(lead.title) === key &&
+          current.some(variant => incomingURLs.has(originalURL(variant.url)));
         const independent = outlet(item) && outlet(lead) && outlet(item) !== outlet(lead) &&
           !array(item.source_ids).some(id => array(lead.source_ids).includes(id));
         const syndicated = (item.is_radar || lead.is_radar) && outlet(item) && outlet(item) === outlet(lead) &&
           !array(item.source_ids).some(id => array(lead.source_ids).includes(id));
-        if (sameURL || (independent || syndicated) && key && headline(lead.title) === key) { match = index; break; }
+        if (sameURL || sameStory || (independent || syndicated) && key && headline(lead.title) === key) { match = index; break; }
       }
       if (match < 0) {
         const index = groups.length;
         groups.push(item);
         if (key) byTitle.set(key, [...byTitle.get(key) || [], index]);
-        for (const variant of variants(item)) {
-          const identity = originalURL(variant.url);
-          if (identity) byURL.set(identity, [...byURL.get(identity) || [], index]);
-        }
+        for (const identity of incomingURLs) byURL.set(identity, [...byURL.get(identity) || [], index]);
         continue;
       }
-      const lead = groups[match], all = [...variants(lead), ...variants(item)], seen = new Set();
+      const lead = groups[match], all = [...variants(lead), ...incoming], seen = new Set();
       const alternatives = [];
       for (const variant of all) {
         const identity = originalURL(variant.url);

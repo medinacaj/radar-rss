@@ -6,6 +6,8 @@
   const pending=$('agendaPending'), pendingList=$('agendaPendingList'), retry=$('agendaRetry');
   let documentData=null, horizon=90, phase='loading', requestedGeneration=null, requestNumber=0;
   const preferencesKey='radar-agenda-preferences-v1';
+  const pendingPageSize=12;
+  let pendingLimit=pendingPageSize, pendingKey='';
   let preferences={version:1,saved:[],view:'list'}, onlySaved=false, calendarMonth=null, selectedDay=null, visibleRows=[];
   const filters={query:'',category:'',locality:'',event_type:'',price:''};
   const zones=new Map();
@@ -99,6 +101,24 @@
   }
   try{const stored=storeGet(preferencesKey);if(stored)preferences=validatePreferences(JSON.parse(stored));}catch{/* Invalid local preferences do not invalidate event data. */}
   const button=(id,label)=>{const node=mk('button','',label);node.type='button';if(id)node.id=id;return node;};
+  const pendingHelp=mk('p','agenda-help','Esta lista muestra anuncios y cambios, no fechas confirmadas. No se incluyen en el calendario ni se exportan.');
+  const pendingTools=mk('div','agenda-tools'), pendingLabel=mk('label','agenda-filter','Estado del anuncio');
+  const pendingFilter=mk('select');pendingFilter.id='agendaPendingState';
+  for(const [value,label] of [['','Todos los estados'],['unverified','Fecha por confirmar'],['postponed','Aplazadas'],['cancelled','Canceladas']]){
+    const option=mk('option','',label);option.value=value;pendingFilter.append(option);
+  }
+  pendingLabel.append(pendingFilter);pendingTools.append(pendingLabel);
+  const pendingCount=mk('p','agenda-help');pendingCount.id='agendaPendingCount';pendingCount.setAttribute('role','status');
+  const pendingMore=button('agendaPendingMore','Mostrar más anuncios');
+  pendingMore.setAttribute('aria-controls','agendaPendingList');pendingMore.hidden=true;
+  pendingList.before(pendingHelp,pendingTools,pendingCount);pendingList.after(pendingMore);
+  pendingFilter.addEventListener('change',()=>paint());
+  pending.addEventListener('toggle',()=>paint());
+  pendingMore.addEventListener('click',()=>{
+    const firstNew=pendingList.children.length;
+    pendingLimit+=pendingPageSize;paint();
+    pendingList.children[firstNew]?.querySelector('a')?.focus();
+  });
   const tools=mk('div','agenda-tools');
   const views=mk('div','agenda-controls');views.setAttribute('role','group');views.setAttribute('aria-label','Vista de actividades');
   const viewList=button('agendaViewList','Lista'), viewCalendar=button('agendaViewCalendar','Calendario');
@@ -133,7 +153,7 @@
   const dayHeading=mk('p','agenda-day-heading');dayHeading.id='agendaCalendarDayTitle';
   calendar.append(monthHeading,monthGrid,dayHeading);list.before(calendar);
   search.addEventListener('input',()=>{filters.query=search.value;paint();});
-  reset.addEventListener('click',()=>{filters.query='';search.value='';for(const key of Object.keys(selects))filters[key]='';onlySaved=false;paint();});
+  reset.addEventListener('click',()=>{filters.query='';search.value='';for(const key of Object.keys(selects))filters[key]='';pendingFilter.value='';onlySaved=false;paint();});
   function setView(view){try{restorePreferences({...exportPreferences(),view});}catch{actionStatus.textContent='No se pudo guardar la vista en este navegador.';}}
   viewList.addEventListener('click',()=>setView('list'));
   viewCalendar.addEventListener('click',()=>setView('calendar'));
@@ -171,7 +191,7 @@
     }
     const kinds=new Set(rows.map(priceKind));
     update('price',[['','Todos'],...([['free','Gratis'],['paid','De pago'],['unknown','Por confirmar']].filter(([kind])=>kinds.has(kind)))]);
-    reset.disabled=!onlySaved&&!Object.values(filters).some(Boolean);
+    reset.disabled=!onlySaved&&!pendingFilter.value&&!Object.values(filters).some(Boolean);
   }
   function toggleSaved(row){
     const saved=preferences.saved.includes(row.id)?preferences.saved.filter(id=>id!==row.id):[...preferences.saved,row.id];
@@ -213,10 +233,37 @@
     actionStatus.textContent=`Exportadas ${confirmed.length} actividades con fecha confirmada. Verifica posibles cambios en la fuente.`;
   }
   exportButton.addEventListener('click',()=>exportCalendar(visibleRows));
+  const announcementKind=row=>row.status==='cancelled'?'cancelled':
+    row.status==='postponed'||row.reason==='postponed'?'postponed':'unverified';
+  const announcementDate=row=>Date.parse(row.announced_at||row.first_seen_at);
+  function paintAnnouncements(announcements){
+    const total=announcements.length;
+    pending.hidden=total===0;
+    $('agendaPendingTitle').textContent=`Anuncios sin fecha confirmada y cambios (${total})`;
+    if(!pending.open||!total){
+      pendingList.replaceChildren();pendingCount.textContent='';pendingMore.hidden=true;
+      if(!total){pendingKey='';pendingLimit=pendingPageSize;}
+      return;
+    }
+    const kind=pendingFilter.value;
+    const matching=announcements.filter(row=>!kind||announcementKind(row)===kind)
+      .sort((a,b)=>announcementDate(b)-announcementDate(a)||a.title.localeCompare(b.title,'es')||a.id.localeCompare(b.id));
+    const key=JSON.stringify([kind,matching.map(row=>row.id)]);
+    if(key!==pendingKey){pendingKey=key;pendingLimit=pendingPageSize;}
+    const shown=Math.min(pendingLimit,matching.length);
+    reconcile(pendingList,matching.slice(0,shown),true);
+    pendingCount.textContent=shown?`Mostrando ${shown} de ${matching.length} anuncios y cambios.`:
+      'No hay anuncios con este estado para los filtros actuales.';
+    pendingMore.hidden=shown>=matching.length;
+    if(!pendingMore.hidden)pendingMore.textContent=`Mostrar ${Math.min(pendingPageSize,matching.length-shown)} más`;
+  }
   function eventRow(row,unconfirmed=false){
     const item=mk('li','agenda-item');item.dataset.eventId=row.id;
     if(unconfirmed){
-      item.append(mk('p','agenda-date',row.status==='cancelled'?'Cancelada':row.status==='postponed'||row.reason==='postponed'?'Aplazada · nueva fecha por confirmar':'Fecha por confirmar'));
+      const kind=announcementKind(row);item.dataset.agendaState=kind;
+      const label=kind==='cancelled'?'Cancelada':kind==='postponed'?'Aplazada · nueva fecha por confirmar':
+        row.reason==='timezone_missing'?'Fecha por confirmar · zona horaria sin verificar':'Fecha por confirmar';
+      item.append(mk('p','agenda-date',label));
     }else{
       const dates=mk('p','agenda-date');
       const start=mk('time','',dateLabel(row.start_date));start.dateTime=row.start_date;dates.append(start);
@@ -272,6 +319,7 @@
     if(!calendarMonth||calendarMonth<firstDay.slice(0,7)||calendarMonth>lastDay.slice(0,7))calendarMonth=firstDay.slice(0,7);
     if(!selectedDay||!selectedDay.startsWith(calendarMonth))selectedDay=calendarMonth===firstDay.slice(0,7)?firstDay:calendarMonth+'-01';
     monthTitle.textContent=new Intl.DateTimeFormat('es',{timeZone:'UTC',month:'long',year:'numeric'}).format(new Date(calendarMonth+'-01T00:00:00Z'));
+    const activeMonthControl=document.activeElement;
     previousMonth.disabled=calendarMonth<=firstDay.slice(0,7);nextMonth.disabled=calendarMonth>=lastDay.slice(0,7);
     const monthStart=calendarMonth+'-01', next=new Date(monthStart+'T00:00:00Z');next.setUTCMonth(next.getUTCMonth()+1);
     const monthEnd=addDays(next.toISOString().slice(0,10),-1), counts=new Map();
@@ -296,6 +344,11 @@
       monthBody.replaceChildren(...weeks);monthBody.dataset.signature=signature;
       if(focused)[...monthBody.querySelectorAll('button')].find(node=>node.dataset.agendaDate===focused)?.focus({preventScroll:true});
     }
+    if((activeMonthControl===previousMonth||activeMonthControl===nextMonth)&&activeMonthControl.disabled){
+      const other=activeMonthControl===previousMonth?nextMonth:previousMonth;
+      const selected=monthBody.querySelector('button[aria-pressed="true"]');
+      (other.disabled?(selected||viewCalendar):other).focus({preventScroll:true});
+    }
     dayHeading.textContent='Actividades del '+dateLabel(selectedDay);
     return rows.filter(row=>row.start_date<=selectedDay&&(row.end_date||row.start_date)>=selectedDay&&selectedDay>=todayByZone.get(row.timezone)&&selectedDay<=addDays(todayByZone.get(row.timezone),horizon));
   }
@@ -306,7 +359,7 @@
     savedOnly.setAttribute('aria-pressed',String(onlySaved));
     const sameGeneration=!state.generated||documentData?.generated_at===state.generated;
     if(phase!=='ready'&&!(phase==='loading'&&documentData&&sameGeneration)){
-      list.replaceChildren();pendingList.replaceChildren();pending.hidden=true;
+      list.replaceChildren();paintAnnouncements([]);
       visibleRows=[];exportButton.disabled=true;calendar.hidden=true;savedOnly.textContent='Guardadas vigentes (0)';
       updateFilterOptions([]);
       status.textContent=phase==='loading'?'Cargando actividades…':'No se pudo cargar la agenda. Vuelve a intentarlo.';
@@ -328,9 +381,7 @@
     visibleRows=preferences.view==='calendar'?paintCalendar(rows,todayByZone,now):rows;
     list.setAttribute('aria-label',preferences.view==='calendar'?'Actividades confirmadas del '+dateLabel(selectedDay):'Actividades confirmadas');
     reconcile(list,visibleRows);
-    const changes=announcements.filter(matchesFilters);reconcile(pendingList,changes,true);
-    pending.hidden=!changes.length;
-    $('agendaPendingTitle').textContent=`Fechas por confirmar y cambios (${changes.length})`;
+    paintAnnouncements(announcements.filter(matchesFilters));
     exportButton.disabled=!visibleRows.length;exportButton.textContent=`Exportar visibles (.ics)${visibleRows.length?' · '+visibleRows.length:''}`;
     status.textContent=phase==='loading'?'Actualizando actividades…':visibleRows.length?`${visibleRows.length} ${visibleRows.length===1?'actividad':'actividades'} · ${horizon===0?'Hoy':'Hasta '+horizon+' días'}`:'No hay actividades confirmadas para este período con tus preferencias.';
   }

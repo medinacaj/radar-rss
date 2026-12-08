@@ -36,6 +36,7 @@ MAX_STATE_BYTES = 250_000
 REVALIDATE = 5
 ROBOTS_POLICY = 'rfc9309-v1'
 ROBOTS_REASONS = ('robots_http', 'robots_rule', 'robots_delay')
+SEED_ROBOTS_FIELDS = tuple('seed_'+reason for reason in ROBOTS_REASONS)
 METHOD = 'publisher-homepage-rss-autodiscovery'
 PUBLIC_STATE_URL = DATA_URL+'discovered-sources.json'
 
@@ -117,8 +118,8 @@ def sanitize_state(state: dict, policy: dict, now: datetime | None = None) -> di
         result['last_scan'] = {key: min(1000, max(0, scan[key])) for key in
                                ('added', 'seed_folders', 'candidate_publishers', 'errors', 'seed_successes',
                                 'seed_errors', 'publisher_errors', 'robots_denials', 'rejected_feeds',
-                                *ROBOTS_REASONS)
-                               if isinstance(scan.get(key), int)}
+                                *ROBOTS_REASONS, *SEED_ROBOTS_FIELDS)
+                               if type(scan.get(key)) is int}
         result['last_scan']['method'] = METHOD
         if scan.get('robots_policy') == ROBOTS_POLICY:
             result['last_scan']['robots_policy'] = ROBOTS_POLICY
@@ -204,6 +205,7 @@ def discover(curated: list[dict], policy: dict, state: dict, fetcher, now: datet
     candidates, errors = [], 0
     seed_successes = seed_errors = publisher_errors = rejected_feeds = 0
     failures_by_reason = Counter()
+    seed_failures = Counter()
     existing_publishers = covered_publishers(curated+result['sources'])
     # Always investigate every folder before spending the admission quota.
     for category in categories:
@@ -229,7 +231,9 @@ def discover(curated: list[dict], policy: dict, state: dict, fetcher, now: datet
         except (FetchError, RejectedFeed) as exc:
             errors += 1
             seed_errors += 1
-            failures_by_reason[getattr(exc, 'reason', None)] += 1
+            reason = getattr(exc, 'reason', None)
+            failures_by_reason[reason] += 1
+            seed_failures[reason] += 1
     # Revalidate a rotating bounded slice, preserving acceptance on network failures.
     prior = result['sources']
     cursor = state.get('next_revalidation')
@@ -297,6 +301,7 @@ def discover(curated: list[dict], policy: dict, state: dict, fetcher, now: datet
     robots_denials = sum(failures_by_reason[reason] for reason in ('robots', *ROBOTS_REASONS))
     result['last_scan'] = {'robots_policy': ROBOTS_POLICY,
                            **{reason: failures_by_reason[reason] for reason in ROBOTS_REASONS},
+                           **{'seed_'+reason: seed_failures[reason] for reason in ROBOTS_REASONS},
                            'added': added, 'seed_folders': len(categories),
                            'seed_successes': seed_successes, 'seed_errors': seed_errors,
                            'publisher_errors': publisher_errors, 'robots_denials': robots_denials,

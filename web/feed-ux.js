@@ -111,7 +111,7 @@
   options.append(optionsSummary,optionsBody);
   optionsBody.append(headerControls);
   topbarTools?.append(options);
-  const source=get('sourceSelect')?.closest('label');
+  const source=get('sourceSelect')?.closest('.source-filter');
   const display=controls.querySelector('.display-controls');
   const presentation=mk('details','presentation-control');presentation.id='presentationControl';
   const presentationSummary=mk('summary','','Vista');presentationSummary.id='presentationSummary';
