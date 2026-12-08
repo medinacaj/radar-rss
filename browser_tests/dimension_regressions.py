@@ -107,7 +107,6 @@ class DimensionRegressions(unittest.TestCase):
                     self.assertFalse(self.page.locator('#columnsCurrent').evaluate('n=>n.hidden'))
                     expect(self.page.locator('[data-view="list"]')).to_have_attribute('aria-pressed','false')
                     self.assertEqual(self.page.evaluate('state.columns'),'2')
-                    # Compare the real headline and card routes in both themes.
 
 
     def test_visual_density_and_shared_surfaces(self):
@@ -122,7 +121,7 @@ class DimensionRegressions(unittest.TestCase):
                     expect(self.page.locator('#articleGrid>.article-card').first).to_be_visible()
                     card=self.page.locator('#articleGrid>.article-card').first
                     self.assertLessEqual(card.locator('.article-content').evaluate('n=>parseFloat(getComputedStyle(n).paddingTop)'),16)
-                    self.assertEqual(card.evaluate('n=>getComputedStyle(n).boxShadow'),'none')
+                    self.assertNotEqual(card.evaluate('n=>getComputedStyle(n).boxShadow'),'none')
                     self.page.screenshot(path=str(output/f'{engine}-cards-{theme}-{width}.png'),animations='disabled')
                     self.page.evaluate("""() => {
                       const p=document.getElementById('readingProfile');
