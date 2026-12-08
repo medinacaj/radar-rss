@@ -1,5 +1,9 @@
 # Memoria operativa — Radar-RSS
 
+## Actualización 08-12-2026 — lector opcional (#222), bloque 1
+
+Las cuatro referencias aportadas por el propietario se trasladan sobre main `af42f4efe21544dc7b93e26e46395bff0d85d522`. Se conserva edición roja, botonera, contadores separados y enlaces nativos. Panel temporal independiente: miniaturas si existen, extracto real, compare/compartir/lectura/guardados, apilado en móvil. Abrirlo no sobrescribe el perfil ni la preferencia de lista/tarjetas, y cerrar restaura foco y vista. No se añade audio, contenido inventado, dependencia ni backend. Experiencia 1.2.0, features 1.4.16 y caché v98. Integrar solo con los tres motores y verificar Pages antes de continuar con METR.
+
 ## Actualización 08-12-2026 — contador estable al volver a Noticias
 
 Tras publicar #225 (`4fb2704583281b4b829a2d0e2f70dfb007ebfdf1`), la prueba en Pages confirmó que al marcar una noticia solo baja Sin leer. Al volver a Noticias el menú se reconstruía por segunda vez y borraba el total ya pintado, aunque el archivo siguiera completo. Se elimina esa reconstrucción redundante y se comprueba el total tras volver desde Sin leer. Caché v97; validar CI y Pages sin tocar filtros ni navegación.
