@@ -144,6 +144,118 @@
   const baseDisplay=applyDisplaySettings;
   applyDisplaySettings=function(...args){const result=baseDisplay.apply(this,args);syncProfile();syncColumns();return result;};
 
+
+  /* Optional three-pane reader. It is a session workspace, not a new stored
+     reading preference. Only the separate Preview button selects a story;
+     title and cover retain their original native publisher links. */
+  const articleGrid=get('articleGrid');
+  const workspace=mk('div','rss-workspace');workspace.id='rssWorkspace';
+  articleGrid.before(workspace);
+  const list=mk('div','rss-workspace-list');list.append(articleGrid);
+  const moreWrap=get('loadMore')?.parentElement;if(moreWrap)list.append(moreWrap);
+  const pane=mk('section','rss-preview-pane');pane.id='rssPreviewPane';pane.hidden=true;
+  pane.setAttribute('aria-label','Panel de lectura');
+  workspace.append(list,pane);
+  const toggle=mk('button','rss-workspace-toggle','Panel de lectura');toggle.id='rssWorkspaceToggle';toggle.type='button';
+  toggle.setAttribute('aria-controls',pane.id);toggle.setAttribute('aria-pressed','false');
+  document.querySelector('.display-controls')?.append(toggle);
+  let enabled=false,selectedItem=null,previewTrigger=null;
+  function paneButton(label,icon,action){
+    const button=mk('button','rss-preview-action');button.type='button';
+    button.append(svgIcon(icon),mk('span','',label));button.addEventListener('click',action);
+    return button;
+  }
+  function syncPreviewButtons(){
+    const selected=selectedItem?.id;
+    for(const row of articleGrid.querySelectorAll('.article-card')){
+      const button=row.querySelector('.rss-preview-select');
+      if(button)button.setAttribute('aria-pressed',String(enabled&&selected===row.dataset.articleId));
+      row.classList.toggle('rss-preview-selected',Boolean(enabled&&selected===row.dataset.articleId));
+    }
+  }
+  function closeWorkspace(restore=false){
+    enabled=false;selectedItem=null;pane.hidden=true;pane.replaceChildren();
+    workspace.classList.remove('rss-workspace-active');toggle.setAttribute('aria-pressed','false');
+    syncPreviewButtons();syncColumns();
+    if(restore){
+      const target=previewTrigger?.isConnected?previewTrigger:articleGrid.querySelector('.article-title a');
+      (target?.classList.contains('rss-preview-select')?target.closest('.article-card')?.querySelector('.article-title a'):target)?.focus({preventScroll:true});
+    }
+    previewTrigger=null;
+  }
+  function renderPreview(){
+    const header=mk('div','rss-preview-header');
+    header.append(mk('span','rss-preview-kicker','Vista previa RSS'),paneButton('Cerrar','x',()=>closeWorkspace(true)));
+    pane.replaceChildren(header);
+    if(!selectedItem){
+      const empty=mk('div','rss-preview-empty');empty.append(svgIcon('newspaper'),mk('h2','','Selecciona una noticia'),mk('p','','Usa el botón de vista previa para consultar el extracto. Los titulares siguen abriendo el medio original.'));
+      pane.append(empty);return;
+    }
+    const item=selectedItem;
+    const body=mk('div','rss-preview-body');
+    const heading=mk('h2','rss-preview-title',item.title||'Noticia sin título');heading.tabIndex=-1;
+    const meta=mk('div','rss-preview-meta');
+    meta.append(mk('strong','',sourceLabel(item.publisher||item.source)),mk('span','',ageDate(item.published_at)));
+    body.append(meta,heading);
+    const actions=mk('div','rss-preview-actions');
+    const original=link(item.url,'Abrir noticia completa','rss-preview-action rss-preview-original');
+    if(safeURL(item.url)){
+      original.target=state.newTab?'_blank':'_self';
+      original.prepend(svgIcon('external'));
+      original.addEventListener('click',event=>visitArticle(item,event));
+      actions.append(original);
+    }
+    const readButton=paneButton(state.read.has(item.id)?'Marcar no leída':'Marcar leída','check',()=>{
+      markRead(item.id,!state.read.has(item.id));syncPaneActions();
+    });readButton.id='rssPreviewRead';
+    const saveButton=paneButton(state.saved.has(item.id)?'Quitar de guardadas':'Guardar','bookmark',()=>{
+      if(state.saved.has(item.id))state.saved.delete(item.id);else state.saved.add(item.id);
+      persist('radar-saved',state.saved);render();syncPaneActions();
+    });saveButton.id='rssPreviewSave';
+    actions.append(readButton,saveButton,paneButton('Compartir','share',()=>void shareArticle(item)));
+    if(coverageOf(item)>1)actions.append(paneButton('Comparar','layers',()=>openArticleReader(item,null,'compare')));
+    body.append(actions);
+    if(state.showImages&&!state.lite&&safeURL(item.image)){
+      const image=mk('img','rss-preview-image');image.src=safeURL(item.image);image.alt='';
+      image.referrerPolicy='no-referrer';image.addEventListener('error',()=>image.remove(),{once:true});body.append(image);
+    }
+    const summary=mk('p','rss-preview-summary',String(item.summary||'').trim()||'Esta fuente no proporciona un extracto.');
+    body.append(summary,mk('p','rss-preview-note','Extracto proporcionado por el RSS. Consulta el sitio original para leer el contenido íntegro.'));
+    pane.append(body);syncPaneActions();
+  }
+  function syncPaneActions(){
+    if(!selectedItem)return;
+    for(const [id,pressed,on,off] of [['rssPreviewRead',state.read.has(selectedItem.id),'Marcar no leída','Marcar leída'],['rssPreviewSave',state.saved.has(selectedItem.id),'Quitar de guardadas','Guardar']]){
+      const button=get(id);if(button){button.setAttribute('aria-pressed',String(pressed));button.querySelector('span').textContent=pressed?on:off;}
+    }
+  }
+  function openWorkspace(){
+    if(state.layout!=='list'){
+      state.layout='list';state.page=1;savePref('layout',state.layout);
+    }
+    enabled=true;selectedItem=null;pane.hidden=false;
+    workspace.classList.add('rss-workspace-active');toggle.setAttribute('aria-pressed','true');
+    renderPreview();applyDisplaySettings();render();syncSettings();
+  }
+  toggle.addEventListener('click',()=>enabled?closeWorkspace():openWorkspace());
+  function selectPreview(item,button){
+    if(!enabled)return;
+    selectedItem=item;previewTrigger=button;
+    renderPreview();syncPreviewButtons();
+    pane.querySelector('.rss-preview-title')?.focus({preventScroll:true});
+    if(getComputedStyle(workspace).gridTemplateColumns.split(' ').length===1)pane.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  function decoratePreview(node,item){
+    if(!item)return node;
+    const button=mk('button','rss-preview-select');button.type='button';
+    button.append(svgIcon('newspaper'));button.title='Ver extracto en el panel';
+    button.setAttribute('aria-label','Vista previa: '+(item.title||'Noticia'));
+    button.setAttribute('aria-pressed',String(enabled&&selectedItem?.id===item.id));
+    button.addEventListener('click',()=>selectPreview(item,button));
+    node.querySelector('.article-actions')?.prepend(button);
+    return node;
+  }
+
   function labelAction(button,text){
     if(!button||button.querySelector('.experience-action-label'))return;
     button.append(mk('span','experience-action-label',text));
@@ -158,7 +270,7 @@
     return node;
   }
   const baseCard=card;
-  card=function(...args){return decorateCard(baseCard.apply(this,args));};
+  card=function(...args){return decoratePreview(decorateCard(baseCard.apply(this,args)),args[0]);};
   // Cards already rendered while the deferred scripts were being loaded.
   document.querySelectorAll('.article-card').forEach(decorateCard);
 
@@ -287,7 +399,7 @@
   const baseBuildNav=buildNav;
   buildNav=function(...args){const result=baseBuildNav.apply(this,args);decorateNavigation();return result;};
   const baseRender=render;
-  render=function(...args){const result=baseRender.apply(this,args);syncProfile();syncColumns();decorateNavigation();return result;};
+  render=function(...args){const result=baseRender.apply(this,args);if(enabled&&(state.layout!=='list'||state.pageView!=='feed'))closeWorkspace();syncProfile();syncColumns();decorateNavigation();syncPreviewButtons();syncPaneActions();return result;};
   const baseMarkRead=markRead;
   markRead=function(...args){
     const result=baseMarkRead.apply(this,args);
