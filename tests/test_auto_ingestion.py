@@ -179,11 +179,11 @@ class AutoIngestionTests(unittest.TestCase):
             output = Path(temp)/'runtime.opml'
             discovery.write_runtime_opml(ROOT/'sources/feeds.opml', {'sources': [row]}, output, now=NOW)
             parsed = collect.parse_opml(output)
-            self.assertEqual(len(parsed), 444)
+            self.assertEqual(len(parsed), 445)
             self.assertTrue(next(s for s in parsed if s['id'] == row['id'])['is_auto'])
             discovery.write_runtime_opml(ROOT/'sources/feeds.opml', {'sources': [row]}, output,
                                          now=NOW+timedelta(days=91))
-            self.assertEqual(len(collect.parse_opml(output)), 443)
+            self.assertEqual(len(collect.parse_opml(output)), 444)
 
 
 class DripStream(io.RawIOBase):
