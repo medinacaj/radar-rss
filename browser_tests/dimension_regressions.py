@@ -56,6 +56,57 @@ class DimensionRegressions(unittest.TestCase):
         self.assertFalse(self.errors)
         self.context.close()
 
+
+    def test_headlines_are_compact_and_layout_selection_is_truthful(self):
+        self.page.evaluate("goTo('all')")
+        expect(self.page.locator('#articleGrid > .article-card').first).to_be_visible()
+        for width in (1440, 390):
+            self.page.set_viewport_size({'width': width, 'height': 900})
+            for theme in ('light', 'dark'):
+                with self.subTest(width=width, theme=theme):
+                    self.page.evaluate("""(theme) => {
+                      setTheme(theme, true); state.columns='2';
+                      state.cardTitleSize=14; state.layout='cards';
+                      applyDisplaySettings();render();
+                      const p=document.getElementById('readingProfile');
+                      p.value='headlines';p.dispatchEvent(new Event('change',{bubbles:true}));
+                    }""", theme)
+                    self.assertEqual(self.page.evaluate('state.columns'), '2')
+                    expect(self.page.locator('#articleGrid')).to_have_class('article-grid list-view')
+                    expect(self.page.locator('#effectiveColumns')).to_have_text('Lista · 1 columna')
+                    expect(self.page.locator('#columnsCurrent')).to_have_attribute('hidden','')
+                    expect(self.page.locator('[data-view="list"]')).to_have_attribute('aria-pressed','true')
+                    card=self.page.locator('#articleGrid [data-article-id="noticia-1"]')
+                    expect(card).to_be_visible()
+                    box=card.bounding_box()
+                    self.assertLess(box['height'], 155 if width==1440 else 190, box)
+                    expect(card.locator('.article-title')).to_have_css('font-size','14px')
+                    self.assertTrue(card.locator('.article-footer').evaluate("""(footer) => {
+                      const meta=footer.querySelector('.article-meta').getBoundingClientRect();
+                      const actions=footer.querySelector('.article-actions').getBoundingClientRect();
+                      const rect=footer.getBoundingClientRect();
+                      const overlap=meta.left<actions.right && actions.left<meta.right &&
+                                    meta.top<actions.bottom && actions.top<meta.bottom;
+                      return !overlap && actions.right<=rect.right+1 &&
+                        [...footer.querySelectorAll('.article-actions button')].every(b=>{
+                          const r=b.getBoundingClientRect();return r.width>=43.99&&r.height>=43.99;
+                        });
+                    }"""))
+                    if width==1440:
+                        self.assertTrue(card.locator('.article-footer').evaluate("""f=>{
+                          const a=f.querySelector('.article-actions').getBoundingClientRect();
+                          const m=f.querySelector('.article-meta').getBoundingClientRect();
+                          return m.right<=a.left+1 && m.top<a.bottom && a.top<m.bottom;
+                        }"""))
+                    self.page.evaluate("""() => {
+                      const p=document.getElementById('readingProfile');
+                      p.value='visual';p.dispatchEvent(new Event('change',{bubbles:true}));
+                    }""")
+                    expect(self.page.locator('#columnsCurrent')).to_have_text('2')
+                    self.assertFalse(self.page.locator('#columnsCurrent').evaluate('n=>n.hidden'))
+                    expect(self.page.locator('[data-view="list"]')).to_have_attribute('aria-pressed','false')
+                    self.assertEqual(self.page.evaluate('state.columns'),'2')
+
     def test_shared_visual_styles_and_briefing_actions_fit(self):
         for width in (320, 390, 1024, 1440):
             with self.subTest(width=width):
