@@ -87,8 +87,9 @@
   columnStatus.setAttribute('aria-label','Columnas visibles');
   get('cardsColumnsControl')?.after(columnStatus);
   const columnToggle=get('columnsToggle');
+  const columnNumber=get('columnsCurrent');
   if(columnToggle&&!columnToggle.querySelector('.experience-columns-label')){
-    const label=mk('span','experience-columns-label','Columnas');
+    const label=mk('span','experience-columns-label','Tarjetas');
     columnToggle.prepend(label);
   }
   const listButton=document.querySelector('[data-view="list"]');
@@ -105,6 +106,14 @@
     profile.value=Object.entries(profiles).find(([,value])=>
       Object.entries(value).every(([key,setting])=>state[key]===setting))?.[0]||'custom';
     profile.querySelector('[value="custom"]').disabled=true;
+    const isList=state.layout==='list';
+    listButton?.setAttribute('aria-pressed',String(isList));
+    columnToggle?.setAttribute('data-active',String(!isList));
+    if(columnNumber)columnNumber.hidden=isList;
+    if(isList&&columnToggle){
+      columnToggle.title='Cambiar a tarjetas · columnas guardadas: '+(state.columns==='auto'?'automáticas':state.columns);
+      columnToggle.setAttribute('aria-label',columnToggle.title);
+    }
   }
   function syncColumns(){
     const grid=get('articleGrid');
@@ -116,12 +125,13 @@
     const raw=String(count);
     if(grid.style.getPropertyValue('--experience-columns')!==raw)grid.style.setProperty('--experience-columns',raw);
     document.body.dataset.effectiveColumns=raw;
-    columnStatus.hidden=state.layout==='list';
-    const constrained=state.columns!=='auto'&&Number(state.columns)>count;
-    const text=count+' '+(count===1?'columna':'columnas')+
+    const isList=state.layout==='list';
+    columnStatus.hidden=false;
+    const constrained=!isList&&state.columns!=='auto'&&Number(state.columns)>count;
+    const text=isList?'Lista · 1 columna':count+' '+(count===1?'columna':'columnas')+
       (state.columns==='auto'?' · Auto':constrained?' · de '+state.columns+' solicitadas':'');
     if(columnStatus.textContent!==text)columnStatus.textContent=text;
-    columnStatus.title=constrained
+    columnStatus.title=isList?'Lista de una columna; la configuración de tarjetas se conserva.':constrained
       ? 'No caben '+state.columns+' columnas con este ancho y tamaño de letra. Amplía la ventana, reduce el ancho del menú lateral o el tamaño de los títulos.'
       : 'Se adaptan al espacio y al tamaño de letra. Tu elección de columnas se conserva.';
     const header=document.querySelector('.topbar');
