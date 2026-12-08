@@ -1,5 +1,12 @@
 # Memoria operativa — Radar-RSS
 
+## 07-12-2026 — espacio de lectura de tres paneles
+
+PR [#221](https://github.com/medinacaj/radar-rss/pull/221) integrado por squash en `fd9ff5bb5ebd523f370e987b3080906fde86385f`, con [calidad](https://github.com/medinacaj/radar-rss/actions/runs/47962829693) y [tres navegadores](https://github.com/medinacaj/radar-rss/actions/runs/47962829700) aprobados para su head `c9bcc67512bcd15ae4ccffeb96350162687cb867`. [Publicación](https://github.com/medinacaj/radar-rss/actions/runs/47965928826) pendiente de comprobación al iniciar este candidato.
+
+Las cuatro referencias visuales aportadas por el propietario inspiran el espacio opcional de lectura [#222](https://github.com/medinacaj/radar-rss/pull/222), rama `feat/reader-workspace-20261207`. Lista de alta densidad con miniatura lateral si existe, panel de extracto RSS, selección mediante botón independiente, estados y acciones existentes, adaptación estrecha apilada y retorno de foco. Activarlo selecciona Lista y conserva número de columnas guardado; el panel es de sesión. Se conserva identidad roja, menú, rutas, datos, arquitectura y D-03. No se implementa reproductor de podcasts ni se fingen logos, autores, contenido íntegro, audio o estados. Cache v94. Pruebas nuevas de interacción, enlaces originales, escritorio/móvil y ambos temas, capturas de fixture. Candidato no publicado ni verificado visualmente; revisar CI del SHA definitivo, despliegue #221 y evidencia antes de integrar #222, sin ingesta manual. Seguimiento #129/#177.
+
+
 ## Actualización 07-12-2026 — renovación visual y aceptación
 
 Solicitud expresa: mejoras perceptibles, no solo QA interno; corregir Solo titulares según captura del propietario. Base integrada #219, SHA `868b6c7f310ffab2b52aa90cc440866961e758b5`; publicación [47958139920](https://github.com/medinacaj/radar-rss/actions/runs/47958139920) aprobada y verificador público reportó 443 fuentes, 5.000 noticias y generación 08-12 00:56:05 UTC. Monitor #161 registró 7 incidencias, ninguna consulta aplazada en ese ciclo.
