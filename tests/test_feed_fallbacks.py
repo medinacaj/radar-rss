@@ -1,8 +1,10 @@
 """Offline feed fallback regressions: source identity and failures stay transparent."""
 from datetime import datetime, timezone
 from hashlib import sha256
+import json
 from pathlib import Path
 from types import SimpleNamespace
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 import sys
@@ -46,6 +48,42 @@ class FeedFallbackTests(TestCase):
                 self.assertEqual(collect.FEED_FALLBACKS[primary], alternate)
                 self.assertEqual(source["id"], sha256(primary.encode()).hexdigest()[:16])
         self.assertEqual(audit(ROOT / "sources/feeds.opml")["problem_count"], 0)
+
+    def collect_mcpro_pair(self, response):
+        urls = ('https://www.muycomputerpro.com/feed/', 'https://www.muycomputerpro.com/feed')
+        names = ('MEDIO — MuyComputerPRO | Informática profesional', 'MEDIO — MuyComputerPRO')
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            opml = root / 'catalog.opml'
+            opml.write_text('<opml><body><outline text="02 - Tecnología">' + ''.join(
+                f'<outline text="{name}" xmlUrl="{url}" htmlUrl="https://www.muycomputerpro.com/"/>'
+                for name, url in zip(names, urls, strict=True)
+            ) + '</outline></body></opml>', encoding='utf-8')
+            out = root / 'publication'
+            out.mkdir()
+            with patch.object(collect, "get_feed", return_value=response) as fetch, \
+                 patch.object(collect, "NOW", return_value=NOW.replace(hour=12)):
+                collect.collect(opml, out, 45, 2, 12)
+            feeds = json.loads((out / 'status.json').read_text())['feeds']
+            items = json.loads((out / 'latest.json').read_text())['items']
+            return urls, feeds, items, [call.args[0] for call in fetch.call_args_list]
+
+    def test_verified_mcpro_alias_shares_valid_response_but_preserves_both_ids(self):
+        urls, feeds, items, requested = self.collect_mcpro_pair(RSS.replace(b'https://publisher.example/item', b'https://www.muycomputerpro.com/noticia'))
+        ids = {sha256(url.encode()).hexdigest()[:16] for url in urls}
+        self.assertEqual(requested, [urls[0]])
+        self.assertEqual({feed['id'] for feed in feeds}, ids)
+        self.assertEqual([feed['state'] for feed in feeds], ['ok', 'ok'])
+        self.assertEqual(len(items), 1)
+        self.assertEqual(set(items[0]['source_ids']), ids)
+        self.assertEqual(items[0]['coverage'], 1)
+
+    def test_verified_mcpro_alias_does_not_share_invalid_payload(self):
+        urls, feeds, items, requested = self.collect_mcpro_pair(b'<html>not RSS</html>')
+        self.assertEqual(requested, list(urls))
+        self.assertEqual([feed['state'] for feed in feeds], ['error', 'error'])
+        self.assertEqual([feed['diagnostics'][0]['kind'] for feed in feeds], ['invalid_feed', 'invalid_feed'])
+        self.assertEqual(items, [])
 
     def test_primary_success_does_not_request_alternate(self):
         source = {"id": "stable", "name": "Publisher", "category": "Technology",
