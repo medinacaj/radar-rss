@@ -1,0 +1,26 @@
+{
+  "sources": [
+    {
+      "id": "d83e3c6ff8a85e7b",
+      "name": "OFICIAL — METR",
+      "category": "01 - Inteligencia Artificial",
+      "url": "https://metr.org/feed.xml",
+      "website": "https://metr.org/",
+      "is_radar": false,
+      "feed": "https://metr.org/feed.xml",
+      "requested_on": "2026-12-07",
+      "authorization": "Solicitud expresa del propietario",
+      "evidence_urls": [
+        "https://metr.org/about",
+        "https://metr.org/research/"
+      ],
+      "verification": {
+        "publisher_identity_confirmed": true,
+        "feed_xml_parsed": false,
+        "http_status": null,
+        "entries_observed": null,
+        "details": "URL proporcionada por el propietario. Sitio oficial accesible mediante búsqueda; feed XML no accesible desde el entorno de trabajo (DNS). Pendiente confirmar con el colector en la publicación."
+      }
+    }
+  ]
+}
