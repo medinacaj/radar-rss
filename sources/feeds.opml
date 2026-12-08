@@ -1,11 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <opml version="1.0">
   <head>
-    <title>Fuentes públicas Radar-RSS (443 feeds, 11 categorías)</title>
+    <title>Fuentes públicas Radar-RSS (444 feeds, 11 categorías)</title>
   </head>
   <body>
     <outline text="01 - Inteligencia Artificial" title="01 - Inteligencia Artificial">
       <outline text="OFICIAL — OpenAI News" title="OFICIAL — OpenAI News" type="rss" xmlUrl="https://openai.com/news/rss.xml" htmlUrl="https://openai.com/news" />
+      <outline text="OFICIAL — METR" title="OFICIAL — METR" type="rss" xmlUrl="https://metr.org/feed.xml" htmlUrl="https://metr.org/" />
       <outline text="OFICIAL — Google AI Blog" title="OFICIAL — Google AI Blog" type="rss" xmlUrl="https://blog.google/innovation-and-ai/technology/ai/rss/" htmlUrl="https://www.blog.google/technology/ai/" />
       <outline text="OFICIAL — Google DeepMind" title="OFICIAL — Google DeepMind" type="rss" xmlUrl="https://deepmind.google/blog/rss.xml" htmlUrl="https://deepmind.google/discover/blog/" />
       <outline text="OFICIAL — Google Research" title="OFICIAL — Google Research" type="rss" xmlUrl="https://research.google/blog/rss/" htmlUrl="https://research.google/blog/" />
