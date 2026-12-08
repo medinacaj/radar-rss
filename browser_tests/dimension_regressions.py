@@ -79,7 +79,7 @@ class DimensionRegressions(unittest.TestCase):
                     card=self.page.locator('#articleGrid [data-article-id="noticia-1"]')
                     expect(card).to_be_visible()
                     box=card.bounding_box()
-                    self.assertLess(box['height'], 155 if width==1440 else 190, box)
+                    self.assertLess(box['height'], 90 if width==1440 else 130, box)
                     expect(card.locator('.article-title')).to_have_css('font-size','14px')
                     self.assertTrue(card.locator('.article-footer').evaluate("""(footer) => {
                       const meta=footer.querySelector('.article-meta').getBoundingClientRect();
@@ -93,6 +93,7 @@ class DimensionRegressions(unittest.TestCase):
                         });
                     }"""))
                     if width==1440:
+                        self.assertEqual(card.locator('.article-content').evaluate('n=>getComputedStyle(n).display'),'grid')
                         self.assertTrue(card.locator('.article-footer').evaluate("""f=>{
                           const a=f.querySelector('.article-actions').getBoundingClientRect();
                           const m=f.querySelector('.article-meta').getBoundingClientRect();
