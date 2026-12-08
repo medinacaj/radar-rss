@@ -1,8 +1,8 @@
 # Estado del proyecto — Radar-RSS
 
-Actualizado el 26-11-2026. Estado vigente en [MEMORIA_OPERATIVA.md](MEMORIA_OPERATIVA.md), [DECISIONES.md](DECISIONES.md) y [CONTINUIDAD_NUEVA_SESION.md](CONTINUIDAD_NUEVA_SESION.md).
+Índice actualizado el 08-12-2026. Estado vigente en [MEMORIA_OPERATIVA.md](MEMORIA_OPERATIVA.md), [DECISIONES.md](DECISIONES.md) y [CONTINUIDAD_NUEVA_SESION.md](CONTINUIDAD_NUEVA_SESION.md).
 
-Repositorio oficial: https://github.com/medinacaj/radar-rss; sitio canónico: https://medinacaj.github.io/radar-rss/. Catálogo actual 443/11. AUTO está integrado pero su primera revisión fue indisponible; #184 conserva regresiones RED.
+Repositorio oficial: https://github.com/medinacaj/radar-rss; sitio canónico: https://medinacaj.github.io/radar-rss/. Catálogo al corte: 444/11. AUTO está integrado pero sin alta automática acreditada. Consulta el [seguimiento del inventario](SEGUIMIENTO_INVENTARIO_20261208.md) para distinguir publicaciones verificadas, ramas históricas y trabajo abierto.
 
 ## Instantánea histórica del 28-10-2026, conservada para trazabilidad
 
