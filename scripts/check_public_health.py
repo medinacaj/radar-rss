@@ -11,6 +11,7 @@ from site_config import DATA_URL
 BASE = DATA_URL
 STALE_HOURS = 18
 MAX_ERRORS = 5
+FEED_STATES = frozenset({"ok", "empty", "stale", "error"})
 RSS_REASONS = {
     "access_restricted": "acceso restringido",
     "payment_required": "pago requerido",
@@ -76,7 +77,12 @@ def assess_sections(meta: dict, status: dict, now: datetime, deploy_conclusion: 
     if not isinstance(feeds, list) or not feeds:
         rss.append("Estado RSS sin listado de fuentes.")
     else:
-        malformed = sum(not isinstance(feed, dict) or not isinstance(feed.get("state"), str) or not feed["state"].strip() for feed in feeds)
+        malformed = sum(
+            not isinstance(feed, dict)
+            or not isinstance(feed.get("state"), str)
+            or feed["state"] not in FEED_STATES
+            for feed in feeds
+        )
         if malformed:
             rss.append(f"{malformed} entradas RSS sin estado válido.")
         failures = [feed for feed in feeds if isinstance(feed, dict) and feed.get("state") == "error"]

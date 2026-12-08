@@ -130,6 +130,18 @@ class MonitorTests(unittest.TestCase):
                 reports = assess(meta, status, NOW)
                 self.assertTrue(any("sin estado válido" in x for x in reports), reports)
 
+    def test_unknown_feed_state_is_reported_without_changing_error_threshold(self):
+        meta, status = docs(errors=MAX_ERRORS - 1)
+        status["feeds"][-1]["state"] = "unexpected"
+        site, rss = check_public_health.assess_sections(meta, status, NOW)
+        self.assertEqual(site, [])
+        self.assertEqual(rss, ["1 entradas RSS sin estado válido."])
+
+    def test_all_emitted_feed_states_are_valid(self):
+        meta, status = docs()
+        status["feeds"] = [{"state": state} for state in ("ok", "empty", "stale", "error")]
+        self.assertEqual(check_public_health.assess_sections(meta, status, NOW), ([], []))
+
     def test_rejects_boolean_article_count(self):
         meta, status = docs()
         meta["total_articles"] = True
