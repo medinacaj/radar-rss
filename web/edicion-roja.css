@@ -55,3 +55,153 @@ body.radar-hybrid.dimension :is(.home-heading,.page-heading,.section-heading) :i
 body.radar-hybrid.dimension :is(.article-title,.dashboard-recent-title,.agenda-item-title,.briefing-title){
   font-family:var(--font-editorial);
 }
+
+/* Botonera editorial: superficie plana, un solo ritmo y color reservado para el estado.
+   No se tocan enlaces a noticias, tamaños de titulares, disposición ni preferencias. */
+body.radar-hybrid.dimension {
+  --button-radius:5px;
+  --button-quiet:transparent;
+  --button-hover:var(--hover);
+  --button-selected:var(--nav-selected);
+  --button-icon:18px;
+}
+body.radar-hybrid.dimension :is(button,summary,.settings-secondary.upload-label,
+  a.reader-primary,a.agenda-link,a.briefing-whatsapp) {
+  border-radius:var(--button-radius);
+  box-shadow:none;
+  text-shadow:none;
+  transition-property:color,background-color,border-color,opacity;
+}
+body.radar-hybrid.dimension :is(button,summary,.settings-secondary.upload-label,
+  a.reader-primary,.agenda-item-actions a,a.briefing-whatsapp) .ui-icon {
+  display:block;
+  inline-size:var(--button-icon);
+  block-size:var(--button-icon);
+  flex:0 0 var(--button-icon);
+}
+body.radar-hybrid.dimension :is(button,summary) :is(.ui-icon-slot,#themeGlyph) {
+  display:inline-grid;
+  place-items:center;
+  flex:none;
+  line-height:0;
+}
+body.radar-hybrid.dimension .ui-icon {stroke-width:1.65}
+body.radar-hybrid.dimension #topbarTools :is(summary,button) > .ui-icon {
+  width:var(--button-icon);height:var(--button-icon);
+}
+
+/* The header reads as one toolbar, not as four cards. The group divider is decorative. */
+body.radar-hybrid.dimension .topbar {border-radius:8px;box-shadow:none}
+body.radar-hybrid.dimension .topbar-actions {gap:2px}
+body.radar-hybrid.dimension #topbarTools {gap:2px}
+body.radar-hybrid.dimension #topbarTools:not(:empty) + #settingsButton {margin-inline-start:5px}
+body.radar-hybrid.dimension #settingsButton {position:relative}
+body.radar-hybrid.dimension #topbarTools:not(:empty) + #settingsButton::before{
+  content:"";position:absolute;inset-block:10px;inset-inline-start:-4px;
+  inline-size:1px;background:var(--line);pointer-events:none;
+}
+body.radar-hybrid.dimension #topbarTools > details > summary,
+body.radar-hybrid.dimension #topbarTools > button,
+body.radar-hybrid.dimension .topbar :is(#settingsButton,#themeToggle,#menuToggle,#searchToggle) {
+  align-items:center;
+  justify-content:center;
+  height:36px;min-height:36px;
+  border:1px solid transparent;border-radius:var(--button-radius);
+  background:var(--button-quiet);color:var(--text);
+  box-shadow:none;transform:none;
+}
+body.radar-hybrid.dimension #topbarTools > details > summary {
+  padding-block:0;font-weight:600;gap:6px;
+}
+body.radar-hybrid.dimension #topbarTools > details > summary::after,
+body.radar-hybrid.dimension #topbarTools > details[open] > summary::after {
+  content:"";inline-size:5px;block-size:5px;margin-inline:3px 0;
+  border:solid currentColor;border-width:0 1.5px 1.5px 0;
+  transform:translateY(-1px) rotate(45deg);
+}
+body.radar-hybrid.dimension #topbarTools > details[open] > summary::after {
+  transform:translateY(1px) rotate(225deg);
+}
+body.radar-hybrid.dimension #topbarTools > details[open] > summary,
+body.radar-hybrid.dimension :is(#topbarTools > button,.topbar button)[aria-expanded="true"] {
+  background:var(--button-selected);color:var(--accent);border-color:transparent;
+}
+
+/* Secondary actions use the same quiet surface. Preserve the red primary actions,
+   the existing sidebar selection, semantic save/read states and alert colors. */
+body.radar-hybrid.dimension :is(
+  .reader-secondary,.settings-secondary,.briefing-button:not(.briefing-whatsapp),
+  .agenda-controls button,.agenda-item-actions button,.agenda-item-actions a,
+  .library-folder-actions button,.source-row-actions button,
+  .latest-carousel-controls button,.history-pagination button,
+  .article-actions button,.feed-tool-action,.feed-density-toggle,
+  .view-button,#columnsToggle,#columnsMenu button,#cardMenu button,
+  .settings-tab,.dialog-head button,.settings-top button,.feed-sheet-close,.menu-close,
+  .sidebar-section-toggle,.experience-pin,.sidebar-library-actions button,.back-to-top,
+  #closeFeedHealth,#closeFolderDialog,#closeLibrarySourceDetails
+) {
+  background:var(--button-quiet);border-color:transparent;
+  border-radius:var(--button-radius);box-shadow:none;transform:none;
+}
+body.radar-hybrid.dimension :is(
+  .reader-secondary,.settings-secondary,.briefing-button:not(.briefing-whatsapp),
+  .agenda-item-actions button,.agenda-item-actions a,.library-folder-actions button,
+  .agenda-controls button,.source-row-actions button,
+  .feed-density-toggle,.view-button,#columnsToggle
+) {
+  min-block-size:36px;
+  border-color:var(--line);
+}
+body.radar-hybrid.dimension :is(button,summary,.settings-secondary.upload-label):focus-visible,
+body.radar-hybrid.dimension :is(.agenda-item-actions a,a.reader-primary,a.briefing-whatsapp):focus-visible {
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+body.radar-hybrid.dimension :is(button,summary)[aria-disabled="true"],
+body.radar-hybrid.dimension button:disabled {opacity:.56;cursor:default;transform:none}
+@media(hover:hover) and (pointer:fine){
+  body.radar-hybrid.dimension #topbarTools > details > summary:hover,
+  body.radar-hybrid.dimension .topbar :is(#settingsButton,#themeToggle,#menuToggle,#searchToggle):hover,
+  body.radar-hybrid.dimension #topbarTools > button:hover,
+  body.radar-hybrid.dimension :is(.article-actions button,.settings-secondary,.settings-tab,
+    .reader-secondary,.agenda-item-actions button,.briefing-button:not(.briefing-whatsapp),
+    .source-row-actions button,.library-folder-actions button,.back-to-top):not(:disabled):hover {
+    background:var(--button-hover);border-color:transparent;box-shadow:none;transform:none;
+  }
+}
+body.radar-hybrid.dimension :is(
+  .settings-tab[aria-selected="true"],.agenda-controls button[aria-pressed="true"],
+  .feed-density-toggle[aria-pressed="true"],.view-button.active,#columnsMenu [aria-checked="true"],
+  .article-actions [aria-pressed="true"],.article-actions .article-save.saved
+) {
+  background:var(--button-selected);color:var(--accent);border-color:transparent;
+  box-shadow:none;
+}
+body.radar-hybrid.dimension #appSidebar #refreshNow,
+body.radar-hybrid.dimension :is(.dialog-close,#publicationApply,.feed-sheet-done,.reader-primary,.settings-primary,.briefing-whatsapp) {
+  border-radius:var(--button-radius);box-shadow:none;transform:none;
+}
+@media(max-width:950px){
+  body.radar-hybrid.dimension #topbarTools > button,
+  body.radar-hybrid.dimension .topbar :is(#settingsButton,#themeToggle,#menuToggle,#searchToggle) {
+    min-inline-size:44px;min-block-size:44px;height:44px;
+  }
+  body.radar-hybrid.dimension #topbarTools > details > summary {min-block-size:44px}
+}
+@media(max-width:710px){
+  body.radar-hybrid.dimension #topbarTools > details > summary {min-inline-size:44px}
+  body.radar-hybrid.dimension #topbarTools:not(:empty) + #settingsButton {margin-inline-start:1px}
+  body.radar-hybrid.dimension #topbarTools:not(:empty) + #settingsButton::before{content:none}
+  body.radar-hybrid.dimension :is(.settings-secondary,.agenda-item-actions button,
+    .briefing-button,.source-row-actions button,.reader-secondary) {min-block-size:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.radar-hybrid.dimension :is(button,summary,.settings-secondary.upload-label){transition:none}
+}
+@media(forced-colors:active){
+  body.radar-hybrid.dimension :is(button,summary,.settings-secondary.upload-label):focus-visible{
+    outline-color:Highlight;
+  }
+  body.radar-hybrid.dimension :is(button[aria-pressed="true"],button[aria-selected="true"],details[open]>summary){
+    outline:1px solid Highlight;
+  }
+}
