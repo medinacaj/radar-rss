@@ -375,7 +375,7 @@ class DiscoveryStateTests(unittest.TestCase):
         policy = json.loads((ROOT/'sources/discovery-policy.json').read_text())['categories']
         self.assertEqual(set(policy), {s['category'] for s in collect.parse_opml(ROOT/'sources/feeds.opml')})
 
-    def test_runtime_catalog_preserves_443_ids_and_11_folders(self):
+    def test_runtime_catalog_preserves_444_ids_and_11_folders(self):
         path = ROOT/'sources/feeds.opml'
         before = path.read_bytes()
         with tempfile.TemporaryDirectory() as temp:
@@ -383,8 +383,8 @@ class DiscoveryStateTests(unittest.TestCase):
             discovery.write_runtime_opml(path, {'sources': [accepted()]}, output, now=NOW)
             original = collect.parse_opml(path)
             runtime = collect.parse_opml(output)
-        self.assertEqual(len(original), 443)
-        self.assertEqual(len(runtime), 444)
+        self.assertEqual(len(original), 444)
+        self.assertEqual(len(runtime), 445)
         self.assertEqual({s['id'] for s in original}, {s['id'] for s in runtime if not s['name'].startswith('AUTO — ')})
         self.assertEqual(len({s['category'] for s in runtime}), 11)
         self.assertEqual(path.read_bytes(), before)
@@ -443,7 +443,7 @@ class DiscoveryStateTests(unittest.TestCase):
             output = Path(temp)/'runtime.opml'
             for source in cases:
                 discovery.write_runtime_opml(ROOT/'sources/feeds.opml', {'sources': [source]}, output, now=NOW)
-                self.assertEqual(len(collect.parse_opml(output)), 443)
+                self.assertEqual(len(collect.parse_opml(output)), 444)
 
     def test_state_loader_rejects_untrusted_or_oversized_entries(self):
         with tempfile.TemporaryDirectory() as temp:
