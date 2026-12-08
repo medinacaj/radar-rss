@@ -158,7 +158,7 @@
   const toggle=mk('button','rss-workspace-toggle','Panel de lectura');toggle.id='rssWorkspaceToggle';toggle.type='button';
   toggle.setAttribute('aria-controls',pane.id);toggle.setAttribute('aria-pressed','false');
   document.querySelector('.display-controls')?.append(toggle);
-  let enabled=false,selectedItem=null,previewTrigger=null;
+  let enabled=false,selectedItem=null;
   function paneButton(label,icon,action){
     const button=mk('button','rss-preview-action');button.type='button';
     button.append(svgIcon(icon),mk('span','',label));button.addEventListener('click',action);
@@ -173,17 +173,17 @@
     }
   }
   function closeWorkspace(restore=false){
+    const returnId=selectedItem?.id;
     enabled=false;selectedItem=null;pane.hidden=true;pane.replaceChildren();
     workspace.classList.remove('rss-workspace-active');toggle.setAttribute('aria-pressed','false');
     if(workspace.isConnected){workspace.before(articleGrid);if(moreWrap)workspace.before(moreWrap);workspace.remove();}
-    articleGrid.querySelectorAll('.rss-preview-select').forEach(node=>node.remove());
     document.querySelectorAll('.rss-preview-select').forEach(node=>node.remove());
     syncPreviewButtons();syncColumns();
     if(restore){
-      const target=previewTrigger?.isConnected?previewTrigger:articleGrid.querySelector('.article-title a');
-      (target?.classList.contains('rss-preview-select')?target.closest('.article-card')?.querySelector('.article-title a'):target)?.focus({preventScroll:true});
+      const row=[...articleGrid.querySelectorAll('.article-card')].find(node=>node.dataset.articleId===returnId);
+      const target=row?.querySelector('.article-title a')||articleGrid.querySelector('.article-title a');
+      target?.focus();
     }
-    previewTrigger=null;
   }
   function renderPreview(){
     const header=mk('div','rss-preview-header');
@@ -244,7 +244,7 @@
   toggle.addEventListener('click',()=>enabled?closeWorkspace():openWorkspace());
   function selectPreview(item,button){
     if(!enabled)return;
-    selectedItem=item;previewTrigger=button;
+    selectedItem=item;
     renderPreview();syncPreviewButtons();
     pane.querySelector('.rss-preview-title')?.focus({preventScroll:true});
     if(pane.getBoundingClientRect().left<list.getBoundingClientRect().right-1)pane.scrollIntoView({block:'start',behavior:'instant'});
