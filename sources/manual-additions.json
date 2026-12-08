@@ -12,14 +12,16 @@
       "authorization": "Solicitud expresa del propietario",
       "evidence_urls": [
         "https://metr.org/about",
-        "https://metr.org/research/"
+        "https://metr.org/research/",
+        "https://metr.org/feed.xml"
       ],
       "verification": {
         "publisher_identity_confirmed": true,
-        "feed_xml_parsed": false,
-        "http_status": null,
-        "entries_observed": null,
-        "details": "URL proporcionada por el propietario. Sitio oficial accesible mediante búsqueda; feed XML no accesible desde el entorno de trabajo (DNS). Pendiente confirmar con el colector en la publicación."
+        "feed_xml_parsed": true,
+        "http_status": 200,
+        "entries_observed": 111,
+        "details": "HTTP 200 en el RSS oficial. El XML identifica METR y la primera publicación es del 5 de diciembre. get_one validó 49 artículos sobre esta copia con límite 50 y sin lanzar ingesta. Verificar el resultado de GitHub Actions y Pages tras integrar.",
+        "checked_at": "2026-12-08T20:17:01Z"
       }
     }
   ]

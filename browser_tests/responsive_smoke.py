@@ -250,6 +250,43 @@ def check_concepcion_category(page):
     page.evaluate("location.hash = '#inicio'")
     expect(page.locator("#dashboardView")).to_be_visible()
 
+def check_editorial_toolbar(page, width):
+    """The reported four buttons share one flat toolbar in both themes."""
+    names = (
+        ["#feedFiltersToggle", "#feedViewToggle"] if width <= 640
+        else ["#sidebarFeedOptions > summary", "#presentationSummary"]
+    ) + ["#settingsButton", "#themeToggle"]
+    colors = []
+    page.emulate_media(reduced_motion="reduce")
+    light = page.locator("body").evaluate("el => el.classList.contains('light')")
+    try:
+        for mode in (True, False):
+            page.locator("body").evaluate("(el, mode) => el.classList.toggle('light',mode)", mode)
+            boxes = []
+            for name in names:
+                ctrl = page.locator(name)
+                expect(ctrl).to_be_visible()
+                visuals = ctrl.evaluate("""node => {
+                  const style = getComputedStyle(node), glyph = node.querySelector('svg');
+                  const r = node.getBoundingClientRect(), g = glyph.getBoundingClientRect();
+                  return {radius: style.borderTopLeftRadius, shadow: style.boxShadow,
+                    fg: style.color, transparent: getComputedStyle(node).backgroundColor === 'rgba(0, 0, 0, 0)',
+                    x: r.x, y: r.y, right: r.right, w: r.width, h: r.height, icon: [g.width, g.height]};
+                }""")
+                assert visuals["radius"] == "5px" and visuals["shadow"] == "none", visuals
+                assert visuals["transparent"] and visuals["icon"] == [18, 18], visuals
+                assert visuals["x"] >= 0 and visuals["right"] <= width + 1, (width, visuals)
+                assert visuals["h"] >= (44 if width <= 950 else 36), (width, visuals)
+                boxes.append(visuals)
+            assert max(e["y"] for e in boxes) - min(e["y"] for e in boxes) < 1, (width, boxes)
+            assert all(a["right"] <= b["x"] + .5 for a, b in zip(boxes, boxes[1:])), (width, boxes)
+            colors.append(boxes[0]["fg"])
+        assert colors[0] != colors[1], colors
+    finally:
+        page.locator("body").evaluate("(el, mode) => el.classList.toggle('light',mode)", light)
+        page.emulate_media(reduced_motion="no-preference")
+
+
 def main():
     browser_name = sys.argv[1] if len(sys.argv) > 1 else "chromium"
     if browser_name not in ("chromium", "firefox", "webkit"):
@@ -369,6 +406,7 @@ def main():
                         page.evaluate("document.body.classList.remove('light')")
                         assert page.evaluate("getComputedStyle(document.body).getPropertyValue('--bg').trim()") != light_background
                         page.evaluate("document.body.classList.add('light')")
+                        check_editorial_toolbar(page, width)
                         # En móvil la barra está fuera de pantalla hasta abrir el cajón.
                         if page.locator('#appSidebar').evaluate('(node) => node.inert'):
                             page.locator('#menuToggle').click()
@@ -620,10 +658,12 @@ def main():
                         assert read_button.locator("svg").count() == 1
                         expect(read_button.locator(".experience-action-label")).to_have_text("Marcar leída")
                         initial_unread=int(page.locator("#unreadCount").text_content().replace(".",""))
-                        initial_nav=int(page.locator("#categoryNav > .nav-link").nth(1).locator(".nav-count").text_content())
+                        news_total=page.locator('#categoryNav [data-destination="all"] .nav-count')
+                        initial_nav=page.locator("#allCount").text_content()
+                        expect(news_total).to_have_text(initial_nav)
                         read_button.click()
                         expect(page.locator("#unreadCount")).to_have_text(str(initial_unread-1))
-                        expect(page.locator("#categoryNav > .nav-link").nth(1).locator(".nav-count")).to_have_text(str(initial_nav-1))
+                        expect(news_total).to_have_text(initial_nav)
                         expect(page.locator("#articleGrid .article-card").first.locator(".article-read-toggle")).to_have_attribute("aria-pressed","true")
                         expect(page.locator("#articleGrid .article-card").first.locator(".article-read-toggle")).to_have_attribute("title","Marcar como no leída")
                         expect(page.locator("#articleGrid .article-card").first.locator(".article-read-toggle .experience-action-label")).to_have_text("Sin leer")
@@ -639,7 +679,7 @@ def main():
                         expect(page.locator("#cardMenuReadLabel")).to_have_text("Marcar como no leída")
                         page.locator("#cardMenu [data-card-action='read']").click()
                         expect(page.locator("#unreadCount")).to_have_text(str(initial_unread))
-                        expect(page.locator("#categoryNav > .nav-link").nth(1).locator(".nav-count")).to_have_text(str(initial_nav))
+                        expect(news_total).to_have_text(initial_nav)
                         expect(page.locator("#articleGrid .article-card").first.locator(".article-read-toggle")).to_have_attribute("aria-pressed","false")
                         first_title=page.locator("#articleGrid .article-card").first.locator(".article-title a")
                         first_title.focus()
