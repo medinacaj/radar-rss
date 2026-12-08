@@ -160,6 +160,8 @@
     window.scrollTo({left:closed.scrollX,top,behavior:'instant'});
   }
   dialog.addEventListener('close',()=>{
+    // Native close events are queued; a reopened reader owns a newer session.
+    if(dialog.open)return;
     const closed=session,version=openingVersion;session=null;
     if(!closed)return;
     requestAnimationFrame(()=>{

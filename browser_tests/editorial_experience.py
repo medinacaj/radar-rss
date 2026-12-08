@@ -194,6 +194,15 @@ def main():
                 expect(page.locator('#readerTitle')).to_have_text('Titular del medio oculto')
                 assert 'Editor oculto' in page.locator('#readerCompare').inner_text()
                 assert 'Editor visible' in page.locator('#readerCompare').inner_text()
+                # A queued close from a previous session must not clear a reader reopened
+                # synchronously in the same task (native dialog close events are asynchronous).
+                page.evaluate("""() => {
+                    const item=activeReaderItem, dialog=document.getElementById('articleReaderDialog');
+                    dialog.close(); document.querySelector('#articleGrid [data-article-id="private-group"] .article-also').click();
+                }""")
+                page.evaluate("() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+                expect(page.locator('#readerTitle')).to_have_text('Titular del medio oculto')
+                expect(page.locator('#readerNext')).to_be_enabled()
                 page.locator('#readerNext').click()
                 expect(page.locator('#readerTitle')).to_have_text('Historia guardada de una fuente oculta')
                 page.locator('#readerPrevious').click()

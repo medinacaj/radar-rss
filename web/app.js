@@ -1243,7 +1243,7 @@ function openArticleReader(item,event,focusTarget){
   if(!dialog.open)dialog.showModal();
   dialog.querySelector('.reader-scroll')?.scrollTo?.({top:0});
   if(focusTarget==='compare'){
-    requestAnimationFrame(()=>{const target=$('readerCompare');if(target){target.scrollIntoView({block:'start'});target.querySelector('h3')?.setAttribute('tabindex','-1');target.querySelector('h3')?.focus({preventScroll:true});}});
+    requestAnimationFrame(()=>{if(!dialog.open||activeReaderItem!==item)return;const target=$('readerCompare');if(target){target.scrollIntoView({block:'start'});target.querySelector('h3')?.setAttribute('tabindex','-1');target.querySelector('h3')?.focus({preventScroll:true});}});
   }
   markRead(item.id,true);
 }
@@ -1251,7 +1251,7 @@ function initArticleReader(){
   const dialog=$('articleReaderDialog');
   $('readerClose').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
-  dialog.addEventListener('close',()=>{activeReaderItem=null;});
+  dialog.addEventListener('close',()=>{if(!dialog.open)activeReaderItem=null;});
   $('readerSave').addEventListener('click',()=>{
     if(!activeReaderItem)return;
     const id=activeReaderItem.id;
