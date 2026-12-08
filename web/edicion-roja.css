@@ -205,3 +205,11 @@ body.radar-hybrid.dimension :is(.dialog-close,#publicationApply,.feed-sheet-done
     outline:1px solid Highlight;
   }
 }
+/* At narrow widths, reserve room for all six 44 px hit targets on one row.
+   Otherwise expanding search may move the actions into a second row, and
+   blurring the search on pointer-down moves them before click is delivered. */
+@media(max-width:390px){
+  body.radar-hybrid.dimension .topbar {
+    width:calc(100% - 16px);padding-inline:4px;
+  }
+}
