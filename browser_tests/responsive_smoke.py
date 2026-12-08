@@ -257,7 +257,7 @@ def check_editorial_toolbar(page, width):
         else ["#sidebarFeedOptions > summary", "#presentationSummary"]
     ) + ["#settingsButton", "#themeToggle"]
     colors = []
-    freeze = page.add_style_tag(content="#topbarTools *, .topbar button { transition:none!important }")
+    page.emulate_media(reduced_motion="reduce")
     light = page.locator("body").evaluate("el => el.classList.contains('light')")
     try:
         for mode in (True, False):
@@ -284,7 +284,7 @@ def check_editorial_toolbar(page, width):
         assert colors[0] != colors[1], colors
     finally:
         page.locator("body").evaluate("(el, mode) => el.classList.toggle('light',mode)", light)
-        freeze.evaluate("el => el.remove()")
+        page.emulate_media(reduced_motion="no-preference")
 
 
 def main():
