@@ -427,8 +427,8 @@ class DiscoveryStateTests(unittest.TestCase):
             sources = json.loads((root/'web/data/sources.json').read_text())['sources']
             articles = json.loads((root/'web/data/articles.json').read_text())
             status = json.loads((root/'web/data/status.json').read_text())['feeds']
-        self.assertEqual(result['sources'], 444)
-        self.assertEqual(articles['total_sources'], 444)
+        self.assertEqual(result['sources'], 445)
+        self.assertEqual(articles['total_sources'], 445)
         self.assertEqual(len(sources), len(status))
         self.assertEqual({s['id'] for s in sources}, {s['id'] for s in status})
         self.assertEqual(sum(s['name'].startswith('AUTO — ') for s in sources), 1)
