@@ -1,11 +1,22 @@
 # Memoria operativa — Radar-RSS
 
-## 07-12-2026 — espacio de lectura de tres paneles
+## Actualización 08-12-2026 — lector opcional (#222), bloque 1
 
-PR [#221](https://github.com/medinacaj/radar-rss/pull/221) integrado por squash en `fd9ff5bb5ebd523f370e987b3080906fde86385f`, con [calidad](https://github.com/medinacaj/radar-rss/actions/runs/47962829693) y [tres navegadores](https://github.com/medinacaj/radar-rss/actions/runs/47962829700) aprobados para su head `c9bcc67512bcd15ae4ccffeb96350162687cb867`. [Publicación](https://github.com/medinacaj/radar-rss/actions/runs/47965928826) pendiente de comprobación al iniciar este candidato.
+Las cuatro referencias aportadas por el propietario se trasladan sobre main `af42f4efe21544dc7b93e26e46395bff0d85d522`. Se conserva edición roja, botonera, contadores separados y enlaces nativos. Panel temporal independiente: miniaturas si existen, extracto real, compare/compartir/lectura/guardados, apilado en móvil. Abrirlo no sobrescribe el perfil ni la preferencia de lista/tarjetas, y cerrar restaura foco y vista. No se añade audio, contenido inventado, dependencia ni backend. Experiencia 1.2.0, features 1.4.16 y caché v98. Integrar solo con los tres motores y verificar Pages antes de continuar con METR.
 
-Las cuatro referencias visuales aportadas por el propietario inspiran el espacio opcional de lectura [#222](https://github.com/medinacaj/radar-rss/pull/222), rama `feat/reader-workspace-20261207`. Lista de alta densidad con miniatura lateral si existe, panel de extracto RSS, selección mediante botón independiente, estados y acciones existentes, adaptación estrecha apilada y retorno de foco. Activarlo selecciona Lista y conserva número de columnas guardado; el panel es de sesión. Se conserva identidad roja, menú, rutas, datos, arquitectura y D-03. No se implementa reproductor de podcasts ni se fingen logos, autores, contenido íntegro, audio o estados. Cache v94. Pruebas nuevas de interacción, enlaces originales, escritorio/móvil y ambos temas, capturas de fixture. Candidato no publicado ni verificado visualmente; revisar CI del SHA definitivo, despliegue #221 y evidencia antes de integrar #222, sin ingesta manual. Seguimiento #129/#177.
+## Actualización 08-12-2026 — contador estable al volver a Noticias
 
+Tras publicar #225 (`4fb2704583281b4b829a2d0e2f70dfb007ebfdf1`), la prueba en Pages confirmó que al marcar una noticia solo baja Sin leer. Al volver a Noticias el menú se reconstruía por segunda vez y borraba el total ya pintado, aunque el archivo siguiera completo. Se elimina esa reconstrucción redundante y se comprueba el total tras volver desde Sin leer. Caché v97; validar CI y Pages sin tocar filtros ni navegación.
+
+## Actualización 08-12-2026 — contadores de Noticias y Sin leer
+
+Candidato sobre `6acf67233d73e58cfa07c1d654dc6f499d309025` (#224). Noticias muestra el total de Todas con los filtros activos; Sin leer muestra el subconjunto pendiente. Si el usuario filtra para ocultar las leídas, ambos pueden coincidir. No se modifican historial de lectura, filtros, carpetas ni catálogo. Mientras se completa el archivo se muestra «…»; si no está disponible se muestra «—». La regresión de navegador cubre lectura, búsqueda, fuente activa, fuentes ocultas y recuperación del archivo. App 9.12.13, features 1.4.14 y caché v96. Verificar CI del SHA y Pages antes de cerrar.
+
+## Actualización 08-12-2026 — botonera editorial (candidato)
+
+En respuesta a la observación posterior al PR #221: Filtros, Vista, Configuración y Tema dejan de parecer cuatro tarjetas grises. Se consolida en la edición roja una geometría de controles de 5 px, iconos cuadrados de 18 px en cabecera, fondo neutro sin relieve en reposo, acento solo para estados y foco visible. La misma familia cubre acciones de artículos, navegación, Agenda, Resumen, ajustes y diálogos. En móvil la barra conserva objetivos de 44 px. No se cambian fuentes, datos, preferencias, enlaces originales ni interacción.
+
+Base `fd9ff5bb5ebd523f370e987b3080906fde86385f` (#221). CSS edición roja v4, trabajador v95 y features 1.4.13 coordinados. Prueba de la barra en ambos temas, 7 anchos y los motores del CI. Revisar el head exacto y verificar la publicación de Pages antes de cerrar.
 
 ## Actualización 07-12-2026 — renovación visual y aceptación
 

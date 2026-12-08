@@ -121,14 +121,14 @@
     const width=grid.getBoundingClientRect().width;
     if(!width)return;
     const gap=parseFloat(getComputedStyle(grid).columnGap)||20;
-    const count=state.layout==='list'?1:effectiveColumns(width,state.cardTitleSize,state.fontSize,state.columns,gap);
+    const isList=state.layout==='list'||enabled;
+    const count=isList?1:effectiveColumns(width,state.cardTitleSize,state.fontSize,state.columns,gap);
     const raw=String(count);
     if(grid.style.getPropertyValue('--experience-columns')!==raw)grid.style.setProperty('--experience-columns',raw);
     document.body.dataset.effectiveColumns=raw;
-    const isList=state.layout==='list';
     columnStatus.hidden=false;
     const constrained=!isList&&state.columns!=='auto'&&Number(state.columns)>count;
-    const text=isList?'Lista · 1 columna':count+' '+(count===1?'columna':'columnas')+
+    const text=enabled?'Panel de lectura · 1 columna':isList?'Lista · 1 columna':count+' '+(count===1?'columna':'columnas')+
       (state.columns==='auto'?' · Auto':constrained?' · de '+state.columns+' solicitadas':'');
     if(columnStatus.textContent!==text)columnStatus.textContent=text;
     columnStatus.title=isList?'Lista de una columna; la configuración de tarjetas se conserva.':constrained
@@ -142,7 +142,7 @@
     }
   }
   const baseDisplay=applyDisplaySettings;
-  applyDisplaySettings=function(...args){const result=baseDisplay.apply(this,args);syncProfile();syncColumns();return result;};
+  applyDisplaySettings=function(...args){const result=baseDisplay.apply(this,args);syncWorkspaceLayout();syncProfile();syncColumns();return result;};
 
 
   /* Optional three-pane reader. It is a session workspace, not a new stored
@@ -172,16 +172,23 @@
       row.classList.toggle('rss-preview-selected',Boolean(enabled&&selected===row.dataset.articleId));
     }
   }
-  function closeWorkspace(restore=false){
+  function syncWorkspaceLayout(){
+    const isList=enabled||state.layout==='list';
+    articleGrid.classList.toggle('list-view',isList);
+    document.body.classList.toggle('layout-list',isList);
+  }
+  function closeWorkspace(restore=false,redraw=true){
+    if(!enabled)return;
     const returnId=selectedItem?.id;
     enabled=false;selectedItem=null;pane.hidden=true;pane.replaceChildren();
     workspace.classList.remove('rss-workspace-active');toggle.setAttribute('aria-pressed','false');
     if(workspace.isConnected){workspace.before(articleGrid);if(moreWrap)workspace.before(moreWrap);workspace.remove();}
     document.querySelectorAll('.rss-preview-select').forEach(node=>node.remove());
-    syncPreviewButtons();syncColumns();
+    syncWorkspaceLayout();syncPreviewButtons();
+    if(redraw)render();
     if(restore){
       const row=[...articleGrid.querySelectorAll('.article-card')].find(node=>node.dataset.articleId===returnId);
-      const target=row?.querySelector('.article-title a')||articleGrid.querySelector('.article-title a');
+      const target=row?.querySelector('.article-title a')||articleGrid.querySelector('.article-title a')||get('feedHeading');
       target?.focus();
     }
   }
@@ -233,16 +240,24 @@
     }
   }
   function openWorkspace(){
-    if(state.layout!=='list'){
-      state.layout='list';state.page=1;savePref('layout',state.layout);
-    }
+    if(state.pageView!=='feed')return;
     enabled=true;selectedItem=null;pane.hidden=false;
     articleGrid.before(workspace);list.append(articleGrid);if(moreWrap)list.append(moreWrap);
     workspace.classList.add('rss-workspace-active');toggle.setAttribute('aria-pressed','true');
     renderPreview();applyDisplaySettings();render();syncSettings();
   }
   toggle.addEventListener('click',()=>enabled?closeWorkspace():openWorkspace());
-  function selectPreview(item,button){
+  pane.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();closeWorkspace(true);}
+  });
+  // Leave the temporary panel when a reader explicitly picks another layout.
+  document.addEventListener('click',event=>{
+    if(enabled&&event.target.closest('.view-button[data-view],#columnsMenu [data-columns]'))closeWorkspace(false,false);
+  },true);
+  document.addEventListener('change',event=>{
+    if(enabled&&event.target.matches('#readingProfile,#settingLayout'))closeWorkspace(false,false);
+  },true);
+  function selectPreview(item){
     if(!enabled)return;
     selectedItem=item;
     renderPreview();syncPreviewButtons();
@@ -250,12 +265,12 @@
     if(pane.getBoundingClientRect().left<list.getBoundingClientRect().right-1)pane.scrollIntoView({block:'start',behavior:'instant'});
   }
   function decoratePreview(node,item){
-    if(!item||!enabled||state.pageView!=='feed'||state.layout!=='list')return node;
+    if(!item||!enabled||state.pageView!=='feed')return node;
     const button=mk('button','rss-preview-select');button.type='button';
     button.append(svgIcon('newspaper'));button.title='Ver extracto en el panel';
     button.setAttribute('aria-label','Vista previa: '+(item.title||'Noticia'));
     button.setAttribute('aria-pressed',String(enabled&&selectedItem?.id===item.id));
-    button.addEventListener('click',()=>selectPreview(item,button));
+    button.addEventListener('click',()=>selectPreview(item));
     node.querySelector('.article-actions')?.prepend(button);
     return node;
   }
@@ -403,7 +418,12 @@
   const baseBuildNav=buildNav;
   buildNav=function(...args){const result=baseBuildNav.apply(this,args);decorateNavigation();return result;};
   const baseRender=render;
-  render=function(...args){const result=baseRender.apply(this,args);if(enabled&&(state.layout!=='list'||state.pageView!=='feed'))closeWorkspace();syncProfile();syncColumns();decorateNavigation();syncPreviewButtons();syncPaneActions();return result;};
+  render=function(...args){
+    if(enabled&&state.pageView!=='feed')closeWorkspace(false,false);
+    const result=baseRender.apply(this,args);
+    syncWorkspaceLayout();syncProfile();syncColumns();decorateNavigation();syncPreviewButtons();syncPaneActions();
+    return result;
+  };
   const baseMarkRead=markRead;
   markRead=function(...args){
     const result=baseMarkRead.apply(this,args);

@@ -773,7 +773,7 @@ navigateFromHash=function(){
       state.feed=id;fillSelect();render();$('feedHeading').focus({preventScroll:true});
     }
   }
-  buildNav();
+  // oldNavigate ya reconstruyó el menú antes de renderizar sus contadores.
 };
 const oldFillSelect=fillSelect;
 fillSelect=function(){

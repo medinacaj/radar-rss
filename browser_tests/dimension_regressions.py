@@ -138,6 +138,8 @@ class DimensionRegressions(unittest.TestCase):
 
 
     def test_optional_reader_workspace_preserves_original_links(self):
+        self.page.route('https://example.com/radar-fixture-cover.svg', lambda route: route.fulfill(
+            content_type='image/svg+xml', body='<svg xmlns="http://www.w3.org/2000/svg" width="180" height="120"><rect width="180" height="120" fill="teal"/></svg>'))
         self.page.evaluate("goTo('all')")
         expect(self.page.locator('#articleGrid>.article-card').first).to_be_visible()
         for width in (1440,390):
@@ -145,21 +147,35 @@ class DimensionRegressions(unittest.TestCase):
             for theme in ('light','dark'):
                 with self.subTest(width=width,theme=theme):
                     self.page.evaluate("""(theme)=>{
-                      setTheme(theme,true);state.columns='2';state.layout='cards';
+                      setTheme(theme,true);state.columns='2';state.layout='cards';savePref('layout','cards');
                       state.showImages=true;state.showSummaries=true;
                       applyDisplaySettings();render();
-                      document.getElementById('rssWorkspaceToggle').click();
                     }""",theme)
+                    menu = self.page.locator('#presentationSummary' if width >= 1024 else '#feedViewToggle')
+                    menu.click()
+                    self.page.locator('#rssWorkspaceToggle').click()
+                    if width < 1024:
+                        self.page.locator('#feedFiltersDone').click()
+                        expect(self.page.locator('#feedFilterPanel')).to_be_hidden()
+                    else:
+                        menu.press('Escape')
+                        expect(self.page.locator('#presentationControl')).not_to_have_attribute('open','')
                     expect(self.page.locator('#rssPreviewPane')).to_be_visible()
+                    expect(self.page.locator('#articleGrid')).to_have_class('article-grid list-view')
+                    self.assertEqual(self.page.evaluate("localStorage.getItem('radar-layout')"),'cards')
+                    self.assertEqual(self.page.evaluate('state.layout'),'cards')
                     expect(self.page.locator('#rssPreviewPane h2')).to_have_text('Selecciona una noticia')
                     card=self.page.locator('#articleGrid [data-article-id="noticia-1"]')
                     title=card.locator('.article-title a')
                     self.assertEqual(title.get_attribute('href'),'https://example.com/noticias/1')
+                    cover=self.page.locator('#articleGrid [data-article-id="noticia-0"] a.cover')
+                    self.assertEqual(cover.get_attribute('href', timeout=3500),'https://example.com/noticias/0')
                     self.assertEqual(self.page.evaluate('state.columns'),'2')
                     self.assertFalse(self.page.evaluate("state.read.has('noticia-1')"))
                     card.locator('.rss-preview-select').click()
                     expect(self.page.locator('.rss-preview-title')).to_have_text(title.inner_text())
                     expect(card.locator('.rss-preview-select')).to_have_attribute('aria-pressed','true')
+                    expect(self.page.locator('.rss-preview-title')).to_be_focused()
                     self.assertFalse(self.page.evaluate("state.read.has('noticia-1')"))
                     self.assertEqual(self.page.locator('.rss-preview-original').get_attribute('href'),title.get_attribute('href'))
                     self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'))
@@ -181,6 +197,8 @@ class DimensionRegressions(unittest.TestCase):
                     self.page.locator('.rss-preview-header button').click()
                     expect(self.page.locator('#rssWorkspace')).to_have_count(0)
                     expect(self.page.locator('#feedView > #articleGrid')).to_be_visible()
+                    expect(self.page.locator('#articleGrid')).to_have_class('article-grid')
+                    expect(self.page.locator('#articleGrid [data-article-id="noticia-1"] .article-title a')).to_be_focused()
                     expect(self.page.locator('#articleGrid .rss-preview-select')).to_have_count(0)
 
     def test_shared_visual_styles_and_briefing_actions_fit(self):
