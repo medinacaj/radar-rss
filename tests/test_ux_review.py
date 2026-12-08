@@ -42,6 +42,18 @@ class UxReviewTests(unittest.TestCase):
         self.assertIn('page.inert=mobile&&visible', self.app)
         self.assertIn('body.radar-hybrid.nav-open .sidebar', self.css)
 
+    def test_summary_and_feed_health_distinguish_schedule_from_publication(self):
+        summary = re.search(r'<p class="briefing-note">([^<]+)</p>', self.html).group(1)
+        health = self.html.split('id="settingsPane-health"', 1)[1].split('</section>', 1)[0]
+        self.assertIn('se programa cada hora, pero puede demorarse', summary)
+        self.assertIn('Se renueva con cada publicación', summary)
+        self.assertIn('se programa cada hora', health)
+        self.assertIn('puede demorarse', health)
+        self.assertIn('no inicia una recopilación', health)
+        self.assertNotRegex(self.html, r'cada (?:tres|3) horas')
+        cron = (ROOT / '.github/workflows/deploy.yml').read_text(encoding='utf-8')
+        self.assertIn('17 * * * *', cron)
+
     def test_resize_handle_inside_landmark(self):
         aside = self.html[self.html.index('<aside'):self.html.index('</aside>')]
         self.assertIn('id="sidebarResizeHandle"', aside)

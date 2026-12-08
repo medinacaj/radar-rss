@@ -1,16 +1,20 @@
 # Memoria operativa — Radar-RSS
 
+## Actualización 08-12-2026 — pruebas de fuentes y cadencia en pantalla, bloque 3
+
+[#220](https://github.com/medinacaj/radar-rss/pull/220) conecta la sintaxis de `source-tools.js` y sus pruebas de estado/filtrado RSS a CI. Resumen y Estado de RSS ya distinguen la programación horaria, sus demoras y la consulta de lo publicado. No se cambia cron, lógica de ingesta, fuentes ni umbral. Features 1.4.17 y caché v99. Verificar CI y ambas superficies de Pages antes de cerrar.
+
 ## Actualización 08-12-2026 — METR, bloque 2
 
-[#223](https://github.com/medinacaj/radar-rss/pull/223) parte del lector ya publicado ([Pages 48150879791](https://github.com/medinacaj/radar-rss/actions/runs/48150879791)). El RSS oficial respondió 200; 111 entradas en el XML y 49 artículos normalizados por el colector local con límite 50; la fecha más reciente fue 5 de diciembre. No se inició un flujo de ingesta. Una sola alta manual (ID `d83e3c6ff8a85e7b`), catálogo 444/11, 443 registros anteriores idénticos y en el mismo orden. Verificar CI, catálogo, estado y artículos en Pages tras integrar.
+[#223](https://github.com/medinacaj/radar-rss/pull/223) parte del lector ya publicado ([Pages 48150879791](https://github.com/medinacaj/radar-rss/actions/runs/48150879791)). El RSS oficial respondió 200; 111 entradas en el XML y 49 artículos normalizados por el colector local con límite 50; la fecha más reciente fue 5 de diciembre. No se inició un flujo de ingesta. Una sola alta manual (ID `d83e3c6ff8a85e7b`), catálogo 444/11, 443 registros anteriores idénticos y en el mismo orden. Publicado tras CI de calidad y tres navegadores. [Primer ciclo de Pages 48153142982](https://github.com/medinacaj/radar-rss/actions/runs/48153142982): estado OK con 12 entradas de METR.
 
 ## Actualización 08-12-2026 — lector opcional (#222), bloque 1
 
-Las cuatro referencias aportadas por el propietario se trasladan sobre main `af42f4efe21544dc7b93e26e46395bff0d85d522`. Se conserva edición roja, botonera, contadores separados y enlaces nativos. Panel temporal independiente: miniaturas si existen, extracto real, compare/compartir/lectura/guardados, apilado en móvil. Abrirlo no sobrescribe el perfil ni la preferencia de lista/tarjetas, y cerrar restaura foco y vista. No se añade audio, contenido inventado, dependencia ni backend. Experiencia 1.2.0, features 1.4.16 y caché v98. Integrar solo con los tres motores y verificar Pages antes de continuar con METR.
+Las cuatro referencias aportadas por el propietario se trasladan sobre main `af42f4efe21544dc7b93e26e46395bff0d85d522`. Se conserva edición roja, botonera, contadores separados y enlaces nativos. Panel temporal independiente: miniaturas si existen, extracto real, compare/compartir/lectura/guardados, apilado en móvil. Abrirlo no sobrescribe el perfil ni la preferencia de lista/tarjetas, y cerrar restaura foco y vista. No se añade audio, contenido inventado, dependencia ni backend. Experiencia 1.2.0, features 1.4.16 y caché v98. Integrado después de pasar los tres motores. [Pages 48150879791](https://github.com/medinacaj/radar-rss/actions/runs/48150879791) y panel verificado en 1440/390 px.
 
 ## Actualización 08-12-2026 — contador estable al volver a Noticias
 
-Tras publicar #225 (`4fb2704583281b4b829a2d0e2f70dfb007ebfdf1`), la prueba en Pages confirmó que al marcar una noticia solo baja Sin leer. Al volver a Noticias el menú se reconstruía por segunda vez y borraba el total ya pintado, aunque el archivo siguiera completo. Se elimina esa reconstrucción redundante y se comprueba el total tras volver desde Sin leer. Caché v97; validar CI y Pages sin tocar filtros ni navegación.
+Tras publicar #225 (`4fb2704583281b4b829a2d0e2f70dfb007ebfdf1`), la prueba en Pages confirmó que al marcar una noticia solo baja Sin leer. Al volver a Noticias el menú se reconstruía por segunda vez y borraba el total ya pintado, aunque el archivo siguiera completo. Se elimina esa reconstrucción redundante y se comprueba el total tras volver desde Sin leer. Caché v97 publicada y navegación verificada en [Pages 48145597115](https://github.com/medinacaj/radar-rss/actions/runs/48145597115) sin tocar filtros.
 
 ## Actualización 08-12-2026 — contadores de Noticias y Sin leer
 

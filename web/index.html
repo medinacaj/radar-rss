@@ -193,7 +193,7 @@
             </div>
           </header>
           <div class="briefing-sections" id="briefingSections"></div>
-          <p class="briefing-note">Ordenado por cobertura (número de medios distintos), no por clics. Se actualiza con cada recopilación, aproximadamente cada 3 horas.</p>
+          <p class="briefing-note">Ordenado por cobertura (número de medios distintos), no por clics. Se renueva con cada publicación. La recopilación se programa cada hora, pero puede demorarse.</p>
         </section>
         <section class="feed-area" id="feedView" aria-labelledby="feedHeading">
           <div class="section-heading feed-reading-heading"><div><span class="sr-only" id="sectionEyebrow">FUENTES RSS</span><h1 id="feedHeading">Todas las noticias</h1><p id="feedDescription">Titulares y novedades de tus medios favoritos.</p></div><span class="feed-reading-count" id="visibleCount" role="status" aria-live="polite" aria-atomic="true">0 ARTÍCULOS</span></div>
@@ -412,7 +412,7 @@
         <section class="settings-pane" data-settings-pane="health" id="settingsPane-health" role="tabpanel" aria-labelledby="settingsTab-health" hidden>
           <h3>Estado de RSS</h3><p class="setting-hint">Medios que no se pudieron leer en la última revisión automática. Que un medio no esté disponible no significa que haya dejado de publicar.</p>
           <div id="healthSummary" class="health-summary"></div><div id="healthFeedList" class="health-list"></div>
-          <p class="setting-admin">El intervalo de actualización del servidor está definido en <a href="https://github.com/medinacaj/radar-rss/blob/main/.github/workflows/deploy.yml" rel="noopener noreferrer" target="_blank">GitHub Actions</a> (aproximadamente cada tres horas). Un visitante no puede cambiarlo desde la web pública.</p>
+          <p class="setting-admin">La recopilación se programa cada hora en <a href="https://github.com/medinacaj/radar-rss/blob/main/.github/workflows/deploy.yml" rel="noopener noreferrer" target="_blank">GitHub Actions</a> y puede demorarse. Actualizar consulta lo ya publicado; no inicia una recopilación.</p>
         </section>
       </div>
     </div>
@@ -431,7 +431,7 @@
   <script src="./library.js?v=2.1.8" defer></script>
   <script src="./sidebar-layout.js?v=1.2.3" defer></script>
   <script src="./news-effects.js?v=1.0.0" defer></script>
-  <script src="./features.js?v=1.4.16" defer></script>
+  <script src="./features.js?v=1.4.17" defer></script>
   <script src="./v12.js?v=1.3.2" defer></script>
   <script src="./v13.js?v=1.4.4" defer></script>
   <script src="./usability.js?v=1.1.1" defer></script>
