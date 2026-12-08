@@ -1,9 +1,9 @@
 /* Radar-RSS: shared presentation for the feed manager and its auxiliary views. */
 body.radar-hybrid.dimension {
   --polish-line:var(--line);
-  --polish-shadow:none;
-  --polish-shadow-hover:0 1px 3px #101a2810;
-  --polish-radius:10px;
+  --polish-shadow:0 2px 9px #101a2810,0 1px 2px #101a2808;
+  --polish-shadow-hover:0 8px 25px #101a2816,0 2px 8px #101a280a;
+  --polish-radius:14px;
   --radar-control-radius:8px;
   --radar-dialog-radius:14px;
   --radar-control-border:color-mix(in srgb,var(--muted) 70%,var(--line));
