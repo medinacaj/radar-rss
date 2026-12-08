@@ -1,21 +1,25 @@
 /* Radar-RSS: shared presentation for the feed manager and its auxiliary views. */
 body.radar-hybrid.dimension {
-  --polish-line:color-mix(in srgb,var(--line) 80%,transparent);
-  --polish-shadow:0 2px 9px #101a2810,0 1px 2px #101a2808;
-  --polish-shadow-hover:0 8px 25px #101a2816,0 2px 8px #101a280a;
-  --polish-radius:14px;
-  --radar-control-radius:10px;
-  --radar-dialog-radius:20px;
+  --polish-line:var(--line);
+  --polish-shadow:none;
+  --polish-shadow-hover:0 1px 3px #101a2810;
+  --polish-radius:10px;
+  --radar-control-radius:8px;
+  --radar-dialog-radius:14px;
   --radar-control-border:color-mix(in srgb,var(--muted) 70%,var(--line));
   --radar-heading-size:clamp(22px,2.4vw,30px);
   --radar-section-size:clamp(17px,1.7vw,22px);
-  --radar-control-gap:8px;
+  --radar-control-gap:6px;
+  --radar-panel-space:14px;
+  --radar-card-space:10px;
+  --radar-row-gap:8px;
+  --radar-icon-size:18px;
 }
 
 /* 1. Header: a predictable one-row working area with coherent control sizes. */
 body.radar-hybrid.dimension .topbar {
   display:flex;flex-wrap:nowrap;align-items:center;gap:10px;
-  min-height:56px;padding:6px 12px;
+  min-height:56px;padding:5px 12px;
   border-color:var(--polish-line);box-shadow:var(--polish-shadow);
 }
 body.radar-hybrid.dimension .topbar-caption {gap:8px;min-width:0;flex-shrink:0}
@@ -23,8 +27,8 @@ body.radar-hybrid.dimension .topbar-brand {gap:8px;min-width:42px}
 body.radar-hybrid.dimension .topbar-brand strong {font-weight:700;letter-spacing:-.035em}
 body.radar-hybrid.dimension .topbar-search {flex:1 1 260px;min-width:0;max-width:620px;margin-inline:4px}
 body.radar-hybrid.dimension .topbar-search .search-wrap {
-  min-height:42px;border-radius:10px;border-color:var(--polish-line);
-  background:var(--surface2);transition:border-color .18s ease,box-shadow .18s ease;
+  min-height:44px;border-radius:var(--radar-control-radius);border-color:var(--radar-control-border);
+  background:var(--surface);transition:border-color .18s ease,box-shadow .18s ease;
 }
 body.radar-hybrid.dimension .topbar-actions {flex:0 0 auto;display:flex;align-items:center;gap:6px;margin-left:auto}
 body.radar-hybrid.dimension :is(.settings-trigger,#themeToggle,.menu-toggle,.search-toggle) {
@@ -45,15 +49,15 @@ body.radar-hybrid.dimension #topbarTools .feed-filters-count[hidden] {display:no
 body.radar-hybrid.dimension #topbarTools #sidebarFeedOptions>.sidebar-feed-options-body,
 body.radar-hybrid.dimension #topbarTools #presentationControl>.presentation-controls-body {
   width:min(340px,calc(100vw - 24px));max-height:min(72dvh,620px);
-  padding:16px;gap:12px;border-color:var(--polish-line);
-  border-radius:14px;box-shadow:0 15px 42px #101a2828;
+  padding:12px;gap:8px;border-color:var(--radar-control-border);
+  border-radius:var(--polish-radius);box-shadow:0 8px 24px #101a2828;
 }
 body.radar-hybrid.dimension #topbarTools #sidebarFeedOptions>.sidebar-feed-options-body label,
 body.radar-hybrid.dimension #topbarTools #presentationControl>.presentation-controls-body label {
   line-height:1.5;min-width:0;
 }
 body.radar-hybrid.dimension #topbarTools :is(select,.editorial-type-field select) {
-  min-height:42px;border-radius:9px;border:1px solid var(--polish-line);
+  min-height:44px;border-radius:var(--radar-control-radius);border:1px solid var(--radar-control-border);
   background:var(--surface);color:var(--text);padding-inline:10px;
 }
 body.radar-hybrid.dimension #topbarTools :is(summary,button,select):focus-visible {
@@ -65,7 +69,7 @@ body.radar-hybrid.dimension .sidebar {
   background:var(--surface2);border-color:var(--polish-line);
   box-shadow:var(--polish-shadow);padding-inline:10px;
 }
-body.radar-hybrid.dimension .sidebar-navigation {gap:8px}
+body.radar-hybrid.dimension .sidebar-navigation {gap:var(--radar-row-gap)}
 body.radar-hybrid.dimension .sidebar :is(.sidebar-core-section,.source-folders-section,.followed-nav) {
   padding-bottom:10px;border-bottom:1px solid var(--polish-line);
 }
@@ -74,13 +78,13 @@ body.radar-hybrid.dimension .sidebar :is(.sidebar-section-toggle,.folder-group-h
   font-size:11px;letter-spacing:.065em;font-weight:700;
 }
 body.radar-hybrid.dimension :is(#categoryNav,#libraryFolderNav) .nav-link {
-  min-height:44px;padding:7px 10px;gap:9px;border-radius:9px;
+  min-height:44px;padding:5px 9px;gap:8px;border-radius:var(--radar-control-radius);
   transition:background-color .16s ease,color .16s ease,border-color .16s ease;
 }
 body.radar-hybrid.dimension :is(#categoryNav,#libraryFolderNav) .nav-glyph {
-  width:28px;height:28px;flex:0 0 28px;border-radius:8px;
+  width:24px;height:24px;flex:0 0 24px;border-radius:6px;
 }
-body.radar-hybrid.dimension :is(#categoryNav,#libraryFolderNav) .nav-glyph .ui-icon {width:17px;height:17px}
+body.radar-hybrid.dimension :is(#categoryNav,#libraryFolderNav) .nav-glyph .ui-icon {width:var(--radar-icon-size);height:var(--radar-icon-size)}
 body.radar-hybrid.dimension #categoryNav #sidebarReadingModes .mode-tab.reader-mode-link {
   min-height:44px;
 }
@@ -95,9 +99,9 @@ body.radar-hybrid.dimension #sidebarReadingModes .mode-tab-count {
 body.radar-hybrid.dimension #categoryNav .nav-link.active,
 body.radar-hybrid.dimension #libraryFolderNav .nav-link.active {
   color:var(--text)!important;
-  border-color:color-mix(in srgb,var(--accent) 30%,var(--line));
-  background:var(--surface);
-  box-shadow:inset 3px 0 var(--accent);
+  border-color:transparent;
+  background:var(--nav-selected,var(--hover));
+  box-shadow:none;
 }
 body.radar-hybrid.dimension #categoryNav .nav-link.active .nav-glyph,
 body.radar-hybrid.dimension #libraryFolderNav .nav-link.active .nav-glyph,
@@ -114,41 +118,41 @@ body.radar-hybrid.dimension .sidebar :is(button,a,input):focus-visible {
 
 /* 3. Editorial scale and breathing room — emphasis goes to reporting. */
 body.radar-hybrid.dimension .main {padding-top:16px}
-body.radar-hybrid.dimension .dashboard-view {gap:14px}
+body.radar-hybrid.dimension .dashboard-view {gap:var(--radar-panel-space)}
 body.radar-hybrid.dimension .dashboard-panel {margin-block:0}
 body.radar-hybrid.dimension .dashboard-panel-head {
-  min-height:32px;margin-bottom:11px;gap:10px;
+  min-height:30px;margin-bottom:8px;gap:8px;
 }
 body.radar-hybrid.dimension .dashboard-panel-head h2 {
   margin:0;font-size:clamp(17px,1.5vw,21px);
   line-height:1.28;letter-spacing:-.025em;font-weight:750;
 }
 body.radar-hybrid.dimension .dashboard-panel-head h2::before {
-  width:3px;height:16px;margin-right:9px;box-shadow:none;
+  width:3px;height:14px;margin-right:8px;box-shadow:none;
 }
 body.radar-hybrid.dimension .home-heading {margin-bottom:8px}
-body.radar-hybrid.dimension .dashboard-feature-panel {margin-bottom:18px}
+body.radar-hybrid.dimension .dashboard-feature-panel {margin-bottom:0}
 
 /* 4. Compact lead story: no giant empty area below the text. */
 body.radar-hybrid.dimension #dashboardFeature>.article-card {
   display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
   min-height:0;height:auto;max-height:none;
-  border:1px solid var(--polish-line);border-radius:15px;
+  border:1px solid var(--polish-line);border-radius:var(--polish-radius);
   background:var(--surface);box-shadow:var(--polish-shadow);
   overflow:hidden;align-items:stretch;isolation:isolate;
 }
 body.radar-hybrid.dimension #dashboardFeature>.article-card>.cover {
-  order:2;min-height:0;height:100%;max-height:340px;aspect-ratio:auto;
+  order:2;min-height:0;height:100%;max-height:270px;aspect-ratio:auto;
   align-self:stretch;border:0;
 }
 body.radar-hybrid.dimension #dashboardFeature>.article-card>.cover img {
-  display:block;width:100%;height:100%;min-height:250px;max-height:340px;
+  display:block;width:100%;height:100%;min-height:200px;max-height:270px;
   object-fit:cover;object-position:center;
 }
 body.radar-hybrid.dimension #dashboardFeature>.article-card>.article-content {
   order:1;display:flex;flex-direction:column;justify-content:flex-start;
-  min-width:0;min-height:0;gap:10px;
-  padding:clamp(19px,2.1vw,29px);
+  min-width:0;min-height:0;gap:6px;
+  padding:clamp(12px,1.5vw,20px);
 }
 body.radar-hybrid.dimension #dashboardFeature>.article-card .article-kicker {margin:0}
 body.radar-hybrid.dimension #dashboardFeature>.article-card .article-title {
@@ -178,12 +182,12 @@ body.radar-hybrid.dimension #dashboardFeature>.article-card.no-cover>.article-co
   order:0;height:auto;max-height:none;margin:0;
 }
 body.radar-hybrid.dimension #dashboardFeature>.article-card.no-cover .article-content {
-  min-height:210px;
+  min-height:0;
 }
 
 /* 5. Reading cards: tidy image ratio, consistent controls and equal rows. */
 body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view) {
-  column-gap:15px;row-gap:16px;align-items:stretch;grid-auto-rows:auto;
+  column-gap:var(--radar-row-gap);row-gap:var(--radar-row-gap);align-items:stretch;grid-auto-rows:auto;
 }
 body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card {
   height:100%;min-height:0;align-self:stretch;
@@ -194,16 +198,16 @@ body.radar-hybrid.dimension #articleGrid.article-grid>.article-card {
   box-shadow:var(--polish-shadow);background:var(--surface);
 }
 body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card>.cover {
-  width:100%;max-height:none;min-height:0;aspect-ratio:16/9;overflow:hidden;
+  width:100%;max-height:134px;min-height:0;aspect-ratio:3.15;overflow:hidden;flex-shrink:0;
 }
 body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card>.cover img {
   width:100%;height:100%;object-fit:cover;
 }
 body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-content {
-  flex:1 1 auto;min-width:0;padding:16px;gap:8px;
+  flex:1 1 auto;min-width:0;padding:var(--radar-card-space);gap:5px;
 }
 body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-title {
-  margin:2px 0;font-weight:740;line-height:1.38;
+  margin:0;font-weight:700;line-height:1.38;
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
 }
 body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-excerpt {
@@ -211,15 +215,15 @@ body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-c
 }
 body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-footer {
   margin-top:auto;display:flex;align-items:center;justify-content:space-between;
-  flex-wrap:wrap;gap:8px;padding-top:10px;
+  flex-wrap:wrap;gap:4px;padding-top:4px;
   border-top:1px solid var(--polish-line);
 }
 body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-meta {
-  margin:0;min-width:0;flex:1 1 120px;line-height:1.5;
+  margin:0;min-width:0;flex:1 1 112px;line-height:1.5;
   font-size:11px;
 }
 body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-actions {
-  display:flex;align-items:center;width:auto;gap:4px;margin:0 0 0 auto;padding:0;border:0;
+  display:flex;align-items:center;width:auto;gap:0;margin:0 0 0 auto;padding:0;border:0;
 }
 body.radar-hybrid.dimension :is(#articleGrid.article-grid,#dashboardFeature)>.article-card .article-footer :is(.article-read-toggle,.article-save,.article-more) {
   display:inline-grid;place-items:center;min-width:40px;min-height:40px;
@@ -235,7 +239,7 @@ body.radar-hybrid.dimension :is(#articleGrid.article-grid,#dashboardFeature)>.ar
   border-color:color-mix(in srgb,var(--accent) 35%,var(--line));
 }
 body.radar-hybrid.dimension #articleGrid.article-grid.list-view>.article-card {
-  border-radius:11px;box-shadow:var(--polish-shadow);
+  border-radius:var(--polish-radius);box-shadow:var(--polish-shadow);
 }
 body.radar-hybrid.dimension.font-large #dashboardFeature>.article-card .article-title {
   font-size:clamp(26px,2.3vw,34px);
@@ -248,9 +252,9 @@ body.radar-hybrid.dimension #dashboardRecent {
   scrollbar-width:thin;
 }
 body.radar-hybrid.dimension #dashboardRecent>:is(.dashboard-latest-card,.dashboard-recent-row) {
-  flex:0 0 calc((100% - 28px)/3);height:auto;min-height:192px;
-  display:flex;flex-direction:column;gap:8px;min-width:0;padding:16px;
-  border:1px solid var(--polish-line);border-radius:12px;
+  flex:0 0 calc((100% - 28px)/3);height:auto;min-height:0;
+  display:flex;flex-direction:column;gap:6px;min-width:0;padding:12px;
+  border:1px solid var(--polish-line);border-radius:var(--polish-radius);
   background:var(--surface);box-shadow:var(--polish-shadow);
 }
 body.radar-hybrid.dimension #dashboardRecent .dashboard-recent-title {
@@ -362,7 +366,7 @@ body.radar-hybrid.dimension #dashboardView:not([hidden]) #dashboardRecent:empty:
 @media(max-width:950px) {
   body.radar-hybrid.dimension .topbar {gap:7px}
   body.radar-hybrid.dimension .dashboard-panel-head {margin-bottom:9px}
-  body.radar-hybrid.dimension #dashboardFeature>.article-card .article-content {padding:20px}
+  body.radar-hybrid.dimension #dashboardFeature>.article-card .article-content {padding:16px}
   body.radar-hybrid.dimension .sidebar {box-shadow:0 8px 32px #0002}
 }
 @media(max-width:710px) {
@@ -380,14 +384,14 @@ body.radar-hybrid.dimension #dashboardView:not([hidden]) #dashboardRecent:empty:
     order:0;aspect-ratio:16/9;width:100%;height:auto;min-height:0;max-height:none;
   }
   body.radar-hybrid.dimension #dashboardFeature>.article-card>.cover img {min-height:0;max-height:none;aspect-ratio:16/9}
-  body.radar-hybrid.dimension #dashboardFeature>.article-card .article-content {order:1;padding:16px;gap:8px}
+  body.radar-hybrid.dimension #dashboardFeature>.article-card .article-content {order:1;padding:12px;gap:6px}
   body.radar-hybrid.dimension #dashboardFeature>.article-card .article-title {font-size:clamp(21px,5.2vw,27px);line-height:1.24}
   body.radar-hybrid.dimension #dashboardFeature>.article-card .article-footer {margin-top:6px}
   body.radar-hybrid.dimension #dashboardRecent>:is(.dashboard-latest-card,.dashboard-recent-row) {
-    flex-basis:min(85%,350px);min-height:185px;padding:14px;
+    flex-basis:min(85%,350px);min-height:0;padding:12px;
   }
-  body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view) {gap:12px}
-  body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-content {padding:13px}
+  body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view) {gap:8px}
+  body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-content {padding:10px}
   body.radar-hybrid.dimension .action-toast {right:12px;bottom:12px}
 }
 @media(max-width:440px) {
@@ -520,19 +524,7 @@ body.radar-hybrid.dimension .experience-pin[aria-pressed="true"] .ui-icon path {
   fill:currentColor;fill-opacity:.55;
 }
 
-/* Main news grid only. Reduce media and vertical spacing, not type or touch targets. */
-body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card>.cover {
-  aspect-ratio:3.15;max-height:134px;flex-shrink:0;
-}
-body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-content {
-  padding-block:10px;gap:5px;
-}
-body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-title {
-  margin:0;
-}
-body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-footer {
-  padding-top:4px;gap:4px;
-}
+/* Media size adapts to device and explicit compact profile. */
 @media(max-width:710px) {
   body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card>.cover {
     aspect-ratio:2.8;max-height:120px;
@@ -540,4 +532,56 @@ body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-c
 }
 body.radar-hybrid.dimension.compact #articleGrid.article-grid:not(.list-view)>.article-card>.cover {
   max-height:96px;
+}
+
+/* Shared final geometry: retain route-specific layouts; remove conflicting ornamental
+   treatments. Theme tokens are defined by edicion-roja.css. */
+body.radar-hybrid.dimension #coverageTools :is(.radar-standalone-card,.covered-standalone-card,.trends-panel){
+  background:var(--surface);border:1px solid var(--polish-line);
+  border-radius:var(--polish-radius);box-shadow:none;padding:var(--radar-panel-space);
+}
+body.radar-hybrid.dimension #coverageTools .newsroom-discovery-aside{gap:var(--radar-panel-space)}
+body.radar-hybrid.dimension #coverageTools .covered-standalone-card .covered-item{padding:8px 2px}
+body.radar-hybrid.dimension :is(.agenda-item,.briefing-section,.agenda-calendar){
+  background:var(--surface);border:1px solid var(--polish-line);
+  padding:var(--radar-panel-space);border-radius:var(--polish-radius);box-shadow:none;
+}
+body.radar-hybrid.dimension :is(.agenda-filters,.agenda-list,.briefing-sections){gap:var(--radar-row-gap)}
+body.radar-hybrid.dimension .agenda-item-title{margin-block:0 5px;line-height:1.35;font-size:16px}
+body.radar-hybrid.dimension .agenda-tools{gap:var(--radar-control-gap);margin-block:10px}
+body.radar-hybrid.dimension .agenda-item-actions{margin-top:8px}
+body.radar-hybrid.dimension :is(.settings-tab[aria-selected="true"],.feed-density-toggle[aria-pressed="true"],.agenda-controls button[aria-pressed="true"]){
+  background:var(--nav-selected,var(--hover));color:var(--text)!important;
+  border-color:var(--accent);box-shadow:none;
+}
+body.radar-hybrid.dimension :is(.settings-tab[aria-selected="false"],.feed-density-toggle[aria-pressed="false"]){
+  color:var(--text);background:var(--surface);
+}
+body.radar-hybrid.dimension :is(#topbarTools,#feedFilterPanel) .layout-switch{
+  gap:var(--radar-control-gap);
+}
+body.radar-hybrid.dimension :is(#topbarTools,#feedFilterPanel) .layout-switch :is(#columnsToggle,.view-button[data-view="list"]){
+  border-radius:var(--radar-control-radius);
+}
+body.radar-hybrid.dimension :is(#topbarTools,#feedFilterPanel) .experience-column-status{
+  font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);
+}
+body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-category{
+  padding:0;border:0;background:transparent;line-height:1.35;
+}
+/* Wide cards fit the metadata and actions on one line, narrow cards reflow.
+   Do not modify title container scales or dense 5/6-column rules. */
+@container news-card (min-width:420px){
+  body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-meta{
+    flex:1 1 140px;width:auto;justify-content:flex-start;gap:4px 8px;
+  }
+  body.radar-hybrid.dimension #articleGrid.article-grid:not(.list-view)>.article-card .article-actions{
+    flex:0 0 auto;width:auto;gap:0;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.radar-hybrid.dimension :is(#articleGrid,#dashboardFeature)>.article-card,
+  body.radar-hybrid.dimension #dashboardRecent>:is(.dashboard-latest-card,.dashboard-recent-row){
+    transition:none;
+  }
 }
