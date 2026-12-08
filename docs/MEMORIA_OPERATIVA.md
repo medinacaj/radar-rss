@@ -1,5 +1,9 @@
 # Memoria operativa — Radar-RSS
 
+## Actualización 08-12-2026 — contador estable al volver a Noticias
+
+Tras publicar #225 (`4fb2704583281b4b829a2d0e2f70dfb007ebfdf1`), la prueba en Pages confirmó que al marcar una noticia solo baja Sin leer. Al volver a Noticias el menú se reconstruía por segunda vez y borraba el total ya pintado, aunque el archivo siguiera completo. Se elimina esa reconstrucción redundante y se comprueba el total tras volver desde Sin leer. Caché v97; validar CI y Pages sin tocar filtros ni navegación.
+
 ## Actualización 08-12-2026 — contadores de Noticias y Sin leer
 
 Candidato sobre `6acf67233d73e58cfa07c1d654dc6f499d309025` (#224). Noticias muestra el total de Todas con los filtros activos; Sin leer muestra el subconjunto pendiente. Si el usuario filtra para ocultar las leídas, ambos pueden coincidir. No se modifican historial de lectura, filtros, carpetas ni catálogo. Mientras se completa el archivo se muestra «…»; si no está disponible se muestra «—». La regresión de navegador cubre lectura, búsqueda, fuente activa, fuentes ocultas y recuperación del archivo. App 9.12.13, features 1.4.14 y caché v96. Verificar CI del SHA y Pages antes de cerrar.
