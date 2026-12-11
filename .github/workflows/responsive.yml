@@ -31,7 +31,7 @@ jobs:
         browser: [chromium, firefox, webkit]
     steps:
       - name: Obtener código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Preparar Python
         uses: actions/setup-python@v5
         with:
