@@ -913,7 +913,6 @@ function mount(){
   toggle.id='sourceFoldersToggle';toggle.type='button';
   toggle.setAttribute('aria-controls','libraryFolderNav');
   toggle.setAttribute('aria-expanded','true');
-  toggle.setAttribute('aria-label','Contraer carpetas de fuentes');
   const heading=mk('span','','CARPETAS Y CATEGORÍAS');
   heading.id='sourceFoldersHeading';
   const arrow=mk('span','sidebar-section-chevron');
@@ -948,7 +947,6 @@ function mount(){
   const setExpanded=expanded=>{
     nav.hidden=!expanded;
     toggle.setAttribute('aria-expanded',String(expanded));
-    toggle.setAttribute('aria-label',expanded?'Contraer carpetas de fuentes':'Expandir carpetas de fuentes');
   };
   toggle.addEventListener('click',()=>setExpanded(nav.hidden));
   const wrapper=mk('label','library-tag-filter-wrap'),filter=mk('select','library-tag-filter');

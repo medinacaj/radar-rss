@@ -6,6 +6,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import ssl
 import subprocess
 import sys
@@ -1223,6 +1224,25 @@ class DimensionRegressions(unittest.TestCase):
         self.assertEqual(self.page.evaluate('state.items.length'),len(fixtures.ITEMS))
         expect(self.page.locator('#dashboardFeature > .article-card')).to_have_count(1)
 
+    def test_sidebar_and_toolbar_accessible_names_keep_the_visible_labels(self):
+        self.page.evaluate("goTo('all')")
+        names = self.page.locator(
+            '#sidebarNavigationToggle, #sourceFoldersToggle, '
+            '#sidebarReadingModes button:not([hidden]), #libraryFolderNav .system-folder-link, '
+            '#refreshNow, #sidebarFeedOptions > summary'
+        )
+        self.assertGreater(names.count(), 8)
+        for button in names.all():
+            label = ' '.join(button.inner_text().split())
+            self.assertTrue(label)
+            expect(button).to_have_accessible_name(re.compile(re.escape(label), re.IGNORECASE))
+        for selector in ('#sidebarNavigationToggle', '#sourceFoldersToggle'):
+            button = self.page.locator(selector)
+            label = button.inner_text().strip()
+            button.click()
+            expect(button).to_have_attribute('aria-expanded', 'false')
+            expect(button).to_have_accessible_name(label)
+
     def test_controls_keep_contrast_keyboard_focus_and_accessible_refresh_target(self):
         self.page.emulate_media(reduced_motion='reduce')
         self.page.evaluate("goTo('all')")
@@ -1232,11 +1252,14 @@ class DimensionRegressions(unittest.TestCase):
             const rgba=c=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=c;ctx.fillRect(0,0,1,1);const v=Array.from(ctx.getImageData(0,0,1,1).data);return [v[0],v[1],v[2],v[3]/255];};
             const bg=n=>{const c=rgba(getComputedStyle(n).backgroundColor);if(c[3]>=1||!n.parentElement)return c.slice(0,3);const below=bg(n.parentElement);return c.slice(0,3).map((v,i)=>v*c[3]+below[i]*(1-c[3]));};
             const lum=c=>c.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
-            const a=lum(bg(node)),b=lum(rgba(getComputedStyle(node).color).slice(0,3));return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+            const style=getComputedStyle(node), background=bg(node), color=rgba(style.color);
+            const alpha=color[3]*Number(style.opacity);
+            const foreground=color.slice(0,3).map((v,i)=>v*alpha+background[i]*(1-alpha));
+            const a=lum(background),b=lum(foreground);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
         }"""
         for theme in ('dark','light'):
             self.page.evaluate('(theme)=>setTheme(theme,true)',theme)
-            for selector in ('#refreshNow','#settingsButton','#themeToggle','#categoryNav .nav-link.active','.mode-tab.active'):
+            for selector in ('#refreshNow','#settingsButton','#themeToggle','#categoryNav .nav-link.active','.mode-tab.active','.footer-profile-label'):
                 self.assertGreaterEqual(self.page.locator(selector).evaluate(contrast),4.5,(theme,selector))
             self.page.locator('#settingsButton').focus();self.page.keyboard.press('Tab')
             expect(self.page.locator('#themeToggle')).to_be_focused()

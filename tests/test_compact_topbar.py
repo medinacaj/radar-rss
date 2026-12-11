@@ -38,7 +38,8 @@ class CompactTopbarTests(unittest.TestCase):
         self.assertNotIn("'refreshCycleFill'",self.app)
 
     def test_accessibility_and_responsive(self):
-        self.assertIn('aria-label="Comprobar novedades ahora"',self.html)
+        self.assertIn('id="refreshNowLabel">Actualizar</span>',self.html)
+        self.assertIn('aria-describedby="refreshStatus"',self.html)
         self.assertIn('role="group"',self.html)
         self.assertIn('body.radar-hybrid.dimension .topbar-refresh',self.css)
         self.assertIn('@media(max-width:710px)',self.css)
