@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
+from collect import publish_partitioned
+from rehearse_restore import BACKUP_FILES, rebuild
 from validate_restore import validate
 
 class SnapshotRecoveryTests(unittest.TestCase):
@@ -69,4 +71,47 @@ class SnapshotRecoveryTests(unittest.TestCase):
     def test_rejects_missing_file(self):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(ValueError):validate(Path(d))
+
+    def test_rebuilds_an_isolated_site_from_a_public_snapshot(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            backup, frontend, restored = (root / name for name in ('backup', 'web', 'rehearsal'))
+            backup.mkdir()
+            frontend.mkdir()
+            shell = frontend / 'index.html'
+            shell.write_text('<title>Radar RSS</title>')
+            self.make(backup)
+            articles = json.loads((backup / 'articles.json').read_bytes())
+            generated = articles['generated_at']
+            publish_partitioned(backup, articles['items'], generated)
+            meta = json.loads((backup / 'meta.json').read_bytes())
+            sources = [{'id': source_id, 'category': '01 - IA', 'url': f'https://example.com/{source_id}.xml'}
+                       for source_id in ('a', 'b')]
+            status = {'checked_at': generated, 'feeds': [
+                {'id': row['id'], 'state': 'ok'} for row in sources
+            ]}
+            documents = {
+                'meta.json': dict(meta, events_version=1),
+                'sources.json': {'sources': sources, 'categories': ['01 - IA']},
+                'status.json': status,
+                'events.json': {'version': 1, 'generated_at': generated, 'horizon_days': 90,
+                                'items': [], 'pending': [], 'sources': []},
+                'discovered-sources.json': {'version': 1, 'sources': []},
+            }
+            for name, doc in documents.items():
+                (backup / name).write_text(json.dumps(doc))
+
+            self.assertEqual(rebuild(backup, frontend, restored), generated)
+            self.assertEqual((restored / 'index.html').read_bytes(), shell.read_bytes())
+            for name in BACKUP_FILES:
+                self.assertEqual((restored / 'data' / name).read_bytes(), (backup / name).read_bytes())
+            self.assertTrue((restored / 'feeds' / 'ia.xml').is_file())
+            self.assertFalse((frontend / 'data').exists())
+
+            status['feeds'][1]['id'] = 'other'
+            (backup / 'status.json').write_text(json.dumps(status))
+            rejected = root / 'rejected'
+            with self.assertRaisesRegex(ValueError, 'catálogo y los estados RSS'):
+                rebuild(backup, frontend, rejected)
+            self.assertFalse(rejected.exists())
 if __name__=="__main__":unittest.main()
