@@ -1,6 +1,13 @@
 # Cambios de Radar-RSS
 
-Registro consolidado, sin reconstruir releases no demostradas. Al 26-11-2026 GitHub no mostraba releases globales. Interfaz `app.js?v=9.12.5`, caché `radar-rss-v82`.
+Registro de cambios verificados por PR y ejecución de Pages.
+
+## 11-12-2026 — publicación, accesibilidad y cobertura de suscripciones
+
+- Los cambios de interfaz publican la edición de datos existente, con su fecha original, incluidos Agenda y RSS de salida. La recopilación sigue programada cada hora. [#235](https://github.com/medinacaj/radar-rss/pull/235)
+- Los rótulos del lateral, filtros, carrusel y acciones ICS coinciden con sus nombres accesibles. Se corrigió el contraste del texto de perfil. Interfaz `app.js?v=9.12.14`, caché `radar-rss-v101`. [#234](https://github.com/medinacaj/radar-rss/pull/234) · [Pages](https://github.com/medinacaj/radar-rss/actions/runs/48848695958)
+- Después de una pausa de Google Noticias, el siguiente ciclo elegible continúa tras la última suscripción limitada. Se mantiene el turno único, el respeto a `Retry-After` y el orden del catálogo publicado. [#236](https://github.com/medinacaj/radar-rss/pull/236)
+- Dependabot tiene revisión semanal de requisitos Python y GitHub Actions. Las propuestas entran por PR y conservan los checks habituales. [#238](https://github.com/medinacaj/radar-rss/pull/238)
 
 ## 04-12-2026 — pausa por proveedor tras HTTP 429
 
@@ -31,10 +38,10 @@ Base de código: `76c0d8a797cb0a51886a8e6646e717e8ddf9cff9`, no SHA del commit q
 - [#178](https://github.com/medinacaj/radar-rss/pull/178) y [#180](https://github.com/medinacaj/radar-rss/pull/180): filtros de URL pública OPML/colector/auditoría, conservados.
 - UX/editorial: [experiencia de lectura](docs/reading-experience-2026-11-10.md) y [comodidad visual/enlaces](docs/visual-comfort-2026-11-10.md). Sus cifras de pruebas son históricas; la memoria registra evidencia actual.
 
-## Sin integrar ni publicar
+## Candidatos históricos ya resueltos
 
-- [#184](https://github.com/medinacaj/radar-rss/pull/184), `fix/discovery-robots-rfc9309-20261126`, `88a653e0f12fbfcab9d8d30b22b224a557617132`: siete regresiones nuevas; 414 pruebas con tres fallos/cuatro errores. **Solo reproducción, no corrección terminada.** Protego/marca persistente siguen propuestos.
-- [#165](https://github.com/medinacaj/radar-rss/pull/165): contratos obsoletos del lateral y navegadores fallidos; conservar y resolver superposición con #170/#171.
+- La reproducción inicial de #184 está archivada en `88a653e0f12fbfcab9d8d30b22b224a557617132`. Protego y el marcador persistente se integraron en `7a61a00`. [#184](https://github.com/medinacaj/radar-rss/pull/184)
+- El PR de contratos antiguos del lateral se cerró por superposición con las integraciones posteriores. [#165](https://github.com/medinacaj/radar-rss/pull/165)
 - `design/pulso-editorial`: diseño separado sin PR, preservado y no adoptado.
 
 SHA final documental y resultado de su publicación se entregan fuera del archivo para evitar autorreferencia.

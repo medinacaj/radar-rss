@@ -2,6 +2,14 @@
 
 Para la ejecución del inventario completo, consultar [el registro de verificación y cierre](SEGUIMIENTO_INVENTARIO_20261208.md). Las notas más antiguas conservan el estado y limitaciones de cada corte.
 
+## Actualización 11-12-2026 — correcciones y comprobaciones vigentes
+
+- Los cambios de interfaz reutilizan el artefacto de datos servido por Pages. El workflow confirmó que el frontend se publicó con el manifiesto del 11-12 a las 14:58:37 UTC, y que se omitieron las tres etapas de recopilación. El cron y la alarma de frescura mantienen sus umbrales. [#235](https://github.com/medinacaj/radar-rss/pull/235) · [Publicación](https://github.com/medinacaj/radar-rss/actions/runs/48848439262)
+- El contraste del pie y los nombres accesibles se corrigieron con regresiones de navegador. Pages sirvió `app.js?v=9.12.14` y `radar-rss-v101` sobre la misma edición. La prueba física de lectores y gestos queda en #31. [#234](https://github.com/medinacaj/radar-rss/pull/234) · [Publicación](https://github.com/medinacaj/radar-rss/actions/runs/48848695958)
+- El colector conserva qué consulta de Google quedó limitada y cede el primer turno elegible a la siguiente. Se mantiene el primer 429 como señal de pausa y el catálogo conserva sus IDs. Comprobar el próximo ciclo natural con el cambio y la evolución de los resultados en varios ciclos. El último corte anterior al cambio tuvo 7 intentos fallidos y 134 consultas diferidas. [#236](https://github.com/medinacaj/radar-rss/pull/236) · [#161](https://github.com/medinacaj/radar-rss/issues/161)
+- Issues abiertos en el corte: #31, #32, #127, #129, #160, #161 y #177. #131, #124 y #181 están cerrados. AUTO sigue sin altas y el registro informa once reglas denegadas en semillas. Las dos operaciones administrativas de protección de `main` y alertas de vulnerabilidad devolvieron HTTP 403. Faltan también derechos por editor, métricas de campo, ensayo alojado y las verificaciones físicas del protocolo.
+- Se configuró la revisión semanal de versiones de Python y GitHub Actions mediante Dependabot. La activación de alertas de vulnerabilidad sigue pendiente de acceso administrativo al repositorio. [#238](https://github.com/medinacaj/radar-rss/pull/238)
+
 ## Actualización 08-12-2026 — aviso estable del Resumen
 
 Después de publicar #220 ([Pages 48155076551](https://github.com/medinacaj/radar-rss/actions/runs/48155076551)), Estado de RSS y la puerta CI se verificaron. En el Resumen la mejora solo estaba en el HTML inicial: el render sobrescribía ese párrafo. Se conserva un solo texto editorial en el HTML y se comprueba en navegador que la cadencia sigue visible tras renderizar y volver a dibujar el Resumen. Sin cambios al criterio editorial, cron, catálogo ni ingesta. Editorial 1.1.3, features 1.4.18 y caché v100.
@@ -189,4 +197,4 @@ Dependencias actuales: feedparser>=6.0.11,<7 y requests>=2.32,<3; no Protego tod
 
 La recuperación manual con restore_run_id valida y vuelve a recopilar/publicar: necesita una tarea autorizada. No ejecutar resets, semillas, migraciones ni cambios de infraestructura como comprobación documental. Mantener IDs/GUID, fechas, atribución y respaldo v2/v3. No publicar conversaciones, credenciales, datos personales ni exportaciones privadas del navegador. No se certifican licencias o cumplimiento legal por este respaldo.
 
-**Próximo paso concreto:** cuando el entorno vuelva, comprobar cwd/remoto/árbol y preservar cualquier trabajo local; retomar #184 con este plan, regresiones y límites. La autorización general de integración evita confirmaciones repetidas, pero no convierte este respaldo documental en orden de despliegue.
+**Continuidad vigente:** consultar la actualización más reciente al comienzo de esta memoria y verificar `origin/main`, Pages, Actions y los issues abiertos antes de retomar trabajo. Conservar los cambios locales previos.

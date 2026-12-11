@@ -1,6 +1,6 @@
-# Radar-RSS · Plataforma de monitoreo informativo
+# Radar-RSS · Gestor y lector de fuentes RSS/Atom
 
-**Estado documentado · 26-11-2026:** interfaz `app.js?v=9.12.5`, caché `radar-rss-v82`; sin release global publicada en GitHub. Código base: `76c0d8a797cb0a51886a8e6646e717e8ddf9cff9`.
+**Interfaz verificada el 11-12-2026** con `app.js?v=9.12.14` y caché `radar-rss-v101`. Consulta la hora de la última recopilación en el [manifiesto publicado](https://medinacaj.github.io/radar-rss/data/meta.json).
 
 Para retomar: [Memoria operativa](docs/MEMORIA_OPERATIVA.md), [Decisiones](docs/DECISIONES.md), [Continuidad de nueva sesión](docs/CONTINUIDAD_NUEVA_SESION.md) y [Changelog](CHANGELOG.md).
 
@@ -248,7 +248,7 @@ La ampliación de [IA en español y revisión de estructura](docs/fuentes-ia-esp
 
 La [ampliación de cobertura mundial](docs/fuentes-cobertura-mundial-2026-10-28.md) añade 35 canales observados en español y conserva todos los anteriores: **311 suscripciones en ocho carpetas**. Refuerza diez ámbitos regionales y doce temáticos, incorpora medios/agencias y MIT en español nativo, revalida siete RSS y prioriza cobertura editorial reciente en portada. El conteo de medios normaliza secciones y variantes de una misma cabecera. No garantiza cobertura exhaustiva ni alertas en tiempo real.
 
-## Continuidad y estado verificable · 26/11/2026
+## Continuidad operativa
 
 **Propósito:** Agregador y lector RSS estático con fuentes OPML y actualización por Actions.
 
