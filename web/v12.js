@@ -118,7 +118,7 @@
     const select = $('sourceSelect');
     if (!select || state.pageView!=='feed' || geo==='all') return;
     const allowed=geoCats(geo);
-    const valid = new Set(state.sources.filter(src=>allowed.includes(src.category)&&!state.hiddenSources.has(src.id)).map(x=>x.id));
+    const valid = new Set(state.sources.filter(src=>allowed.includes(src.category)&&!isSourceHidden(src.id)).map(x=>x.id));
     for (const option of [...select.options].slice(1)) if(!valid.has(option.value)) option.remove();
     if(state.feed&&!valid.has(state.feed)){state.feed='';select.value='';}
   }

@@ -373,16 +373,18 @@
         </section>
         <section class="settings-pane" data-settings-pane="sources" id="settingsPane-sources" role="tabpanel" aria-labelledby="settingsTab-sources" hidden>
           <h3>Mis fuentes</h3><p class="setting-hint">Elige los medios que quieres visualizar sin modificar el catálogo público.</p>
+          <label class="setting-toggle"><span><b>Pausar fuentes tras 30 días sin publicar</b><small>Se ocultan de la lectura en este navegador y vuelven a mostrarse cuando publiquen.</small></span><input id="settingPauseInactiveSources" type="checkbox" aria-describedby="inactiveSourceCount"></label>
+          <p id="inactiveSourceCount" class="settings-count" role="status"></p>
           <div class="setting-source-head"><div id="settingsSourceCount" class="settings-count" aria-live="polite"></div><button type="button" id="showAllSources" class="settings-secondary">Activar todas</button></div>
           <label for="settingsSourceSearch" class="sr-only">Buscar fuente</label><input type="search" id="settingsSourceSearch" class="settings-search" placeholder="Buscar entre las fuentes…" autocomplete="off">
           <details id="sourceManagerTools" class="source-manager-tools">
             <summary>Filtros y herramientas de fuentes</summary>
             <div class="source-filters">
               <label for="settingsSourceVisibility">Visibilidad<select id="settingsSourceVisibility"><option value="all">Todas las fuentes</option><option value="visible">Visibles</option><option value="hidden">Ocultas</option></select></label>
-              <label for="settingsSourceStatus">Último chequeo<select id="settingsSourceStatus"><option value="all">Cualquier estado</option><option value="ok">Lectura correcta</option><option value="error">Otros errores</option><option value="limited">Límite del proveedor</option><option value="deferred">Consultas aplazadas</option><option value="mixed">Error y pausa</option><option value="empty">Sin noticias</option><option value="stale">Sin novedades</option><option value="unknown">Sin diagnóstico</option></select></label>
+              <label for="settingsSourceStatus">Último chequeo<select id="settingsSourceStatus"><option value="all">Cualquier estado</option><option value="ok">Lectura correcta</option><option value="error">Otros errores</option><option value="limited">Límite del proveedor</option><option value="deferred">Consultas aplazadas</option><option value="mixed">Error y pausa</option><option value="empty">Sin noticias</option><option value="inactive">Más de 30 días sin publicar</option><option value="stale">Sin novedades</option><option value="unknown">Sin diagnóstico</option></select></label>
               <label for="settingsSourceType">Tipo de canal<select id="settingsSourceType"><option value="all">RSS y RADAR</option><option value="direct">RSS directo</option><option value="radar">RADAR · Google Noticias</option></select></label>
             </div>
-            <p class="setting-hint">Busca por nombre, carpeta, dominio o dirección RSS. Los enlaces largos muestran hasta tres líneas; puedes copiar la URL completa o verla en Detalles. Visible u oculta es tu preferencia personal; el estado corresponde a la última lectura del servidor, no a una comprobación en vivo.</p>
+            <p class="setting-hint">Busca por nombre, carpeta, dominio o dirección RSS. Los enlaces largos muestran hasta tres líneas. Puedes copiar la URL completa o verla en Detalles. La visibilidad refleja tus ajustes de lectura. El estado corresponde al último chequeo publicado.</p>
             <div id="settingsCategories" class="settings-category-actions"></div>
             <div class="source-portability">
               <button type="button" id="exportOPML" class="settings-secondary">Exportar fuentes visibles (OPML)</button>
@@ -425,21 +427,21 @@
   </div>
   <button id="backTop" class="back-to-top" type="button" aria-label="Volver arriba" title="Volver arriba" hidden><span data-icon="arrow-up" class="ui-icon-slot" aria-hidden="true"></span></button>
   <div id="actionToast" class="action-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-  <script src="./source-tools.js?v=1.0.3" defer></script>
+  <script src="./source-tools.js?v=1.0.4" defer></script>
   <script src="./editorial-model.js?v=1.0.2" defer></script>
-  <script src="./app.js?v=9.12.14" defer></script>
-  <script src="./library.js?v=2.1.9" defer></script>
+  <script src="./app.js?v=9.12.15" defer></script>
+  <script src="./library.js?v=2.1.10" defer></script>
   <script src="./sidebar-layout.js?v=1.2.4" defer></script>
   <script src="./news-effects.js?v=1.0.0" defer></script>
-  <script src="./features.js?v=1.4.20" defer></script>
-  <script src="./v12.js?v=1.3.2" defer></script>
+  <script src="./features.js?v=1.4.21" defer></script>
+  <script src="./v12.js?v=1.3.3" defer></script>
   <script src="./v13.js?v=1.4.4" defer></script>
   <script src="./usability.js?v=1.1.1" defer></script>
   <script src="./homepage.js?v=1.3.1" defer></script>
   <script src="./agenda.js?v=1.1.8" defer></script>
-  <script src="./feed-ux.js?v=1.3.3" defer></script>
+  <script src="./feed-ux.js?v=1.3.4" defer></script>
   <script src="./reader-ux.js?v=1.1.2" defer></script>
-  <script src="./experience.js?v=1.2.0" defer></script>
-  <script src="./editorial-ux.js?v=1.1.3" defer></script>
+  <script src="./experience.js?v=1.2.1" defer></script>
+  <script src="./editorial-ux.js?v=1.1.4" defer></script>
 </body>
 </html>

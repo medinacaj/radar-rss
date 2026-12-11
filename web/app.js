@@ -7,6 +7,7 @@ function storeGet(key) { try { return localStorage.getItem(key); } catch { retur
 // Versiones anteriores guardaban "light" en cada visita aunque nadie lo eligiera,
 // por eso solo se respeta lo guardado cuando existe la marca de elección explícita.
 const THEME_EXPLICIT_KEY='radar-theme-explicit';
+const INACTIVITY_STATE_KEY='radar-inactive-source-state';
 function initialTheme(){
   const saved=storeGet('radar-theme');
   if(storeGet(THEME_EXPLICIT_KEY)==='true'&&['system','light','dark'].includes(saved))return saved;
@@ -32,6 +33,8 @@ const state = {
   startMode: ['all','unread','saved'].includes(storeGet('radar-start-mode')) ? storeGet('radar-start-mode') : 'all',
   mutedKeywords: (storeGet('radar-keywords') || '').slice(0,600),
   hiddenSources: safeStoredSet('radar-hidden-sources'),
+  pauseInactiveSources: storeGet('radar-pause-inactive-sources') === 'true',
+  inactiveSources: new Set(), autoPausedSources: new Set(),
   saved: safeStoredSet('radar-saved'), read: safeStoredSet('radar-read'),
   lite: storeGet('radar-lite') === 'true',
   lastVisit: Number(storeGet('radar-last-visit')) || 0, onlyNew: false
@@ -111,6 +114,51 @@ function safeStoredSet(key) {
 }
 function persist(key, values) {
   try { localStorage.setItem(key, JSON.stringify([...values].slice(key === 'radar-read' ? -5000 : -4000))); } catch { /* modo privado o almacenamiento bloqueado */ }
+}
+function isSourceHidden(id){
+  return state.hiddenSources.has(id)||state.autoPausedSources.has(id);
+}
+function hiddenSourcesForReading(){
+  return state.autoPausedSources.size?new Set([...state.hiddenSources,...state.autoPausedSources]):state.hiddenSources;
+}
+function inactivityCheckTime(){
+  return Date.parse(state.healthCheckedAt)===Date.parse(state.generated)?state.healthCheckedAt:null;
+}
+function syncSourceInactivity(){
+  const checkedAt=inactivityCheckTime();
+  const report=RadarSourceTools.sourceInactivity(state.health,checkedAt);
+  const known=new Set(state.sources.map(source=>source.id));
+  state.inactiveSources=new Set([...report.inactive].filter(id=>known.has(id)));
+  if(!state.pauseInactiveSources){
+    state.autoPausedSources=new Set();
+    return;
+  }
+
+  let previous=null;
+  try{previous=JSON.parse(storeGet(INACTIVITY_STATE_KEY));}catch{}
+  const paused=new Set((Array.isArray(previous?.ids)?previous.ids:[]).filter(id=>known.has(id)));
+  // Retain the last verified pause through a failed read or an older Pages copy.
+  if(checkedAt&&!(Date.parse(previous?.checkedAt)>Date.parse(checkedAt))){
+    for(const id of report.assessed)paused.delete(id);
+    for(const id of state.inactiveSources)paused.add(id);
+    try{localStorage.setItem(INACTIVITY_STATE_KEY,JSON.stringify({checkedAt,ids:[...paused]}));}catch{}
+  }
+  state.autoPausedSources=paused;
+}
+function setSourceInactivityPreference(enabled){
+  let stored=true;
+  try{
+    localStorage.setItem('radar-pause-inactive-sources',String(enabled));
+    if(!enabled)localStorage.removeItem(INACTIVITY_STATE_KEY);
+  }catch{stored=false;}
+  state.pauseInactiveSources=enabled;
+  syncSourceInactivity();
+  return stored;
+}
+function sourceInactivityCount(){
+  if(!state.health.length||!inactivityCheckTime())return 'Sin diagnóstico de actividad';
+  const count=state.inactiveSources.size;
+  return format.format(count)+(count===1?' fuente con más de 30 días sin publicar':' fuentes con más de 30 días sin publicar');
 }
 function safeURL(raw) {
   try { const u = new URL(raw); return ['https:', 'http:'].includes(u.protocol) ? u.href : null; }
@@ -363,13 +411,13 @@ function selectedTab(name) {
 function updateDataCounts(){
   $('dataSavedCount').textContent=state.saved.size;
   $('dataReadCount').textContent=state.read.size;
-  $('dataMutedCount').textContent=state.sources.filter(source=>state.hiddenSources.has(source.id)).length;
+  $('dataMutedCount').textContent=state.sources.filter(source=>isSourceHidden(source.id)).length;
 }
 function renderFeedHealth(){
   const total=state.health.length,totals=feedHealthBreakdown(state.health);
   const counts=feedHealthCounts(totals);
   $('healthSummary').textContent=total?[
-    `${totals.ok} de ${total} fuentes se leyeron bien`,counts,providerPauseSummary(state.health),state.healthCheckedAt?'Chequeo: '+shortDate(state.healthCheckedAt):''
+    `${totals.ok} de ${total} fuentes se leyeron bien`,counts,sourceInactivityCount(),providerPauseSummary(state.health),state.healthCheckedAt?'Chequeo: '+shortDate(state.healthCheckedAt):''
   ].filter(Boolean).join(' · '):'';
   const list=$('healthFeedList');list.replaceChildren();
   const issues=state.health.filter(x=>x.state!=='ok');
@@ -409,7 +457,7 @@ function renderCategoryToggles(){
   }
 }
 function refreshFeedUI() {
-  if (state.feed && state.hiddenSources.has(state.feed)) state.feed='';
+  if (state.feed && isSourceHidden(state.feed)) state.feed='';
   fillSelect(); buildNav(); render();
 }
 function syncSettings(tab='appearance') {
@@ -446,7 +494,7 @@ function renderSettingsSources() {
   const ordered=RadarSourceTools.filterSources(state.sources,{
     query:$('settingsSourceSearch').value,visibility:$('settingsSourceVisibility').value,
     status:$('settingsSourceStatus').value,type:$('settingsSourceType').value,
-    hiddenIds:state.hiddenSources,healthById:new Map(state.health.map(row=>[row.id,row])),foldersById
+    hiddenIds:hiddenSourcesForReading(),inactiveIds:state.inactiveSources,healthById:new Map(state.health.map(row=>[row.id,row])),foldersById
   }).sort((a,b)=>a.name.localeCompare(b.name,'es')||a.id.localeCompare(b.id));
   let displayed=0;
   for (const source of ordered) {
@@ -454,8 +502,10 @@ function renderSettingsSources() {
     const label=mk('label','settings-source-row');
     label.dataset.sourceId=source.id;
     const checkbox=document.createElement('input'); checkbox.type='checkbox'; checkbox.checked=!state.hiddenSources.has(source.id);
-    checkbox.setAttribute('aria-label','Mostrar '+source.name);
+    const paused=state.autoPausedSources.has(source.id);
+    checkbox.setAttribute('aria-label',(paused?'Mantener la suscripción a ':'Mostrar ')+source.name);
     const line=mk('span','settings-source-details'); line.append(mk('span','settings-source-name',sourceLabel(source.name)),mk('small','source-original-category',categoryLabel(source.category)));
+    if(paused)line.append(mk('small','','Pausada por inactividad'));
     label.append(checkbox,line); list.append(label);
     checkbox.addEventListener('change',()=>{
       if (checkbox.checked) state.hiddenSources.delete(source.id); else state.hiddenSources.add(source.id);
@@ -473,9 +523,14 @@ function renderSettingsSources() {
   });
 }
 function updateSettingsSourceCount(visibleInSearch) {
-  const visible=state.sources.filter(x=>!state.hiddenSources.has(x.id)).length;
+  const visible=state.sources.filter(x=>!isSourceHidden(x.id)).length;
   $('settingsSourceCount').textContent=`${visible} visibles de ${state.sources.length} en el catálogo · ${visibleInSearch} resultados`;
-
+  $('settingPauseInactiveSources').checked=state.pauseInactiveSources;
+  const paused=[...state.autoPausedSources].filter(id=>!state.hiddenSources.has(id)).length;
+  const status=sourceInactivityCount();
+  $('inactiveSourceCount').textContent=state.pauseInactiveSources
+    ?status+' · '+format.format(paused)+' en pausa automática'
+    :status;
 }
 function openSettings(tab='appearance'){
   syncSettings(tab);
@@ -529,19 +584,27 @@ function initSettingsHandlers(){
   $('settingKeywords').addEventListener('input',e=>{state.mutedKeywords=e.target.value.slice(0,600);savePref('keywords',state.mutedKeywords);state.page=1;render();});
   $('settingsSourceSearch').addEventListener('input',()=>renderSettingsSources());
   for(const id of ['settingsSourceVisibility','settingsSourceStatus','settingsSourceType'])$(id).addEventListener('change',()=>renderSettingsSources());
-  $('showAllSources').addEventListener('click',()=>{state.hiddenSources.clear();persist('radar-hidden-sources',state.hiddenSources);state.page=1;refreshFeedUI();renderSettingsSources();});
+  $('settingPauseInactiveSources').addEventListener('change',event=>{
+    setSourceInactivityPreference(event.target.checked);
+    state.page=1;refreshFeedUI();renderSettingsSources();updateDataCounts();
+  });
+  $('showAllSources').addEventListener('click',()=>{
+    state.hiddenSources.clear();persist('radar-hidden-sources',state.hiddenSources);
+    if(state.pauseInactiveSources)setSourceInactivityPreference(false);
+    state.page=1;refreshFeedUI();renderSettingsSources();
+  });
   $('exportOPML').addEventListener('click',()=>{
-    downloadText('radar-rss-mis-fuentes.opml',RadarSourceTools.buildOPML(settingsSourceGroups(),state.sources,state.hiddenSources),'application/xml;charset=utf-8');
+    downloadText('radar-rss-mis-fuentes.opml',RadarSourceTools.buildOPML(settingsSourceGroups(),state.sources,hiddenSourcesForReading()),'application/xml;charset=utf-8');
   });
   $('exportSourceCatalog').addEventListener('click',()=>{
     const groups=settingsSourceGroups(),health=new Map(state.health.map(row=>[row.id,row]));
     const rows=state.sources.map(source=>({id:source.id,name:source.name,rss:source.url,website:source.website,
       folders:groups.filter(group=>group.ids.includes(source.id)).map(group=>group.name).join(' | ')||'Sin carpeta',
-      visible:!state.hiddenSources.has(source.id),type:RadarSourceTools.sourceKind(source)==='radar'?'RADAR · Google Noticias':'RSS directo',status:RadarSourceTools.healthState(health.get(source.id))}));
+      visible:!isSourceHidden(source.id),type:RadarSourceTools.sourceKind(source)==='radar'?'RADAR · Google Noticias':'RSS directo',status:RadarSourceTools.healthState(health.get(source.id))}));
     downloadText('radar-rss-catalogo.csv',RadarSourceTools.buildCSV(rows),'text/csv;charset=utf-8');
   });
   $('exportData').addEventListener('click',()=>{
-    const data={format:'radar-rss-settings-v2',exported_at:new Date().toISOString(),preferences:{theme:state.theme,layout:state.layout,columns:state.columns,density:state.density,pageSize:state.pageSize,maxAge:state.maxAge,fontSize:state.fontSize,cardTitleSize:state.cardTitleSize,showImages:state.showImages,showSummaries:state.showSummaries,hideRead:state.hideRead,newTab:state.newTab,sort:state.sort,startMode:state.startMode,mutedKeywords:state.mutedKeywords},hiddenSources:[...state.hiddenSources],saved:[...state.saved],read:[...state.read]};
+    const data={format:'radar-rss-settings-v2',exported_at:new Date().toISOString(),preferences:{theme:state.theme,layout:state.layout,columns:state.columns,density:state.density,pageSize:state.pageSize,maxAge:state.maxAge,fontSize:state.fontSize,cardTitleSize:state.cardTitleSize,showImages:state.showImages,showSummaries:state.showSummaries,hideRead:state.hideRead,newTab:state.newTab,sort:state.sort,startMode:state.startMode,mutedKeywords:state.mutedKeywords,pauseInactiveSources:state.pauseInactiveSources},hiddenSources:[...state.hiddenSources],saved:[...state.saved],read:[...state.read]};
     downloadText('radar-rss-preferencias.json',JSON.stringify(data,null,2),'application/json;charset=utf-8');
     $('dataNotice').textContent='Archivo de respaldo generado.';
   });
@@ -560,6 +623,7 @@ function initSettingsHandlers(){
         state[k]=new Set((Array.isArray(data[k])?data[k]:[]).filter(x=>typeof x==='string'&&x.length<150&&(!onlyValid||valid.has(x))).slice(k==='read'?-20000:-4000));persist(key,state[k]);
       }
       for(const [key,value] of [['layout',state.layout],['columns',state.columns],['theme',state.theme],['density',state.density],['font',state.fontSize],['card-title-size',state.cardTitleSize],['page-size',state.pageSize],['max-age',state.maxAge],['show-images',state.showImages],['show-summaries',state.showSummaries],['hide-read',state.hideRead],['new-tab',state.newTab],['sort',state.sort],['start-mode',state.startMode],['keywords',state.mutedKeywords]])savePref(key,value);
+      if(typeof p.pauseInactiveSources==='boolean')setSourceInactivityPreference(p.pauseInactiveSources);
       state.mode=state.startMode;state.page=1;setTheme(state.theme,true);applyDisplaySettings();refreshFeedUI();syncSettings();selectedTab('data');$('dataNotice').textContent='Preferencias y datos importados correctamente.';
     }catch{$('dataNotice').textContent='No se pudo importar. Utiliza un respaldo JSON generado por Radar-RSS.';}
   });
@@ -573,6 +637,7 @@ function initSettingsHandlers(){
     let localResetFailed=false;try{window.RadarLibrary?.resetBackupModules();}catch{localResetFailed=true;}
     state.theme=initialTheme();state.layout='cards';state.columns='auto';state.density='comfortable';state.fontSize='normal';state.cardTitleSize=16;state.pageSize=36;state.maxAge=0;
     state.showImages=true;state.showSummaries=true;state.hideRead=false;state.newTab=true;state.sort='newest';state.startMode='all';state.mode='all';state.mutedKeywords='';state.hiddenSources.clear();state.page=1;
+    setSourceInactivityPreference(false);
     state.lite=false;savePref('lite',false);document.body.classList.remove('lite');
     for(const id of ['settingsSourceVisibility','settingsSourceStatus','settingsSourceType'])$(id).value='all';
     setTheme(state.theme);applyDisplaySettings();$('settingsSourceSearch').value='';refreshFeedUI();syncSettings();selectedTab('data');$('dataNotice').textContent=localResetFailed?'Preferencias restablecidas. No se pudieron guardar todos los cambios locales.':agendaResetFailed?'Preferencias restablecidas. No se pudo guardar la vista de agenda; tus actividades se conservan.':'Preferencias restablecidas.';
@@ -601,8 +666,8 @@ function buildNav() {
     symbol.append(svgIcon(entry.id==='home'?'home':entry.id==='all'?'newspaper':entry.id==='agenda'?'calendar':CATEGORY_ICONS[state.categories.indexOf(entry.id)]||'folder'));
     const left=mk('span','nav-left');
     left.append(symbol,mk('span','nav-label',entry.label));
-    const sources=entry.id==='all'?state.sources.filter(s=>!state.hiddenSources.has(s.id)):
-      state.sources.filter(s=>s.category===entry.id&&!state.hiddenSources.has(s.id));
+    const sources=entry.id==='all'?state.sources.filter(s=>!isSourceHidden(s.id)):
+      state.sources.filter(s=>s.category===entry.id&&!isSourceHidden(s.id));
     button.append(left,mk('span','nav-count',entry.id==='all'?'…':['home','agenda'].includes(entry.id)?'':String(sources.length)));
     button.addEventListener('click',()=>{if(entry.id==='all')state.mode='all';goTo(entry.id);});
     parent.append(button);
@@ -724,7 +789,7 @@ function navigateFromHash(){
 function fillSelect() {
   const select = $('sourceSelect'); const old = state.feed; select.replaceChildren();
   const defaultOpt = document.createElement('option'); defaultOpt.value=''; defaultOpt.textContent='Todas las fuentes'; select.append(defaultOpt);
-  state.sources.filter(x => !state.hiddenSources.has(x.id) && (state.category === 'all' || x.category === state.category))
+  state.sources.filter(x => !isSourceHidden(x.id) && (state.category === 'all' || x.category === state.category))
     .sort((a,b) => a.name.localeCompare(b.name,'es'))
     .forEach(x => { const option=document.createElement('option'); option.value=x.id; option.textContent=x.name; select.append(option); });
   select.value = old && [...select.options].some(x => x.value === old) ? old : '';
@@ -962,7 +1027,7 @@ function applyFilters(mode=state.mode) {
   const needsText=Boolean(query||blocked.length);
   const filtered=state.items.filter(item=>{
     if(state.category!=='all'&&!(item.categories||[]).includes(state.category))return false;
-    if(!(item.source_ids||[]).some(id=>!state.hiddenSources.has(id)))return false;
+    if(mode!=='saved'&&!(item.source_ids||[]).some(id=>!isSourceHidden(id)))return false;
     if(state.feed&&!(item.source_ids||[]).includes(state.feed))return false;
     if(state.maxAge){const t=new Date(item.published_at).getTime();if(!Number.isFinite(t)||(Date.now()-t)>state.maxAge*86400000)return false;}
     if(mode==='saved'&&!state.saved.has(item.id))return false;
@@ -984,7 +1049,7 @@ function applyFilters(mode=state.mode) {
 function dashboardEligible(){
   const words=state.mutedKeywords.split(',').map(w=>stripAccents(w.trim())).filter(w=>w.length>1).slice(0,30);
   return state.items.filter(item=>{
-    if(!(item.source_ids||[]).some(id=>!state.hiddenSources.has(id)))return false;
+    if(!(item.source_ids||[]).some(id=>!isSourceHidden(id)))return false;
     if(window.RadarV12 && !window.RadarV12.dashboardMatch(item))return false;
     if(state.maxAge){
       const date=new Date(item.published_at).getTime();
@@ -1805,6 +1870,8 @@ function applyPendingPublication(){
   state.sources=sources.sources;state.categories=sources.categories;
   state.items=latest.items;state.health=status.feeds;state.healthCheckedAt=status.checked_at||null;
   state.feedMeta=meta;state.generated=meta.generated_at;
+  syncSourceInactivity();
+  if(state.feed&&isSourceHidden(state.feed))state.feed='';
   state.ready=true;
   state.historyLoaded=false;state.historyFailed=false;
   historyAbort?.abort();pendingPublication=null;
@@ -1837,6 +1904,7 @@ async function boot() {
     state.items=Array.isArray(articles.items)?articles.items:[];
     state.health=Array.isArray(status.feeds)?status.feeds:[];state.healthCheckedAt=status.checked_at||null;
     state.generated=articles.generated_at;
+    syncSourceInactivity();
     try{state.feedMeta=await dataFetch('./data/meta.json',options);}catch{state.feedMeta=null;state.historyLoaded=true;}
     state.ready=true;
     updateScheduleProgress();

@@ -27,7 +27,7 @@
   function allowedStories(items,mode = 'all') {
     const muted = state.mutedKeywords.split(',').map(word => word.trim()).filter(word => word.length > 1);
     // Guardadas deliberately remains readable after a source is hidden.
-    return model.filterSources(items,mode === 'saved' ? [] : state.hiddenSources,state.sources,muted);
+    return model.filterSources(items,mode === 'saved' ? [] : hiddenSourcesForReading(),state.sources,muted);
   }
   const eligibleBase = dashboardEligible;
   dashboardEligible = function(...args) {

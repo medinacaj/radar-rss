@@ -45,6 +45,7 @@ function harness({now=Date.parse(OLD)+30*60*1000}={}){
     requestAnimationFrame:fn=>fn(),dispatchEvent:event=>effects.push(event)};
   const Clock=class extends Date{static now(){return now;}};
   const context=vm.createContext({document,window,location:{search:''},URL,URLSearchParams,Intl,Date:Clock,Set,Map,AbortController,
+    RadarSourceTools:require('../web/source-tools.js'),
     localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,String(value))},
     console:{warn:(...args)=>warnings.push(args),error:(...args)=>warnings.push(args)},
     CustomEvent:class{constructor(type,init){this.type=type;this.detail=init.detail;}},

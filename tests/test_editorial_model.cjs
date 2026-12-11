@@ -156,6 +156,7 @@ const savedOnly = item('saved-only',{source_ids:['a'],title:'Otra historia guard
 const modeState = {items:[visibleGroup,savedOnly],mode:'all',hiddenSources:new Set(['a']),sources:[],
   mutedKeywords:'',feed:'',hideRead:false,read:new Set()};
 const filterRuntime = {model,state:modeState,selectedType:'all',window:{},
+  hiddenSourcesForReading:()=>modeState.hiddenSources,
   dashboardEligible:()=>modeState.items,applyFilters:()=>modeState.items};
 vm.createContext(filterRuntime); vm.runInContext(filtering,filterRuntime);
 assert.equal(vm.runInContext('applyFilters("all").length',filterRuntime),1);
