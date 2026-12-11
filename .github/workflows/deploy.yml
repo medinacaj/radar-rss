@@ -173,7 +173,7 @@ jobs:
           retention-days: 90
           if-no-files-found: error
       - name: Configurar Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Crear y verificar una sola copia del sitio
         run: |
           mkdir "$RUNNER_TEMP/radar-pages"
