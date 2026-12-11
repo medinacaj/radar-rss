@@ -31,7 +31,7 @@ import requests
 
 from insights import independent_publishers, trending_topics, write_feeds
 from auto_sources import current_entries as current_auto_entries
-from rss_backoff import ProviderBackoff, ProviderPaused, check_provider_pause, provider_jobs
+from rss_backoff import GOOGLE_NEWS, ProviderBackoff, ProviderPaused, check_provider_pause, provider, provider_jobs
 
 # Agente identificable (convención "compatible" de lectores y buscadores) con enlace de contacto.
 AGENT = "Mozilla/5.0 (compatible; RadarRSS/1.1; +https://github.com/medinacaj/radar-rss)"
@@ -823,6 +823,15 @@ def publish_partitioned(out: Path, articles: list[dict], generated: str) -> None
                                'total_articles':len(articles),'latest_count':len(latest),
                                'archive_files':filenames})
 
+def received_google_429(status: dict) -> bool:
+    diagnostics = status.get('diagnostics')
+    return isinstance(diagnostics, list) and any(
+        isinstance(item, dict) and item.get('kind') == 'rate_limited'
+        and item.get('provider') == GOOGLE_NEWS and item.get('http_status') == 429
+        for item in diagnostics
+    )
+
+
 def collect(opml: Path, out: Path, days: int, workers: int, max_per_feed: int, *, image_fallback: bool = False) -> dict:
     now = NOW()
     sources = parse_opml(opml)
@@ -831,6 +840,12 @@ def collect(opml: Path, out: Path, days: int, workers: int, max_per_feed: int, *
     prior_articles = load_json(out / 'articles.json', {}).get('items', [])
     status_doc = load_json(out / 'status.json', {})
     prior_status = {x['id']: x for x in status_doc.get('feeds', []) if x.get('id')}
+    google_ids = {s['id'] for s in sources if provider(s['url']) == GOOGLE_NEWS}
+    google_after = status_doc.get('google_news_last_limited_id')
+    if not isinstance(google_after, str) or google_after not in google_ids:
+        # Existing backups recorded the first 429 in the source diagnosis.
+        google_after = next((sid for sid, item in prior_status.items()
+                             if sid in google_ids and received_google_429(item)), None)
     curated = [source['url'] for source in sources if not source.get('is_auto')]
     allowed_urls = curated + [FEED_FALLBACKS[url] for url in curated if url in FEED_FALLBACKS]
     backoff = ProviderBackoff(allowed_urls, status_doc.get('rate_limits'), NOW)
@@ -861,8 +876,10 @@ def collect(opml: Path, out: Path, days: int, workers: int, max_per_feed: int, *
             mcpro_payload = payload
         return items, result
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        for feed, (items, st) in provider_jobs(pool, sources, workers, fetch_source):
+        for feed, (items, st) in provider_jobs(pool, sources, workers, fetch_source, google_after=google_after):
             old = prior_status.get(feed['id'], {})
+            if feed['id'] in google_ids and received_google_429(st):
+                google_after = feed['id']
             if not st['last_success_at']:
                 st['last_success_at'] = old.get('last_success_at')
             if not st['last_published_at']:
@@ -962,10 +979,13 @@ def collect(opml: Path, out: Path, days: int, workers: int, max_per_feed: int, *
     publish_partitioned(out, articles, iso(now))
     write_json(out / 'trends.json', trending_topics(articles, now, source_catalog=sources))
     write_feeds(out.parent / 'feeds', articles, sources, now)
-    write_json(out / 'status.json', {'version': 1, 'checked_at': iso(now),
-                                     'feeds': states, 'rate_limits': backoff.snapshot(),
-                                     'errors': sum(s['state'] == 'error' for s in states),
-                                     'stale': sum(s['state'] == 'stale' for s in states)})
+    limits = backoff.snapshot()
+    status = {'version': 1, 'checked_at': iso(now), 'feeds': states, 'rate_limits': limits,
+              'errors': sum(s['state'] == 'error' for s in states),
+              'stale': sum(s['state'] == 'stale' for s in states)}
+    if GOOGLE_NEWS in limits and google_after is not None:
+        status['google_news_last_limited_id'] = google_after
+    write_json(out / 'status.json', status)
     result = {'sources': len(sources), 'articles': len(articles),
               'research_articles': sum(RESEARCH_CATEGORY in item['categories'] for item in articles),
               'ok': sum(s['state'] == 'ok' for s in states),

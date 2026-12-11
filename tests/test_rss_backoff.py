@@ -118,6 +118,40 @@ class ProviderTests(unittest.TestCase):
             self.assertEqual(requests, [urls[-1]])
             self.assertEqual(second['errors'], 80)
             self.assertEqual(second['rate_limits'], first['rate_limits'])
+            self.assertEqual(second['google_news_last_limited_id'], existing['id'])
+
+            clock += timedelta(minutes=21)
+            requests.clear()
+            third = run()
+            self.assertCountEqual(requests, [urls[-1], urls[1]])
+            self.assertEqual(third['feeds'][1]['diagnostics'][0]['kind'], 'rate_limited')
+            self.assertEqual(third['feeds'][0]['diagnostics'][0]['kind'], 'rate_limited_deferred')
+            self.assertEqual([row['id'] for row in third['feeds']], [row['id'] for row in first['feeds']])
+
+    def test_recovers_retry_position_from_existing_public_status(self):
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / 'data'
+            out.mkdir()
+            opml = Path(temp) / 'feeds.opml'
+            first, second = GOOGLE + 'first', GOOGLE + 'second'
+            opml.write_text(
+                '<opml><body><outline text="Test">'
+                f'<outline text="First" xmlUrl="{first}" />'
+                f'<outline text="Second" xmlUrl="{second}" />'
+                '</outline></body></opml>'
+            )
+            past = collect.iso(NOW - timedelta(hours=1))
+            collect.write_json(out / 'status.json', {
+                'checked_at': past, 'rate_limits': {'news.google.com': past},
+                'feeds': [{'id': collect.parse_opml(opml)[0]['id'], 'diagnostics': [
+                    {'kind': 'rate_limited', 'provider': 'news.google.com', 'http_status': 429},
+                ]}],
+            })
+            with patch.object(collect, 'NOW', return_value=NOW), \
+                 patch.object(collect, '_get_feed_once', side_effect=lambda url: (_ for _ in ()).throw(http429(url))) as fetch, \
+                 redirect_stdout(io.StringIO()):
+                collect.collect(opml, out, 45, 2, 10)
+            fetch.assert_called_once_with(second)
 
 
 class ScopeTests(unittest.TestCase):
