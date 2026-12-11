@@ -2,6 +2,13 @@
 
 Para la ejecución del inventario completo, consultar [el registro de verificación y cierre](SEGUIMIENTO_INVENTARIO_20261208.md). Las notas más antiguas conservan el estado y limitaciones de cada corte.
 
+## Comprobación en producción del 11-12-2026 a las 15:57 de Chile
+
+- Tras vencer la pausa de Google Noticias y comprobar el respaldo vigente, se ejecutó una sola ingesta de verificación con #236 y #237 en `main`. Producción publicó 5.000 artículos, 444 suscripciones y la generación `2026-12-11T18:57:28Z`. De 251 consultas de Google, 248 quedaron OK y tres vacías. Respondieron con entradas 131 consultas antes aplazadas. El monitor sigue alertando por seis errores directos frente al umbral de cinco. La regularidad de los ciclos programados todavía requiere evidencia de esos ciclos. [Publicación](https://github.com/medinacaj/radar-rss/actions/runs/48852895636) · [Monitor](https://github.com/medinacaj/radar-rss/actions/runs/48853836357)
+- Agenda conservó sus cuatro actividades con fecha, retiró tres crónicas ya almacenadas y recibió un anuncio. El total de pendientes pasó de 132 a 130. [#237](https://github.com/medinacaj/radar-rss/pull/237) · [Agenda](https://medinacaj.github.io/radar-rss/data/events.json)
+- El ensayo de recuperación descargó el respaldo de esa edición, reconstruyó el sitio con su generación original y verificó los archivos por HTTP en un runner aislado. Quedó un artefacto de ensayo comprobado. [#250](https://github.com/medinacaj/radar-rss/pull/250) · [Ensayo](https://github.com/medinacaj/radar-rss/actions/runs/48855067782)
+- #249 conserva las entradas más recientes de cada consulta temática antes de aplicar el cupo y registra cuántas fichas quedan disponibles por suscripción. Está en `main` desde después de la edición de las 15:57. La prueba de producción anterior siguió mostrando doce entradas procesadas y cero visibles para ElevenLabs. La cobertura de vídeo sigue en #127. [#249](https://github.com/medinacaj/radar-rss/pull/249) · [#127](https://github.com/medinacaj/radar-rss/issues/127)
+
 ## Actualización 11-12-2026 — correcciones y comprobaciones vigentes
 
 - Los cambios de interfaz reutilizan el artefacto de datos servido por Pages. El workflow confirmó que el frontend se publicó con el manifiesto del 11-12 a las 14:58:37 UTC, y que se omitieron las tres etapas de recopilación. El cron y la alarma de frescura mantienen sus umbrales. [#235](https://github.com/medinacaj/radar-rss/pull/235) · [Publicación](https://github.com/medinacaj/radar-rss/actions/runs/48848439262)
