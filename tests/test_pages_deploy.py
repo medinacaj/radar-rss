@@ -137,6 +137,18 @@ class DeploymentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "desactualizado"):
             verify(self.BASE, fetcher(payloads(old)), now=NOW)
 
+    def test_frontend_only_deployment_accepts_exact_old_generation(self):
+        old = (NOW - timedelta(days=2)).isoformat()
+        files = fetcher(payloads(old))
+        result = verify(self.BASE, files, now=NOW, expected_generation=old,
+                        allow_stale_generation=True)
+        self.assertEqual(result['age_minutes'], 2 * 24 * 60)
+        with self.assertRaisesRegex(ValueError, 'generación exacta'):
+            verify(self.BASE, files, now=NOW, allow_stale_generation=True)
+        with self.assertRaisesRegex(ValueError, 'esperada'):
+            verify(self.BASE, files, now=NOW, expected_generation=STAMP,
+                   allow_stale_generation=True)
+
     def test_non_https_url_rejected(self):
         with self.assertRaisesRegex(ValueError, "HTTPS"):
             verify("http://example.github.io/radar-rss-publico/", fetcher(payloads()), now=NOW)

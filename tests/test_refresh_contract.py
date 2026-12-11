@@ -30,6 +30,15 @@ class RefreshContractTests(unittest.TestCase):
         self.assertIn("no inicia una nueva recopilación RSS", html)
         self.assertIn("Última recopilación:", app)
 
+    def test_frontend_push_reuses_pages_without_external_collection(self):
+        workflow = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
+        steps = workflow.split("      - name:")
+        for script in ("source_discovery.py --recover-published", "collect.py --opml", "collect_events.py --catalog"):
+            step = next(step for step in steps if script in step)
+            self.assertIn("if: github.event_name != 'push'", step)
+        reuse = next(step for step in steps if "scripts/reuse_published_data.py" in step)
+        self.assertIn("if: github.event_name == 'push'", reuse)
+
 
 if __name__ == "__main__":
     unittest.main()
