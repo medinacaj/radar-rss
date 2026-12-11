@@ -28,6 +28,28 @@ def http429(url, retry_after=None):
 
 
 class ProviderTests(unittest.TestCase):
+    def test_radar_retains_recent_entries_even_when_feed_orders_by_relevance(self):
+        source = {'id': 'radar-id', 'name': 'RADAR — ElevenLabs', 'url': GOOGLE + 'elevenlabs',
+                  'category': '01 - Inteligencia Artificial', 'is_radar': True}
+        posts = (
+            ('Relevante pero antigua', NOW - timedelta(days=10)),
+            ('Versión previa', NOW - timedelta(days=3)),
+            ('Nueva herramienta de vídeo', NOW - timedelta(hours=2)),
+        )
+        records = ''.join(
+            f'<item><title>{title}</title><link>https://example.com/article-{index}</link>'
+            f'<pubDate>{format_datetime(stamp)}</pubDate></item>'
+            for index, (title, stamp) in enumerate(posts)
+        )
+        rss = f'<rss version="2.0"><channel><title>Radar</title>{records}</channel></rss>'.encode()
+        items, state = collect.get_one(source, NOW, 2, fetch=lambda _: rss)
+        self.assertEqual([item['title'] for item in items], ['Nueva herramienta de vídeo', 'Versión previa'])
+        self.assertEqual(state['latest_processed_at'], collect.iso(posts[-1][1]))
+
+        direct = {**source, 'url': 'https://example.com/feed/', 'is_radar': False}
+        items, _ = collect.get_one(direct, NOW, 2, fetch=lambda _: rss)
+        self.assertEqual([item['title'] for item in items], ['Relevante pero antigua', 'Versión previa'])
+
     def test_retry_after_supports_seconds_http_date_missing_and_invalid(self):
         self.assertEqual(parse_until("900", NOW), NOW + timedelta(seconds=900))
         self.assertEqual(parse_until(format_datetime(NOW + timedelta(hours=2), usegmt=True), NOW),
@@ -108,6 +130,7 @@ class ProviderTests(unittest.TestCase):
             self.assertEqual(sum(x['kind']=='rate_limited_deferred' for x in kinds), 79)
             self.assertNotIn('http_status', kinds[1])
             self.assertEqual(first['feeds'][0]['last_success_at'], collect.iso(NOW - timedelta(hours=1)))
+            self.assertEqual(first['feeds'][0]['published_count'], 1)
             self.assertEqual(set(x['id'] for x in json.loads((out/'articles.json').read_text())['items']),
                              {prior['id'], collect.make_item({'title':'Actualizacion de prueba',
                                                              'link':'https://direct.example/post'},

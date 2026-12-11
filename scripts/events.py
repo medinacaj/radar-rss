@@ -21,6 +21,12 @@ MAX_ITEMS = 20_000
 MAX_DOCUMENT_BYTES = 8_000_000
 ACTIVITY = re.compile(r'\b(?:concierto|festival|feria|taller|seminario|charla|exposici[oó]n|exhibici[oó]n|encuentro|congreso|recital|funci[oó]n|obra de teatro|presentaci[oó]n|conversatorio|ciclo|jornada|estreno|marat[oó]n|corrida|visita guiada)\b',re.I)
 REALIZATION = re.compile(r'(?:se\s+(?:realizar[aá]|celebrar[aá]|desarrollar[aá]|efectuar[aá])|tendr[aá]\s+lugar|se\s+llevar[aá]\s+a\s+cabo|(?:programad[oa]|agendad[oa])\s+para|(?:se\s+presentar[aá]|se\s+inaugurar[aá])|(?:este|el)\s+pr[oó]ximo)',re.I)
+PAST_ACTIVITY = re.compile(
+    r'\b(?:realizó|realizaron|reunió|reunieron|congregó|congregaron|participó|participaron|'
+    r'disfrutó|disfrutaron|se celebró|se celebraron|llevó a cabo|llevaron a cabo)\b', re.I)
+FUTURE_ACTIVITY = re.compile(
+    r'\b(?:pr[oó]xim[oa]s?|convoca[nr]?|convocatoria|invita[nr]?|invitaci[oó]n|'
+    r'anuncia[nr]?|inscripciones abiertas|se repetir[aá])\b', re.I)
 MONTHS = {name:i+1 for i,name in enumerate(('enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'))}
 TEXT_DATE = re.compile(r'\b(?:(\d{4}-\d{2}-\d{2})|(\d{1,2})\s+de\s+('+ '|'.join(MONTHS)+r')\s+(?:de[l]?\s+)?(\d{4})|(\d{1,2})[/-](\d{1,2})[/-](\d{4})|(\d{1,2})\s+de\s+('+ '|'.join(MONTHS)+r')(?!\s+(?:de[l]?\s+)?\d))\b',re.I)
 # A day and month without a year are completed only from the announcement's own
@@ -300,10 +306,17 @@ def extract_event(entry, source, now, html='', diagnostics=None):
     anchor=min(announced,now).astimezone(zone).date() if announced else None
     trace=[] if diagnostics is not None else None
     text_start,text_rejected,year_inferred=_text_date(text,zone,anchor,trace) if ACTIVITY.search(title) else (None,False,False)
+    retrospective = (
+        item['status'] == 'scheduled' and not (explicit or objects or text_start or text_rejected)
+        and PAST_ACTIVITY.search(title) and not (REALIZATION.search(text) or FUTURE_ACTIVITY.search(text))
+    )
     if diagnostics is not None and ACTIVITY.search(title) and not (explicit or objects):
         # Counts only announcements whose date could come from the text alone.
-        label=_diagnosis(trace,text_start,year_inferred)
+        label='cronica_pasada' if retrospective else _diagnosis(trace,text_start,year_inferred)
         diagnostics[label]=diagnostics.get(label,0)+1
+    if retrospective:
+        item['_past_report']=True
+        return item
     if text_rejected:
         # This is not an incomplete repeat: merge must not restore a date
         # expressly negated or offered as an alternative by this update.
@@ -382,6 +395,11 @@ def merge_events(previous, incoming, source_states, now, *, authoritative_detail
     cache={item['id']:dict(item) for item in (previous or {}).get('items',[])+(previous or {}).get('pending',[])}
     for item in incoming:
         item=dict(item)
+        if item.pop('_past_report',False):
+            old=cache.get(item['id'])
+            if old and old.get('reason') == 'date_unverified' and old['status'] == 'scheduled':
+                cache.pop(item['id'])
+            continue
         # A calendar UID survives URL/title/date changes. Absorb the URL-based
         # representation of the same official detail when formats overlap or
         # one feed becomes unavailable; distinct UIDs remain distinct.

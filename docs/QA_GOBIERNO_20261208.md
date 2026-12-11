@@ -1,5 +1,11 @@
 # Verificación técnica y controles pendientes de Radar RSS
 
+## Ensayo reproducible de recuperación
+
+El workflow `Ensayar recuperación de Radar RSS` reconstruye una copia aislada a partir del artefacto `radar-public-data-<id de ejecución>`. Conserva los JSON originales, recompone el archivo, las tendencias y los RSS de salida con la fecha del respaldo y comprueba que el sitio se sirve en el runner. El resultado queda como artefacto de Actions durante siete días. La ejecución requiere un respaldo con manifiesto y Agenda. Los respaldos históricos siguen admitidos por su validador y mantienen su ruta de recuperación anterior.
+
+Este ensayo usa permisos de lectura y se ejecuta sin publicar en Pages ni consultar a los editores. [Workflow](../.github/workflows/restore-rehearsal.yml)
+
 Corte 08-12-2026. Base f7d44ebf521f52189fe03c4778d077b0e054d1b4; las actualizaciones documentales no cambiaron el código publicado. Índice: [seguimiento de inventario](SEGUIMIENTO_INVENTARIO_20261208.md).
 
 | Área | Evidencia obtenida | Lo que falta para cerrar |

@@ -1,0 +1,59 @@
+name: Ensayar recuperación de Radar RSS
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_run_id:
+        description: Ejecución que contiene el respaldo público de Radar RSS
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt
+      - name: Descargar el respaldo público
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BACKUP_RUN: ${{ inputs.backup_run_id }}
+        run: |
+          if ! [[ "$BACKUP_RUN" =~ ^[0-9]{8,15}$ ]]; then
+            echo "ID de respaldo inválido"
+            exit 1
+          fi
+          if ! gh run download "$BACKUP_RUN" --name "radar-public-data-$BACKUP_RUN" --dir "$RUNNER_TEMP/radar-backup" > "$RUNNER_TEMP/radar-download.log" 2>&1; then
+            echo "El respaldo público de la ejecución indicada no se pudo descargar."
+            exit 1
+          fi
+      - name: Reconstruir y verificar una copia aislada
+        run: |
+          python scripts/rehearse_restore.py "$RUNNER_TEMP/radar-backup" "$RUNNER_TEMP/radar-rehearsal"
+          python scripts/verify_pages_artifact.py "$RUNNER_TEMP/radar-rehearsal" --revision "$GITHUB_SHA"
+          python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/radar-rehearsal" > "$RUNNER_TEMP/radar-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --silent --show-error --retry 3 --retry-connrefused http://127.0.0.1:8765/ > /dev/null
+          for name in meta.json latest.json sources.json status.json events.json; do
+            curl --fail --silent --show-error "http://127.0.0.1:8765/data/$name" |
+              cmp - "$RUNNER_TEMP/radar-rehearsal/data/$name"
+          done
+          echo "Edición reconstruida y verificada en un servidor aislado de producción." >> "$GITHUB_STEP_SUMMARY"
+      - name: Conservar copia del ensayo
+        uses: actions/upload-artifact@v4
+        with:
+          name: radar-restore-rehearsal-${{ github.run_id }}
+          path: ${{ runner.temp }}/radar-rehearsal
+          retention-days: 7
+          include-hidden-files: true
+          if-no-files-found: error

@@ -7,6 +7,7 @@ Las URL autorizadas proceden exclusivamente de sources/feeds.opml.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -623,15 +624,23 @@ def get_one(source: dict, now: datetime, per_feed: int, *, fetch=None) -> tuple[
                 if not parsed.get('version') or (parsed.get('bozo') and not parsed.entries):
                     raise UnusableFeed('RSS/Atom no válido o sin datos interpretables')
                 all_entries = parsed.entries
-            entries = list(all_entries[:per_feed])
-            items = [r for e in entries if (r := make_item(e, source, now)) is not None]
+            dated_entries = [(entry_date(entry), entry) for entry in all_entries]
+            if source['is_radar'] and provider(url) == GOOGLE_NEWS and len(dated_entries) > per_feed:
+                # Google topical feeds can order by relevance. Apply the
+                # subscription budget after retaining the latest real dates.
+                oldest = datetime.min.replace(tzinfo=timezone.utc)
+                latest_allowed = now + timedelta(days=1)
+                dated_entries.sort(key=lambda pair: pair[0] if pair[0] and pair[0] <= latest_allowed else oldest,
+                                   reverse=True)
+            items = [item for _, entry in dated_entries[:per_feed]
+                     if (item := make_item(entry, source, now)) is not None]
             if source.get('is_auto'):
                 for item in items:
                     item['image'] = None
-            dates = [entry_date(e) for e in all_entries if entry_date(e)]
-            last = max(dates) if dates else None
+            last = max((date for date, _ in dated_entries if date), default=None)
+            processed = max((item['published_at'] for item in items if item['published_at']), default=None)
             status.update(state='ok' if items else 'empty', count=len(items),
-                          last_published_at=iso(last), last_success_at=iso(now))
+                          last_published_at=iso(last), latest_processed_at=processed, last_success_at=iso(now))
             if last and last < now - timedelta(days=365):
                 status['state'] = 'stale'  # Revisión humana: no eliminar automáticamente.
             if index:
@@ -971,7 +980,9 @@ def collect(opml: Path, out: Path, days: int, workers: int, max_per_feed: int, *
     for article in articles:
         # Multiple RSS subscriptions or Google queries do not imply multiple outlets.
         article['coverage'] = max(1, len(independent_publishers(article, catalog)))
-    states = [fresh_status[x['id']] for x in sources]
+    published_counts = Counter(sid for article in articles for sid in article['source_ids'])
+    states = [dict(fresh_status[source['id']], published_count=published_counts[source['id']])
+              for source in sources]
     write_json(out / 'sources.json', {'version': 1, 'sources': sources,
                                       'categories': list(dict.fromkeys(s['category'] for s in sources))})
     write_json(out / 'articles.json', {'version': 2, 'generated_at': iso(now),

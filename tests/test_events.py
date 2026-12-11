@@ -43,6 +43,27 @@ class EventTests(unittest.TestCase):
         self.assertEqual(result['reason'], 'date_unverified')
         self.assertIsNone(events.extract_event(self.entry(title='Balance económico de octubre'), SOURCE, NOW))
 
+    def test_agenda_excludes_recaps_without_erasing_announcements(self):
+        headline = 'La Universidad realizó una jornada de educación tributaria'
+        report = events.extract_event(self.entry(title=headline), SOURCE, NOW)
+        old_pending = events.extract_event(self.entry(), SOURCE, NOW)
+        self.assertEqual(events.merge_events(None, [report], [], NOW)['pending'], [])
+        previous = events.merge_events(None, [old_pending], [], NOW)
+        self.assertEqual(events.merge_events(previous, [report], [], NOW)['pending'], [])
+
+        for update in (
+            {'title': headline, 'summary': 'La próxima jornada tendrá lugar en la sede norte.'},
+            {'title': 'La Universidad invita a una jornada de educación tributaria'},
+        ):
+            pending = events.extract_event(self.entry(**update), SOURCE, NOW)
+            self.assertEqual(len(events.merge_events(None, [pending], [], NOW)['pending']), 1)
+
+        confirmed = events.extract_event(self.entry(title=headline, ev_startdate='2026-11-01'), SOURCE, NOW)
+        self.assertEqual(events.merge_events(None, [confirmed], [], NOW)['items'][0]['start_date'], '2026-11-01')
+        previous = events.merge_events(None, [self.event()], [], NOW)
+        restored = events.merge_events(previous, [report], [], NOW)
+        self.assertEqual(restored['items'][0]['start_date'], '2026-11-01')
+
     def test_rss_explicit_dates_preserve_old_announcement(self):
         result = self.event()
         self.assertEqual(result['start_date'], '2026-11-01')
