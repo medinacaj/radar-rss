@@ -13,6 +13,22 @@ function item(id, options = {}) {
     published_at: '2026-11-09T10:00:00Z', ...options};
 }
 const plain = value => JSON.parse(JSON.stringify(value));
+const sharedOutlet = item('bbc', {coverage:1, publisher:'BBC', source_ids:['bbc','bbc-mundo'],
+  also_in:[{id:'bbc-mundo', url:'https://bbcmundo.example/articulo', title,
+    publisher:'BBC Mundo', source_id:'bbc-mundo'}]});
+const twoOutlets = item('two', {title:'Otra noticia con cobertura de dos medios de origen diferente',
+  coverage:2, published_at:'2026-11-09T09:00:00Z'});
+assert.equal(model.selectDigest([sharedOutlet,twoOutlets],now,1)[0].id,'two',
+  'BBC y BBC Mundo no desplazan una noticia con dos medios independientes');
+const filteredOutlet = model.filterSources([{
+  ...sharedOutlet,
+  source_ids:[...sharedOutlet.source_ids,'third'],
+  also_in:[...sharedOutlet.also_in,{id:'third',url:'https://example.com/third',publisher:'Otro Medio',source_id:'third'}],
+  coverage:2,
+}],['third'])[0];
+assert.equal(filteredOutlet.coverage,1,'al filtrar se conservan las dos ediciones del mismo medio');
+assert.equal(filteredOutlet.also_in[0].url,sharedOutlet.also_in[0].url);
+assert.equal(filteredOutlet.also_in[0].publisher,'BBC Mundo');
 const originals = [item('a', {content_type: 'news'}), item('b', {title: title.toUpperCase() + '!', content_type: 'opinion'})];
 const frozen = JSON.stringify(originals);
 const grouped = model.groupStories(originals);

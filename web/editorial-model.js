@@ -26,6 +26,21 @@
   }
   const array = value => Array.isArray(value) ? value : [];
   function outlet(item) { return fold(item.publisher || item.source); }
+  // Same editorial identities as the RSS collector in scripts/insights.py.
+  const publisherAliases = new Map(Object.entries({
+    'bbc mundo':'bbc', 'bbc news':'bbc', 'bbc news mundo':'bbc',
+    'dw com':'dw', 'dw espanol':'dw', 'deutsche welle':'dw',
+    'france24':'france 24', 'france 24 en espanol':'france 24',
+    'agencia sinc':'sinc', 'cloudflare blog':'cloudflare', 'cloudflare ai':'cloudflare',
+  }));
+  function coverageOutlet(item) {
+    const name = outlet(item).replace(/^(?:medio|regional)\s*[—–-]\s*/, '').split(' | ', 1)[0]
+      .replace(/^(?:oficial|investigacion|analisis|eventos|video|tendencia|impacto|satira|tecnico)\s*[—–-]\s*/, '')
+      .replace(/[^a-z0-9]+/g, ' ').trim();
+    if (name.startsWith('radar ') || name.startsWith('google noticias')) return '';
+    return publisherAliases.get(name) || name;
+  }
+  const distinctOutlets = entries => new Set(entries.map(coverageOutlet).filter(Boolean)).size;
   function variants(item) {
     return [{id:item.id, url:item.url, title:item.title, publisher:item.publisher || item.source,
       source:item.source, source_id:array(item.source_ids)[0], category:array(item.categories)[0],
@@ -34,9 +49,8 @@
     ...array(item.also_in).filter(x => x && typeof x === 'object')];
   }
   function coverage(item) {
-    const publishers = new Set(variants(item).map(outlet).filter(Boolean));
     const explicit = Number.isInteger(item.coverage) && item.coverage > 0 ? item.coverage : 1;
-    return Math.max(explicit, publishers.size, 1);
+    return Math.max(explicit, distinctOutlets(variants(item)));
   }
   function filterSources(items, hiddenSources = [], catalog = [], mutedWords = []) {
     const hidden = new Set(hiddenSources), blocked = array(mutedWords).map(fold).filter(Boolean);
@@ -69,7 +83,7 @@
         delete copy.content_type; delete copy.content_type_label;
         if (lead.content_type) { copy.content_type = lead.content_type; copy.content_type_label = lead.content_type_label; }
       }
-      copy.coverage = Math.max(1,new Set(visible.map(outlet).filter(Boolean)).size);
+      copy.coverage = Math.max(1, distinctOutlets(visible));
       selected.push(copy);
     }
     return selected;
