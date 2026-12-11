@@ -115,13 +115,18 @@ class ProviderBackoff:
                     for host, until in sorted(self._deadlines.items())}
 
 
-def provider_jobs(pool, sources, workers, fetch):
+def provider_jobs(pool, sources, workers, fetch, *, google_after=None):
     """At most one scheduled job per configured provider, without blocking a
-    queue of worker threads on the same host. Publish direct sources first
-    when there are more providers than workers; keep the catalogue order."""
+    queue of worker threads on the same host. Start direct sources first.
+    After a Google pause, continue its queue after the last blocked source."""
     groups = {}
     for source in sources:
         groups.setdefault(provider(source["url"]), deque()).append(source)
+    google = groups.get(GOOGLE_NEWS, ())
+    for index, source in enumerate(google):
+        if source["id"] == google_after:
+            google.rotate(-(index + 1))
+            break
     available = deque(sorted(groups, key=lambda host: host == GOOGLE_NEWS))
     in_flight = {}
     while available or in_flight:
