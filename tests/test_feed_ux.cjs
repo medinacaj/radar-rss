@@ -129,7 +129,7 @@ state.hiddenSources.add('s2');state.mutedKeywords='política';privateFolder={id:
 refresh();
 assert.equal(get('feedActiveFilters').hidden,true,'active filters do not occupy a content row');
 assert.equal(get('topbarFilterCount').hidden,false,'toolbar indicates active filters');
-assert.match(get('sidebarFeedOptions').querySelector('summary').getAttribute('aria-label'),/filtros activos/);
+assert.match(get('sidebarFeedOptions').querySelector('summary').getAttribute('aria-label'),/^Filtros, \d+ activos$/);
 assert.equal(get('feedClearFilters').hidden,false,'clear filters remains in the topbar popup');
 for(const key of ['search','source','age','mode','folder','tag','hide-read','hidden-sources','keywords'])assert.ok(chip(key),'chip for '+key);
 assert.match(chip('source').textContent,/Medio Uno/);

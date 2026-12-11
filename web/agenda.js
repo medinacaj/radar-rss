@@ -294,7 +294,13 @@
     save.dataset.agendaSave='';save.setAttribute('aria-pressed',String(preferences.saved.includes(row.id)));save.setAttribute('aria-label','Guardar actividad: '+row.title);
     save.addEventListener('click',()=>toggleSaved(row));shareButton.dataset.agendaShare='';shareButton.setAttribute('aria-label','Compartir enlace: '+row.title);shareButton.addEventListener('click',()=>{void share(row,item);});
     actions.append(save,shareButton);
-    if(!unconfirmed){const singleExport=button('','Descargar .ics');singleExport.dataset.agendaExport='';singleExport.setAttribute('aria-label','Descargar calendario: '+row.title);singleExport.addEventListener('click',()=>exportCalendar([row]));actions.append(singleExport);}
+    if(!unconfirmed){
+      const label='Descargar .ics';
+      const singleExport=button('',label);singleExport.dataset.agendaExport='';
+      singleExport.setAttribute('aria-label',label+': '+row.title);
+      singleExport.addEventListener('click',()=>exportCalendar([row]));
+      actions.append(singleExport);
+    }
     item.append(actions);
     return item;
   }

@@ -597,7 +597,6 @@ function buildNav() {
     if(isFolder){const topic=state.categories.indexOf(entry.id);if(topic>=0)button.dataset.topic=String(topic+1);}
     button.setAttribute('aria-current',active?'page':'false');
     button.title=entry.label;
-    if(isFolder)button.setAttribute('aria-label','Carpeta de fuentes: '+entry.label);
     const symbol=mk('span','nav-glyph');
     symbol.append(svgIcon(entry.id==='home'?'home':entry.id==='all'?'newspaper':entry.id==='agenda'?'calendar':CATEGORY_ICONS[state.categories.indexOf(entry.id)]||'folder'));
     const left=mk('span','nav-left');
@@ -1541,7 +1540,6 @@ function renderFeed() {
     button.title=mode==='saved'||newsCountsComplete()
       ?`${label}: ${format.format(count)} ${basis}. Los contadores respetan los filtros activos.`
       :`${label}: ${newsCountsUnavailable()?'total no disponible':'calculando el total del archivo'}.`;
-    button.setAttribute('aria-label',button.title);
   }
   const query=state.search.trim();
   describeSearch(query,filtered.length);

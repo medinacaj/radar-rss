@@ -102,7 +102,6 @@
   }
   const options=mk('details','sidebar-feed-options');options.id='sidebarFeedOptions';
   const optionsSummary=mk('summary','','Filtros');
-  optionsSummary.setAttribute('aria-label','Filtrar noticias');
   optionsSummary.title='Filtrar noticias';optionsSummary.prepend(svgIcon('filter'));
   const topbarFilterCount=mk('span','feed-filters-count topbar-filter-badge');
   topbarFilterCount.id='topbarFilterCount';topbarFilterCount.hidden=true;
@@ -288,7 +287,7 @@
     const activeCount=active.filter(item=>!item.preference).length;
     topbarFilterCount.textContent=String(activeCount);
     topbarFilterCount.hidden=activeCount===0;
-    optionsSummary.setAttribute('aria-label',activeCount?`Filtrar noticias, ${activeCount} filtros activos`:'Filtrar noticias');
+    optionsSummary.setAttribute('aria-label',activeCount?`Filtros, ${activeCount} activos`:'Filtros');
     for(const item of active){
       const button=mk('button','feed-filter-chip'+(item.preference?' is-preference':''),item.label+(item.preference?' · Ajustar':' ×'));
       button.type='button';button.dataset.filter=item.id;

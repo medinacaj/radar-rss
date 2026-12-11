@@ -221,6 +221,13 @@ class AgendaToolsRegressions(unittest.TestCase):
         expect(self.rows()).to_have_count(0)
         expect(self.page.locator('#agendaSavedOnly')).to_be_focused()
 
+    def test_event_export_name_matches_the_visible_action(self):
+        self.open()
+        row = self.rows().first
+        export = row.locator('[data-agenda-export]')
+        expect(export).to_be_visible()
+        expect(export).to_have_accessible_name('Descargar .ics: ' + row.locator('a').first.inner_text())
+
     def test_pending_announcements_render_on_open_paginate_and_filter_without_export(self):
         self.page.set_viewport_size({'width': 390, 'height': 850})
         for number in range(1, 15):

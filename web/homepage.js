@@ -11,7 +11,7 @@
   const previous=mk('button','','Anterior'),next=mk('button','','Siguiente');
   previous.id='latestCarouselPrevious';next.id='latestCarouselNext';
   for(const button of [previous,next]){button.type='button';button.setAttribute('aria-controls','dashboardRecent');}
-  previous.setAttribute('aria-label','Ver noticias anteriores del carrusel');next.setAttribute('aria-label','Ver siguientes noticias del carrusel');
+  previous.setAttribute('aria-label','Anterior en el carrusel de noticias');next.setAttribute('aria-label','Siguiente en el carrusel de noticias');
   controls.append(previous,next);panel.querySelector('.dashboard-panel-head').append(controls);
   const sync=()=>{
     previous.disabled=recent.scrollLeft<=2;

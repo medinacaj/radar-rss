@@ -46,6 +46,8 @@ def main():
                 page.goto(f'http://127.0.0.1:{server.server_port}/#inicio')
                 expect(page.locator('#dashboardRecent .dashboard-recent-row').first).to_be_visible()
                 expect(page.locator('#latestCarouselNext')).to_be_visible()
+                expect(page.locator('#latestCarouselPrevious')).to_have_accessible_name('Anterior en el carrusel de noticias')
+                expect(page.locator('#latestCarouselNext')).to_have_accessible_name('Siguiente en el carrusel de noticias')
                 assert page.locator('#dashboardRecent .dashboard-recent-row').count() >= 3
                 assert page.locator('#libraryFolderNav .system-folder-link').count() == 8
                 assert page.locator('#libraryFolderNav [data-topic="9"]').count() == 0
