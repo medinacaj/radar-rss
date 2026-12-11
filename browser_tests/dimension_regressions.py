@@ -1037,6 +1037,67 @@ class DimensionRegressions(unittest.TestCase):
         self.page.evaluate('openFeedHealth()')
         expect(self.page.locator('#feedHealthIssues a')).to_have_attribute('href','https://example.com/rss')
 
+    def test_local_inactivity_pause_recovers_without_changing_subscriptions(self):
+        edition=datetime.fromisoformat(fixtures.STAMP)
+        old=(edition-timedelta(days=31)).isoformat()
+        feeds=[{'id':f'medio-{i}','state':'ok' if i<2 else 'error',
+                'last_published_at':old,'error':'HTTP 404' if i==2 else None} for i in range(3)]
+        initial={**fixtures.RESPONSES['status.json'],'feeds':feeds,'errors':1}
+        self.page.route('**/data/status.json',lambda route:route.fulfill(json=initial))
+        self.page.reload()
+        self.page.wait_for_function('() => state.ready')
+        self.page.evaluate("goTo('all')")
+        news=self.page.locator('#articleGrid [data-article-id="noticia-1"]')
+        expect(news).to_be_visible()
+        news.locator('.article-save').click()
+        self.open_source_settings()
+        toggle=self.page.locator('#settingPauseInactiveSources')
+        count=self.page.locator('#inactiveSourceCount')
+        rows=self.page.locator('#settingsSources [data-source-id]')
+        expect(toggle).not_to_be_checked()
+        expect(count).to_have_text('2 fuentes con más de 30 días sin publicar')
+        self.page.locator('#settingsSources [data-source-id="medio-0"] input[type="checkbox"]').uncheck()
+        toggle.check()
+        expect(count).to_contain_text('1 en pausa automática')
+        self.page.locator('#settingsSourceStatus').select_option('inactive')
+        expect(rows).to_have_count(2)
+        expect(rows.filter(has_text='Medio de referencia 1')).to_contain_text('Pausada por inactividad')
+        self.page.locator('#settingsSourceStatus').select_option('error')
+        expect(rows).to_have_count(1)
+        expect(rows.first).to_contain_text('No disponible')
+        self.page.locator('[data-settings-tab="data"]').click()
+        self.page.evaluate('()=>{window.backup=null;downloadText=(name,body)=>window.backup=JSON.parse(body);}')
+        self.page.locator('#exportData').click()
+        self.assertTrue(self.page.evaluate('window.backup.preferences.pauseInactiveSources'))
+        self.assertEqual(self.page.evaluate('window.backup.hiddenSources'),['medio-0'])
+        self.page.locator('#settingsDone').click()
+        expect(news).not_to_be_attached()
+        expect(self.page.locator('#sourceSelect option[value="medio-2"]')).to_have_count(1)
+        self.assertIn('noticia-1',self.page.evaluate("applyFilters('saved').map(item=>item.id)"))
+        self.page.reload()
+        self.page.wait_for_function('() => state.ready')
+        self.open_source_settings()
+        expect(toggle).to_be_checked()
+        self.page.locator('#settingsSourceStatus').select_option('all')
+
+        def update(stamp, updated_feeds):
+            self.page.evaluate("""({stamp,feeds})=>{
+                pendingPublication={meta:{version:2,generated_at:stamp,total_articles:state.items.length,archive_files:[]},
+                    sources:{sources:state.sources,categories:state.categories},latest:{items:state.items},status:{checked_at:stamp,feeds}};
+                applyPendingPublication();
+            }""",{'stamp':stamp.isoformat(),'feeds':updated_feeds})
+
+        update(edition+timedelta(hours=1),[feeds[0],{**feeds[1],'state':'error','error':'HTTP 503'},feeds[2]])
+        source=rows.filter(has_text='Medio de referencia 1')
+        expect(source).to_contain_text('Pausada por inactividad')
+        expect(source).to_contain_text('No disponible')
+        update(edition+timedelta(hours=2),[{**row,'last_published_at':fixtures.STAMP} for row in feeds])
+        expect(count).to_have_text('0 fuentes con más de 30 días sin publicar · 0 en pausa automática')
+        expect(source).not_to_contain_text('Pausada por inactividad')
+        self.page.locator('#settingsDone').click()
+        expect(news).to_be_visible()
+        expect(self.page.locator('#sourceSelect option[value="medio-0"]')).to_have_count(0)
+
     def test_source_manager_updates_when_a_new_publication_changes_catalog(self):
         self.open_source_settings()
         self.page.locator('#settingsSourceSearch').fill('new.example')

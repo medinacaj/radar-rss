@@ -63,7 +63,8 @@
     if(current.tag)add('tag','Etiqueta: '+current.tag,()=>{window.RadarLibrary?.clearTagFilter();refresh(true);});
     if(state.onlyNew)add('only-new','Solo nuevas desde tu visita',()=>{state.onlyNew=false;refresh(true);});
     if(state.hideRead&&state.mode!=='saved')add('hide-read','Ocultar leídas',()=>openPreference('reading','settingHideRead'),true);
-    if(state.hiddenSources.size&&state.mode!=='saved')add('hidden-sources',state.hiddenSources.size+' fuentes ocultas',()=>openPreference('sources','settingsSourceSearch'),true);
+    const hiddenCount=hiddenSourcesForReading().size;
+    if(hiddenCount&&state.mode!=='saved')add('hidden-sources',hiddenCount+' fuentes ocultas',()=>openPreference('sources','settingsSourceSearch'),true);
     if(state.mutedKeywords.split(',').some(word=>word.trim().length>1))add('keywords','Palabras silenciadas',()=>openPreference('reading','settingKeywords'),true);
     return active;
   }
@@ -269,7 +270,7 @@
       else if(state.mode==='unread')action('Ver también las leídas',()=>{state.mode='all';refresh(true);});
       else if(state.onlyNew)action('Ver también las anteriores',()=>{state.onlyNew=false;refresh(true);});
       else if(hasScope())action('Ver todas las secciones',()=>clearScope());
-      else if(state.hiddenSources.size)action('Revisar fuentes ocultas',()=>openPreference('sources','settingsSourceSearch'));
+      else if(hiddenSourcesForReading().size)action('Revisar fuentes ocultas',()=>openPreference('sources','settingsSourceSearch'));
       else if(state.mutedKeywords.split(',').some(word=>word.trim().length>1))action('Revisar palabras silenciadas',()=>openPreference('reading','settingKeywords'));
       else if(state.mode==='saved')action('Ver todas las noticias',()=>{state.mode='all';refresh(true);});
       else {hint.textContent='Revisa las fuentes disponibles o vuelve después de la próxima actualización.';action('Revisar fuentes',()=>openPreference('sources','settingsSourceSearch'));}

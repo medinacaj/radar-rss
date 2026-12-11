@@ -20,13 +20,13 @@ const filterState={items:Array.from({length:5000},(_,i)=>({
   id:String(i),title:i===4999?'Título único':'Noticia de muestra',publisher:'Medio de prueba',
   categories:['carpeta'],source_ids:['feed'],published_at:'2026-12-04T12:00:00Z'
 })),mode:'all',category:'all',feed:'',search:'',sort:'newest',maxAge:0,hideRead:false,
-  hiddenSources:new Set(),saved:new Set(['4999']),read:new Set(['0']),mutedKeywords:''};
+  hiddenSources:new Set(),autoPausedSources:new Set(),saved:new Set(['4999']),read:new Set(['0']),mutedKeywords:''};
 const normalize=value=>value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 let normalizations=0,activeTag='',tags={'4999':['Etiqueta única']};
 const filterContext={state:filterState,window:{},stripAccents:normalize,
   newsSearchText:(item,labels=[])=>{normalizations++;return normalize([item.title,...labels].join(' '));},
   savedNews:()=>filterState.items.slice(-1),folderSources:()=>['feed'],activeFolder:'',folders:{},activeTag,tags};
-vm.createContext(filterContext);vm.runInContext(extract('applyFilters')+'\n'+extract('dashboardEligible'),filterContext);
+vm.createContext(filterContext);vm.runInContext(['isSourceHidden','applyFilters','dashboardEligible'].map(extract).join('\n'),filterContext);
 const start=library.indexOf('applyFilters=function(mode=state.mode){');
 const end=library.indexOf('const oldCard=card;',start);
 assert.ok(start>=0&&end>start);

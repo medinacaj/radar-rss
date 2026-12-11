@@ -321,7 +321,7 @@
   function applyPendingSource(){
     if(!pendingSource)return;
     const id=pendingSource;pendingSource=null;
-    if(!state.sources.some(source=>source.id===id&&!state.hiddenSources.has(id)))return;
+    if(!state.sources.some(source=>source.id===id&&!isSourceHidden(id)))return;
     state.feed=id;fillSelect();render();
     get('feedHeading')?.focus({preventScroll:true});
   }
@@ -348,7 +348,7 @@
     results.hidden=!query;
     searchStatus.hidden=!query;
     if(!query){results.replaceChildren();return;}
-    const sources=state.sources.filter(source=>!state.hiddenSources.has(source.id)&&fold(source.name).includes(query));
+    const sources=state.sources.filter(source=>!isSourceHidden(source.id)&&fold(source.name).includes(query));
     const existing=[...results.children],byId=new Map(existing.map(button=>[button.dataset.sourceId,button])),next=[];
     for(const source of sources.slice(0,30)){
       let button=byId.get(source.id);

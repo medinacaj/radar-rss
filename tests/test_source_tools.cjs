@@ -70,3 +70,24 @@ test('RSS diagnostics distinguish provider limits, deferred and mixed failures w
   assert.deepEqual(tools.filterSources(catalog,{status,healthById}).map(source=>source.id),[status]);
  }
 });
+
+test('inactivity requires a dated successful reading and uses a strict 30 day threshold',()=>{
+ const checkedAt='2026-12-11T18:57:28Z';
+ const findings=tools.sourceInactivity([
+  {id:'recent',state:'ok',last_published_at:'2026-12-10T20:00:00Z'},
+  {id:'boundary',state:'ok',last_published_at:'2026-11-11T18:57:28Z'},
+  {id:'inactive',state:'ok',last_published_at:'2026-11-11T18:57:27Z'},
+  {id:'year',state:'stale',last_published_at:'2025-10-01T15:00:00Z'},
+  {id:'failed',state:'error',last_published_at:'2026-10-01T10:00:00Z'},
+  {id:'empty',state:'empty',last_published_at:'2026-10-01T10:00:00Z'},
+  {id:'undated',state:'ok',last_published_at:null},
+  {id:'retained',state:'ok',last_published_at:'2026-10-01T10:00:00Z',latest_processed_at:null},
+  {id:'stale-empty',state:'stale',last_published_at:'2025-10-01T15:00:00Z',latest_processed_at:null},
+  {id:'future',state:'ok',last_published_at:'2026-12-11T19:30:00Z'},
+ ],checkedAt);
+ assert.deepEqual([...findings.inactive],['inactive','year','stale-empty']);
+ assert.deepEqual([...findings.assessed],['recent','boundary','inactive','year','stale-empty']);
+ assert.deepEqual([...tools.sourceInactivity([{id:'inactive',state:'ok',last_published_at:'2026-11-10T18:00:00Z'}],null).inactive],[]);
+ const filtered=tools.filterSources(sources,{status:'inactive',inactiveIds:new Set(['two'])});
+ assert.deepEqual(filtered.map(source=>source.id),['two']);
+});

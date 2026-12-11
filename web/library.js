@@ -388,7 +388,7 @@ async function markAllNewsRead(){
  // Esta acción explícita incluye el historial publicado, no solo una página.
  if(!confirm('¿Marcar como leídas todas las noticias disponibles de las fuentes activas, incluido el historial?'))return;
  if(!await bulkReadHistoryReady())return;
- const active=new Set(state.sources.filter(x=>!state.hiddenSources.has(x.id)).map(x=>x.id));
+ const active=new Set(state.sources.filter(x=>!isSourceHidden(x.id)).map(x=>x.id));
  markArticlesRead(state.items.filter(item=>(item.source_ids||[]).some(id=>active.has(id))));
 }
 async function markFolderRead(kind,id){
@@ -513,7 +513,7 @@ function toggleBookmark(item){
 }
 function unread(ids){
   const sourceIds=new Set(ids);
-  return state.items.reduce((acc,item)=>acc+Number(!state.read.has(item.id)&&(item.source_ids||[]).some(id=>sourceIds.has(id)&&!state.hiddenSources.has(id))),0);
+  return state.items.reduce((acc,item)=>acc+Number(!state.read.has(item.id)&&(item.source_ids||[]).some(id=>sourceIds.has(id)&&!isSourceHidden(id))),0);
 }
 const oldBuildNav=buildNav;
 buildNav=function(){
@@ -640,6 +640,9 @@ function decorateSources(){
   const badge=mk('span','source-health',RadarSourceTools.statusLabels[status]);badge.dataset.state=status;
   badge.title=health&&status!=='ok'?friendlyFeedProblem(health):'Estado de la última recopilación publicada';
   heading.append(mk('strong','settings-source-name',name),type,badge);
+  if(state.autoPausedSources.has(source.id)){
+   const pause=mk('span','source-health','Pausada por inactividad');pause.dataset.state='stale';heading.append(pause);
+  }
   const assignedNames=sourceFolderNames(source);
   const caption=mk('small','source-folder-caption','Carpetas: '+(assignedNames.join(', ')||'Sin carpeta'));
   const original=mk('small','source-original-category','Categoría original: '+categoryLabel(source.category));
@@ -663,6 +666,7 @@ function decorateSources(){
   const news=mk('button','source-view-news','Ver noticias');news.type='button';
   news.addEventListener('click',()=>{
    if(state.hiddenSources.has(source.id))return actionToast('Activa esta fuente para ver sus noticias.');
+   if(state.autoPausedSources.has(source.id))return actionToast('Esta fuente está en pausa por inactividad.');
    $('settingsDialog').close();pendingSourceNavigation=source.id;state.page=1;state.mode='all';goTo('all');
   });
   actions.append(open,copy,news);body.append(actions);
@@ -769,7 +773,7 @@ navigateFromHash=function(){
   }
   if(pendingSourceNavigation){
     const id=pendingSourceNavigation;pendingSourceNavigation=null;
-    if(state.pageView==='feed'&&state.category==='all'&&state.sources.some(source=>source.id===id&&!state.hiddenSources.has(id))){
+    if(state.pageView==='feed'&&state.category==='all'&&state.sources.some(source=>source.id===id&&!isSourceHidden(id))){
       state.feed=id;fillSelect();render();$('feedHeading').focus({preventScroll:true});
     }
   }
@@ -781,7 +785,7 @@ fillSelect=function(){
   if(!activeFolder&&state.category!=='all'){
     const ids=new Set(folderSources('default',state.category)),sel=$('sourceSelect'),current=state.feed;
     sel.replaceChildren(new Option('Todas las fuentes',''));
-    state.sources.filter(s=>ids.has(s.id)&&!state.hiddenSources.has(s.id))
+    state.sources.filter(s=>ids.has(s.id)&&!isSourceHidden(s.id))
       .sort((a,b)=>a.name.localeCompare(b.name,'es')).forEach(s=>sel.append(new Option(s.name,s.id)));
     sel.value=current&&[...sel.options].some(o=>o.value===current)?current:'';
     state.feed=sel.value;
@@ -807,7 +811,7 @@ applyFilters=function(mode=state.mode){
   const manualIds=activeFolder?new Set(folders[activeFolder]||[]):null;
   const filtered=input.filter(item=>{
     if(categoryIds&&!(item.source_ids||[]).some(id=>categoryIds.has(id)))return false;
-    if(mode!=='saved'&&!(item.source_ids||[]).some(id=>!state.hiddenSources.has(id)))return false;
+    if(mode!=='saved'&&!(item.source_ids||[]).some(id=>!isSourceHidden(id)))return false;
     if(manualIds&&!(item.source_ids||[]).some(id=>manualIds.has(id)))return false;
     if(state.feed&&!(item.source_ids||[]).includes(state.feed))return false;
     if(state.maxAge&&mode!=='saved'){
@@ -981,7 +985,7 @@ function mount(){
   $('exportData').addEventListener('click',e=>{
     e.preventDefault();e.stopImmediatePropagation();syncArchive();
     const obj={format:'radar-rss-settings-v3',exported_at:new Date().toISOString(),
-      preferences:{theme:state.theme,layout:state.layout,columns:state.columns,density:state.density,pageSize:state.pageSize,maxAge:state.maxAge,fontSize:state.fontSize,cardTitleSize:state.cardTitleSize,showHero:state.showHero,showImages:state.showImages,showSummaries:state.showSummaries,hideRead:state.hideRead,newTab:state.newTab,lite:state.lite,sort:state.sort,startMode:state.startMode,mutedKeywords:state.mutedKeywords,sidebarWidth:Number(storeGet('radar-sidebar-width'))||310},
+      preferences:{theme:state.theme,layout:state.layout,columns:state.columns,density:state.density,pageSize:state.pageSize,maxAge:state.maxAge,fontSize:state.fontSize,cardTitleSize:state.cardTitleSize,showHero:state.showHero,showImages:state.showImages,showSummaries:state.showSummaries,hideRead:state.hideRead,newTab:state.newTab,lite:state.lite,sort:state.sort,startMode:state.startMode,mutedKeywords:state.mutedKeywords,pauseInactiveSources:state.pauseInactiveSources,sidebarWidth:Number(storeGet('radar-sidebar-width'))||310},
       saved:[...state.saved],read:[...state.read],hiddenSources:[...state.hiddenSources],
       modules:backupModules(),savedArchive:[...archive.values()],sourceFolders:folders,folderDefaults:defaults,articleTags:tags};
     downloadText('radar-rss-respaldo-completo.json',JSON.stringify(obj,null,2),'application/json;charset=utf-8');
@@ -1026,6 +1030,7 @@ function mount(){
       }
       for(const [key,value] of [['layout',state.layout],['columns',state.columns],['theme',state.theme],['density',state.density],['font',state.fontSize],['card-title-size',state.cardTitleSize],['page-size',state.pageSize],['max-age',state.maxAge],['show-hero',state.showHero],['show-images',state.showImages],['show-summaries',state.showSummaries],['hide-read',state.hideRead],['new-tab',state.newTab],['lite',state.lite],['sort',state.sort],['start-mode',state.startMode],['keywords',state.mutedKeywords]])localStorage.setItem('radar-'+key,String(value));
       restoreModules(modules);
+      if(typeof p.pauseInactiveSources==='boolean'&&!setSourceInactivityPreference(p.pauseInactiveSources))throw Error('No se pudo guardar la pausa de fuentes');
       document.body.classList.toggle('lite',state.lite);
       window.dispatchEvent(new Event('radar-preferences-imported'));
       state.mode=state.startMode;state.page=1;

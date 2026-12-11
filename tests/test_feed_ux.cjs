@@ -71,6 +71,7 @@ window.RadarLibrary={getFeedFilters:()=>({folder:privateFolder,tag:privateTag}),
 window.RadarV12={getFeedGeo:()=>({id:geo,label:'Latinoamérica'})};
 const location={hash:'#noticias'};
 const context={window,document,state,location,console,mk:(tag,cls,text)=>node(tag,null,cls,text),sourceLabel:x=>x,categoryLabel:x=>x,
+  hiddenSourcesForReading:()=>state.hiddenSources,
   storeGet:()=>null,svgIcon:name=>node('svg',null,'ui-icon',name),
   savePref:(k,v)=>prefWrites.push([k,v]),selectedTab:name=>{settingsTab=name;},
   syncSettings(){},applyDisplaySettings(){displayChanges++;},goTo(){privateFolder=null;geo='all';state.category='all';state.feed='';location.hash='#noticias';context.render();window.emit('hashchange');},

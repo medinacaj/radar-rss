@@ -20,13 +20,29 @@
     return ['ok','error','empty','stale'].includes(health?.state)?health.state:'unknown';
   };
   const statusLabels={ok:'Lectura correcta',error:'No disponible',limited:'Límite del proveedor',deferred:'Consulta aplazada',mixed:'Error y pausa',empty:'Sin noticias',stale:'Sin novedades',unknown:'Sin diagnóstico'};
+  const inactivityPeriod=30*24*60*60*1000;
+  function sourceInactivity(feeds,checkedAt){
+    const inactive=new Set(),assessed=new Set();
+    const checked=typeof checkedAt==='string'?Date.parse(checkedAt):NaN;
+    if(!Number.isFinite(checked))return {inactive,assessed};
+    for(const feed of feeds){
+      if(!['ok','stale'].includes(feed?.state)||typeof feed.id!=='string'||typeof feed.last_published_at!=='string')continue;
+      // A successful read of undated items can carry forward an older publication date.
+      if(feed.state==='ok'&&feed.latest_processed_at===null)continue;
+      const published=Date.parse(feed.last_published_at);
+      if(!Number.isFinite(published)||published>checked)continue;
+      assessed.add(feed.id);
+      if(checked-published>inactivityPeriod)inactive.add(feed.id);
+    }
+    return {inactive,assessed};
+  }
   function filterSources(sources,options={}){
-    const {query='',visibility='all',status='all',type='all',folder='',hiddenIds=new Set(),healthById=new Map(),foldersById=new Map()}=options;
+    const {query='',visibility='all',status='all',type='all',folder='',hiddenIds=new Set(),inactiveIds=new Set(),healthById=new Map(),foldersById=new Map()}=options;
     const needle=fold(query.trim());
     return sources.filter(source=>{
       const hidden=hiddenIds.has(source.id),names=foldersById.get(source.id)||[];
       if(visibility==='visible'&&hidden||visibility==='hidden'&&!hidden)return false;
-      if(status!=='all'&&healthState(healthById.get(source.id))!==status)return false;
+      if(status==='inactive'?!inactiveIds.has(source.id):status!=='all'&&healthState(healthById.get(source.id))!==status)return false;
       if(type!=='all'&&sourceKind(source)!==type)return false;
       if(folder&&!names.includes(folder))return false;
       return !needle||fold([source.name,source.category,source.url,source.website,...names].join(' ')).includes(needle);
@@ -103,7 +119,7 @@
     for(const row of rows)lines.push([row.id,row.name,row.rss,row.website,row.folders,row.type,row.visible?'Visible':'Oculta',statusLabels[row.status]||statusLabels.unknown,row.reason]);
     return '\uFEFF'+lines.map(line=>line.map(cell).join(',')).join('\r\n');
   }
-  const api=Object.freeze({feedKey,sourceKind,healthState,statusLabels,filterSources,buildOPML,readOPML,matchOPML,buildCSV});
+  const api=Object.freeze({feedKey,sourceKind,healthState,statusLabels,sourceInactivity,filterSources,buildOPML,readOPML,matchOPML,buildCSV});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.RadarSourceTools=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
