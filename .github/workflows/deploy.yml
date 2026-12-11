@@ -5,10 +5,6 @@ on:
     branches: [main]
     paths:
       - "web/**"
-      - "scripts/**"
-      - "tests/**"
-      - "sources/**"
-      - "requirements.txt"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
     inputs:
@@ -46,6 +42,7 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements.txt
       - name: Recuperar noticias anteriores
+        if: github.event_name != 'push'
         uses: actions/cache@v4
         with:
           path: |
@@ -56,6 +53,7 @@ jobs:
           restore-keys: |
             radar-history-v1-
       - name: Recuperar catálogo de fuentes descubiertas
+        if: github.event_name != 'push'
         uses: actions/cache/restore@v4
         with:
           path: web/data/discovered-sources.json
@@ -84,9 +82,10 @@ jobs:
             cp "$RUNNER_TEMP/radar-restore/events.json" web/data/events.json
           fi
       - name: Recuperar historial anterior de Pages
-        if: ${{ inputs.restore_run_id == '' }}
+        if: github.event_name != 'push' && inputs.restore_run_id == ''
         run: python scripts/recover_history.py web/data
       - name: Recuperar agenda independiente de la retención de noticias
+        if: github.event_name != 'push'
         run: |
           if [ ! -f "$RUNNER_TEMP/radar-restore/events.json" ]; then
             python scripts/recover_events.py web/data
@@ -115,17 +114,22 @@ jobs:
           node tests/test_reader_ux.cjs
           node tests/test_reading_state.cjs
       - name: Investigar fuentes nuevas cuando corresponda (cada 48 horas)
+        if: github.event_name != 'push'
         run: python scripts/source_discovery.py --recover-published --runtime-opml "$RUNNER_TEMP/effective-feeds.opml"
       - name: Conservar revisión incluso si la ingesta posterior falla
+        if: github.event_name != 'push'
         uses: actions/cache/save@v4
         with:
           path: web/data/discovered-sources.json
           key: radar-discovery-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Auditar catálogo efectivo (curado y AUTO)
+        if: github.event_name != 'push'
         run: python scripts/audit_feeds.py --opml "$RUNNER_TEMP/effective-feeds.opml"
       - name: Obtener noticias
+        if: github.event_name != 'push'
         run: python scripts/collect.py --opml "$RUNNER_TEMP/effective-feeds.opml" --out web/data --days 45 --workers 8 --image-fallback
       - name: Obtener actividades de los próximos 90 días
+        if: github.event_name != 'push'
         run: |
           python scripts/collect_events.py --catalog sources/feeds.opml --config sources/events.json --direct-config sources/events-direct.json --out web/data/events.json --generation-from web/data/meta.json
           python - <<'PYAGENDA'
@@ -136,6 +140,9 @@ jobs:
           doc["events_version"] = 1
           path.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n")
           PYAGENDA
+      - name: Conservar la edición publicada al actualizar la interfaz
+        if: github.event_name == 'push'
+        run: python scripts/reuse_published_data.py web
       - name: Validar JSON antes de publicar
         run: python scripts/validate_data.py web/data
       - name: Registrar generación esperada
@@ -151,6 +158,7 @@ jobs:
           python scripts/audit_editorial.py web/data --report editorial-audit.md
           cat editorial-audit.md >> "$GITHUB_STEP_SUMMARY"
       - name: Resguardar JSON públicos (copia de recuperación de 90 días)
+        if: github.event_name != 'push'
         uses: actions/upload-artifact@v4
         with:
           name: radar-public-data-${{ github.run_id }}
@@ -205,4 +213,10 @@ jobs:
         env:
           RADAR_EXPECTED_GENERATION: ${{ needs.build.outputs.generation }}
           RADAR_PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-        run: python scripts/check_pages.py "$RADAR_PAGE_URL" --attempts 8 --delay 15 --expected-generation "$RADAR_EXPECTED_GENERATION"
+          RADAR_PUBLISH_EVENT: ${{ github.event_name }}
+        run: |
+          flags=()
+          if [[ "$RADAR_PUBLISH_EVENT" == 'push' ]]; then
+            flags+=(--allow-stale-generation)
+          fi
+          python scripts/check_pages.py "$RADAR_PAGE_URL" --attempts 8 --delay 15 --expected-generation "$RADAR_EXPECTED_GENERATION" "${flags[@]}"

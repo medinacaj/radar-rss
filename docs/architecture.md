@@ -1,6 +1,6 @@
 # Arquitectura — Radar RSS
 
-El contenido se extrae de `sources/feeds.opml` por `scripts/collect.py`, se normaliza/agrupa y se publica como JSON estático en `web/data/`. La aplicación `web/` se sirve desde GitHub Pages. El workflow `deploy.yml` recopila noticias aproximadamente cada hora (:17 UTC, sujeto a demoras de GitHub) y publica el sitio. Las pruebas Python usan `unittest`; las comprobaciones de UI incluyen Node y archivos `.cjs`. **No ejecutar recolección en la CI de PR:** depende de red externa y puede activar fuentes reales.
+El contenido se extrae de `sources/feeds.opml` por `scripts/collect.py`, se normaliza y se publica como JSON estático en `web/data/`. GitHub Pages sirve la aplicación `web/`. El workflow `deploy.yml` programa la recopilación cada hora en el minuto 17 UTC, sujeta a demoras de GitHub. Un cambio de interfaz publica el frontend con la generación de datos que ya sirve Pages, incluida Agenda y los RSS de salida. Si los archivos pertenecen a ediciones distintas, la publicación se detiene. El monitor sigue midiendo la antigüedad real de la edición. La recopilación se ejecuta en el ciclo programado o en una ejecución manual autorizada. La CI de los PR usa datos de prueba con Python, Node y Playwright.
 
 ## Contratos a preservar
 - No romper rutas públicas ni cambios de formato de datos sin actualizar consumidores y pruebas.

@@ -18,8 +18,11 @@ def download(url: str) -> bytes:
         return response.read(8_000_000)
 
 
-def verify(base_url: str, fetch=download, *, now: datetime | None = None, expected_generation: str | None = None) -> dict:
-    """Confirm rendered shell and mutually consistent, recently generated public data."""
+def verify(base_url: str, fetch=download, *, now: datetime | None = None,
+           expected_generation: str | None = None, allow_stale_generation: bool = False) -> dict:
+    """Confirm the rendered shell and the exact or recently generated public data."""
+    if allow_stale_generation and expected_generation is None:
+        raise ValueError("Se requiere una generación exacta para republicar datos antiguos")
     base_url = base_url.rstrip("/") + "/"
     parsed = urlsplit(base_url)
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
@@ -65,7 +68,7 @@ def verify(base_url: str, fetch=download, *, now: datetime | None = None, expect
         raise ValueError("Fecha de generación sin zona horaria")
     current = now or datetime.now(timezone.utc)
     age = current - timestamp
-    if age > timedelta(hours=24) or age < -timedelta(minutes=10):
+    if (age > timedelta(hours=24) and not allow_stale_generation) or age < -timedelta(minutes=10):
         raise ValueError(f"El portal está desactualizado: última generación {generated}")
     agenda_count = upcoming_count = pending_count = source_ok = source_total = None
     if meta.get('events_version') == 1:
@@ -90,13 +93,16 @@ def main() -> int:
     parser.add_argument("--attempts", type=int, default=6)
     parser.add_argument("--delay", type=float, default=12)
     parser.add_argument("--expected-generation", help="Generación exacta del artefacto construido")
+    parser.add_argument("--allow-stale-generation", action="store_true",
+                        help="Verificar una republicación de interfaz que conserva la generación anterior")
     args = parser.parse_args()
     if not 1 <= args.attempts <= 10 or not 0 <= args.delay <= 60:
         parser.error("Argumentos de reintento fuera de rango")
     last_error = None
     for attempt in range(1, args.attempts + 1):
         try:
-            result = verify(args.url, expected_generation=args.expected_generation)
+            result = verify(args.url, expected_generation=args.expected_generation,
+                            allow_stale_generation=args.allow_stale_generation)
             serialized = json.dumps(result, ensure_ascii=False)
             print("Pages verificado: " + serialized)
             if os.environ.get('GITHUB_ACTIONS') == 'true':
