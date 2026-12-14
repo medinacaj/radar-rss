@@ -9,7 +9,7 @@ from urllib.request import Request, urlopen
 from site_config import DATA_URL
 
 BASE = DATA_URL
-STALE_HOURS = 18
+STALE_HOURS = 4  # Same freshness threshold as the website.
 MAX_ERRORS = 5
 FEED_STATES = frozenset({"ok", "empty", "stale", "error"})
 RSS_REASONS = {

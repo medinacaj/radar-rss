@@ -123,7 +123,7 @@ Requiere tener Git instalado y autenticado. No pegues contraseñas ni tokens en 
 - **CI Python/Node:** `.github/workflows/ci.yml`; se ejecuta en PR y `main`.
 - **Navegadores:** `.github/workflows/responsive.yml` ejecuta siete tamaños en Chromium, Firefox y WebKit usando fixtures RSS y HTTPS local, con capturas descargables en los artifacts de CI. WebKit no equivale a un iPhone físico.
 - **Accesibilidad:** incluye controles automáticos de estructura, idioma, encabezados y nombres accesibles; falta contrastar la experiencia completa con VoiceOver/TalkBack y dispositivos reales.
-- **Supervisión del sitio:** `.github/workflows/monitor.yml` revisa la web tras cada publicación y periódicamente. Una fecha mayor de 18 horas, >=5 RSS con error o una publicación fallida abre una única issue. Al recuperarse, la cierra. Cancelar una publicación reemplazada por otra no se considera incidencia.
+- **Supervisión del sitio:** `.github/workflows/monitor.yml` revisa la web tras cada publicación y periódicamente. Una recopilación con más de 4 horas de atraso, 5 o más RSS con error o una publicación fallida abre una única incidencia. La publicación y el estado de las fuentes se informan por separado. Al recuperarse, la cierra. Cancelar una publicación reemplazada por otra no se considera incidencia.
 - **Historial:** `latest.json` contiene 300 registros y `archive-XX.json` se descarga bajo demanda. El límite total es 5.000 artículos y 45 días como máximo, no un compromiso de conservación permanente.
 
 ### Pruebas adicionales de navegador

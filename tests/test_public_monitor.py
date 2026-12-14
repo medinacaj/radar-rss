@@ -24,6 +24,15 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(assess(*docs(), NOW, "success"), [])
         self.assertEqual(assess(*docs(errors=MAX_ERRORS - 1), NOW), [])
 
+    def test_collection_delay_threshold_matches_web_and_is_not_a_feed_failure(self):
+        for age in (3.99, 4):
+            with self.subTest(age=age):
+                self.assertEqual(check_public_health.assess_sections(*docs(age=age), NOW), ([], []))
+        site, rss = check_public_health.assess_sections(*docs(age=4.25), NOW)
+        self.assertTrue(any("Noticias sin actualizar" in alert and "límite 4 h" in alert
+                            for alert in site), site)
+        self.assertEqual(rss, [])
+
     def test_alerts_for_staleness_and_errors(self):
         reports = assess(*docs(age=STALE_HOURS + 1, errors=MAX_ERRORS), NOW)
         self.assertTrue(any("sin actualizar" in x for x in reports), reports)
