@@ -181,7 +181,7 @@ jobs:
           python scripts/verify_pages_artifact.py "$RUNNER_TEMP/radar-pages" --revision "$GITHUB_SHA"
           python scripts/validate_data.py "$RUNNER_TEMP/radar-pages/data"
       - name: Preparar sitio
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           name: github-pages-${{ github.run_attempt }}
           path: ${{ runner.temp }}/radar-pages
