@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 18
     steps:
       - name: Descargar repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Instalar Python
         uses: actions/setup-python@v5
         with:
@@ -197,7 +197,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Descargar verificador del repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Preparar Python para verificación
         uses: actions/setup-python@v5
         with:
