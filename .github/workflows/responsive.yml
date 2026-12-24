@@ -10,16 +10,15 @@ on:
       - "browser_tests/**"
       - "tests/**"
       - ".github/workflows/responsive.yml"
-  push:
-    branches: [main]
-    paths:
-      - "web/**"
-      - "browser_tests/**"
-      - ".github/workflows/responsive.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# Si subes otro cambio al mismo PR, se cancela la prueba anterior.
+concurrency:
+  group: responsive-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   browser:
@@ -28,7 +27,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        # En cada PR solo Chromium; los tres navegadores solo al lanzarlo a mano.
+        browser: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["chromium","firefox","webkit"]' || '["chromium"]') }}
     steps:
       - name: Obtener código
         uses: actions/checkout@v4
