@@ -1,0 +1,17 @@
+{
+ "bbc.com/mundo": ["https://feeds.bbci.co.uk/mundo/rss.xml"],
+ "elpais.com/cultura": ["https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/cultura/portada"],
+ "lavanguardia.com/internacional": ["https://www.lavanguardia.com/rss/internacional.xml"],
+ "elconfidencial.com/mundo": ["https://rss.elconfidencial.com/mundo/"],
+ "news.un.org/es/story": ["https://news.un.org/feed/subscribe/es/news/all/rss.xml"],
+ "theconversation.com": ["https://theconversation.com/es/articles.atom"],
+ "g1.globo.com": ["https://g1.globo.com/rss/g1/"],
+ "rtve.es/noticias": ["https://api2.rtve.es/rss/temas_noticias.xml"],
+ "cio.com": ["https://www.cio.com/es/feed/"],
+ "eldiario.com": ["https://eldiario.com/feed/"],
+ "incibe.es": ["https://www.incibe.es/rss.xml", "https://www.incibe.es/feed/vulnerabilities"],
+ "welivesecurity.com/es": ["https://www.welivesecurity.com/es/rss/feed/"],
+ "nacion.com/el-pais": ["https://www.nacion.com/arc/outboundfeeds/rss/?outputType=xml"],
+ "abc.com.py/nacionales": ["https://www.abc.com.py/arc/outboundfeeds/rss/nacionales/?outputType=xml"],
+ "publico.es/internacional": ["https://www.publico.es/feed/", "https://www.publico.es/rss/"]
+}

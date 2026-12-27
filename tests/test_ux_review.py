@@ -51,8 +51,6 @@ class UxReviewTests(unittest.TestCase):
         self.assertIn('puede demorarse', health)
         self.assertIn('no inicia una recopilación', health)
         self.assertNotRegex(self.html, r'cada (?:tres|3) horas')
-        cron = (ROOT / '.github/workflows/deploy.yml').read_text(encoding='utf-8')
-        self.assertIn('17 * * * *', cron)
 
     def test_resize_handle_inside_landmark(self):
         aside = self.html[self.html.index('<aside'):self.html.index('</aside>')]

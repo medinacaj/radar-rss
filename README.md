@@ -1,5 +1,7 @@
 # Radar-RSS · Gestor y lector de fuentes RSS/Atom
 
+> **Desde el 27-12-2026 el sitio se publica desde [`v2/`](v2/README.md).** El resto de este documento describe la versión anterior, conservada como vuelta atrás.
+
 **Interfaz verificada el 11-12-2026** con `app.js?v=9.12.14` y caché `radar-rss-v101`. Consulta la hora de la última recopilación en el [manifiesto publicado](https://medinacaj.github.io/radar-rss/data/meta.json).
 
 Para retomar: [Memoria operativa](docs/MEMORIA_OPERATIVA.md), [Decisiones](docs/DECISIONES.md), [Continuidad de nueva sesión](docs/CONTINUIDAD_NUEVA_SESION.md) y [Changelog](CHANGELOG.md).

@@ -29,7 +29,7 @@ class CompactTopbarTests(unittest.TestCase):
         self.assertIn('cada 15 minutos',self.app)
         self.assertIn('cada hora',self.app)
         workflow=(ROOT/'.github/workflows/deploy.yml').read_text(encoding='utf-8')
-        self.assertIn('cron: "17 * * * *"',workflow)
+        self.assertNotIn('cron:',workflow)
         self.assertIn('refreshPublishedData()',self.app)
         self.assertIn("('refreshNow').addEventListener('click'",self.app)
         self.assertIn('id="lastUpdate"',self.html)
