@@ -123,6 +123,12 @@ class Collect(unittest.TestCase):
                                           (text.replace('5,5', '5,7'), 'https://b.cl/2', NOW, '')))})
         self.assertEqual(sorted(len(i['also_in']) for i in items), [0, 1])
 
+    def test_undated_items_go_last(self):
+        undated = rss(('Sin fecha', 'https://a.cl/1', NOW, '')).replace(b'pubDate', b'otra')
+        items, _ = self.run_at(NOW, {'a.cl': Response(200, '', undated),
+                                     'b.cl': Response(200, '', rss(('Con fecha', 'https://b.cl/1', NOW - timedelta(days=9), '')))})
+        self.assertEqual([i['title'] for i in items], ['Con fecha', 'Sin fecha'])
+
     def test_public_feeds_keep_their_addresses(self):
         self.run_at(NOW, {'a.cl': Response(200, '', rss(('Uno &amp; dos', 'https://a.cl/1', NOW, ''))),
                           'b.cl': Response(200, '', rss(('Otra', 'https://b.cl/1', NOW, '')))})
