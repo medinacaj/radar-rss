@@ -86,7 +86,7 @@ jobs:
           key: radar-agenda-${{ github.run_id }}-${{ github.run_attempt }}
       - id: edicion
         run: python -c "import json; print('valor=' + json.load(open('web/data/noticias.json'))['generated_at'])" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           name: sitio-${{ github.run_attempt }}
           path: v2/web
