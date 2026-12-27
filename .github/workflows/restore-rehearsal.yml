@@ -50,7 +50,7 @@ jobs:
           done
           echo "Edición reconstruida y verificada en un servidor aislado de producción." >> "$GITHUB_STEP_SUMMARY"
       - name: Conservar copia del ensayo
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: radar-restore-rehearsal-${{ github.run_id }}
           path: ${{ runner.temp }}/radar-rehearsal
