@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar RSS — Noticias de medios y fuentes oficiales</title>
+<meta name="description" content="Titulares de medios y fuentes oficiales en español, con enlace directo a la publicación original.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: http: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#lista">Saltar a las noticias</a>
+<header class="top">
+  <button id="menuBtn" class="btn only-small" aria-expanded="false" aria-controls="menu">Secciones</button>
+  <a class="brand" href="#/"><img src="icono.svg" alt="" width="26" height="26">Radar RSS</a>
+  <input id="buscar" type="search" placeholder="Buscar" aria-label="Buscar en las noticias" autocomplete="off">
+  <button id="ajustesBtn" class="btn">Ajustes</button>
+</header>
+<div class="shell">
+  <nav id="menu" aria-label="Secciones"></nav>
+  <main id="lista" tabindex="-1">
+    <div class="head">
+      <h1 id="titulo">Noticias</h1>
+      <p id="estado" role="status">Cargando…</p>
+    </div>
+    <div id="nuevas" hidden><button class="btn main">Hay una edición nueva: mostrarla</button></div>
+    <div id="contenido"></div>
+    <button id="mas" class="btn more" hidden>Mostrar más</button>
+  </main>
+</div>
+<dialog id="ajustes" aria-labelledby="ajustesTitulo">
+  <form method="dialog">
+    <h2 id="ajustesTitulo">Ajustes</h2>
+    <label>Tema <select data-pref="theme"><option value="system">Según el dispositivo<option value="light">Claro<option value="dark">Oscuro</select></label>
+    <label>Columnas <select data-pref="columns"><option value="auto">Automáticas<option>2<option>3<option>4<option>5<option>6</select></label>
+    <label>Tamaño del titular <input data-pref="card-title-size" type="range" min="14" max="22"></label>
+    <label class="check"><input data-pref="show-images" type="checkbox"> Mostrar imágenes</label>
+    <label class="check"><input data-pref="show-summaries" type="checkbox"> Mostrar extractos</label>
+    <label class="check"><input data-pref="hide-read" type="checkbox"> Ocultar las leídas</label>
+    <label class="check"><input data-pref="new-tab" type="checkbox"> Abrir las noticias en otra pestaña</label>
+    <p class="note">Tus preferencias, leídas y guardadas quedan solo en este navegador.</p>
+    <button class="btn main">Listo</button>
+  </form>
+</dialog>
+<noscript>Radar RSS necesita JavaScript para mostrar las noticias.</noscript>
+</body>
+</html>

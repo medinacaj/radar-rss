@@ -163,7 +163,7 @@ def collect(catalog: dict, out: Path, state_path: Path, *, now: datetime | None 
         for key in {item['source_id'], *(a['source_id'] for a in item['also_in'])}:
             counts[key] += 1
     generated = iso(now)
-    report = [{**{k: s[k] for k in ('id', 'name', 'category', 'site')}, 'articles': counts[s['id']],
+    report = [{**{k: s[k] for k in ('id', 'name', 'category', 'site')}, 'replaces': s.get('replaces', []), 'articles': counts[s['id']],
                **{k: states[s['id']].get(k) for k in ('result', 'error', 'ok_at', 'latest', 'failures', 'retry_at')}}
               for s in catalog['sources']]
     topics = [{**{k: t[k] for k in ('id', 'name', 'category')}, 'articles': sum(t['id'] in i['topics'] for i in public)}
