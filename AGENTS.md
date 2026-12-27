@@ -14,7 +14,7 @@ Este archivo recoge reglas compartidas para trabajar desde ChatGPT Chat y Claude
 
 ## Proyecto
 Python 3.12 para ingesta y pruebas; frontend JavaScript estático; GitHub Pages.
-- **`v2/` es el producto publicado desde el 27-12-2026** (leer `v2/README.md`): `v2/radar/` recolecta, `v2/sources/` define fuentes y temas, `v2/web/` es la interfaz. No consulta Google Noticias.
+- **`v2/` es el producto publicado desde el 27-12-2026** (leer `v2/README.md`): `v2/radar/` recolecta, `v2/sources/` define fuentes y temas, `v2/web/` es la interfaz. No consulta Google Noticias. Reutiliza de `scripts/` la agenda, los temas en alza, las imágenes y la validación de fuentes. No retirar herramientas existentes sin petición expresa (D-13).
 - `web/`, `scripts/`, `sources/feeds.opml`, `tests/` y `browser_tests/` son la v1, conservada como vuelta atrás y como origen del catálogo. No añadirle funciones.
 - Preferencia expresa del usuario (2026-11-10): pulsar un titular o imagen de noticia abre directamente la URL original del medio. No expandir titulares ni interceptarlos con una vista previa interna; comparar medios es una acción explícita independiente. Conservar la preferencia de pestaña y la navegación nativa con teclado/modificadores/clic central.
 - `.github/workflows/publicar.yml`: ingestión periódica y publicación; no modificar sin tarea explícita. `deploy.yml` republica la v1 y solo se lanza a mano.
@@ -23,7 +23,7 @@ Python 3.12 para ingesta y pruebas; frontend JavaScript estático; GitHub Pages.
 ```sh
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
-(cd v2 && python -m unittest discover -s tests -v && node --check web/app.js)
+(cd v2 && python -m unittest discover -s tests -v && for f in web/*.js; do node --check $f || exit 1; done)
 node --check web/app.js
 node --check web/library.js
 node --check web/sidebar-layout.js

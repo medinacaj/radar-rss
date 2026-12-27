@@ -38,8 +38,7 @@ jobs:
         working-directory: v2
         run: |
           python -m unittest discover -s tests -v
-          node --check web/app.js
-          node --check web/sw.js
+          for f in web/*.js; do node --check "$f"; done
       - name: Validar sintaxis frontend
         run: |
           node --check web/app.js

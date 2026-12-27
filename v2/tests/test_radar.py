@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 from migrar import build  # noqa: E402
 from radar import collect as C  # noqa: E402
+from radar.descubrir import investigate, judge  # noqa: E402
 from radar.semilla import convert  # noqa: E402
 from radar.vigilar import assess  # noqa: E402
 from radar.net import FetchError, Response, safe_url  # noqa: E402
@@ -174,6 +175,76 @@ class Catalog(unittest.TestCase):
         self.assertEqual(len({s['id'] for s in catalog['sources']}), len(catalog['sources']))
         for topic in catalog['topics']:
             compile_query(topic['query'])
+
+
+class Tools(unittest.TestCase):
+    """Herramientas recuperadas de la v1: descubrimiento, tipo editorial, imágenes y temas en alza."""
+
+    def catalog(self):
+        return {'sources': [source('a', 'a.cl'), source('b', 'b.cl')], 'topics': [],
+                'pending': [{'site': 'nuevo.cl', 'category': '04 - Chile', 'names': ['RADAR — Diario Nuevo']}]}
+
+    def test_discovery_adds_pending_and_linked_media_every_48_hours(self):
+        states = {'a': {'links': ['enlazado.cl', 'facebook.com', 'solo.cl']}, 'b': {'links': ['enlazado.cl', 'facebook.com', 'a.cl']}}
+        asked = []
+
+        def probe(row):
+            asked.append(row['site'])
+            return {'accepted': True, 'url': f"https://{row['site']}/feed"}
+        auto = investigate({}, self.catalog(), states, NOW, probe)
+        self.assertEqual(asked, ['nuevo.cl', 'enlazado.cl'])
+        self.assertEqual([(s['name'], s['category'], s['auto']) for s in auto['sources']],
+                         [('AUTO — Diario Nuevo', '04 - Chile', True), ('AUTO — enlazado.cl', '02 - Tecnología', True)])
+        investigate(auto, self.catalog(), states, NOW + timedelta(hours=47), probe)
+        self.assertEqual(len(asked), 2)
+        failing = {auto['sources'][0]['id']: {'failures': 12}}
+        self.assertEqual(len(investigate(auto, self.catalog(), failing, NOW, probe)['sources']), 1)
+
+    def test_wordpress_signature_is_not_part_of_the_excerpt(self):
+        xml = ('<rss version="2.0"><channel><item><title>Una noticia de prueba larga</title><link>https://a.cl/1</link>'
+               '<description>El extracto. The post Una noticia de prueba larga appeared first on A.</description></item></channel></rss>')
+        self.assertEqual(parse_feed(xml.encode(), source('a', 'a.cl'), NOW)[0]['summary'], 'El extracto.')
+
+    def test_unknown_media_must_match_the_category_in_spanish(self):
+        rule = {'terms': ['tecnologia']}
+        titles = ['La tecnología que llega a las escuelas de la región', 'Una nueva tecnología para el agua en el norte',
+                  'El futuro de la tecnología en los hospitales']
+        good = rss(*[(t, f'https://m.cl/{n}', NOW, '') for n, t in enumerate(titles)])
+        other = rss(*[(f'Resultados de la liga y el partido número {n}', f'https://m.cl/{n}', NOW, '') for n in range(4)])
+        self.assertTrue(judge(good, 'm.cl', NOW, rule)['accepted'])
+        self.assertFalse(judge(other, 'm.cl', NOW, rule)['accepted'])
+        self.assertTrue(judge(other, 'm.cl', NOW)['accepted'])
+
+    def test_discovered_sources_are_collected_and_published(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out, state = Path(folder, 'data'), Path(folder, 'state.json')
+            C.save(state, {'auto': {'checked_at': '2026-12-27T00:00:00Z', 'sources': [
+                {**source('n', 'n.cl'), 'name': 'AUTO — Nuevo', 'auto': True}]}})
+            body = rss(('Una noticia', 'https://n.cl/1', NOW, 'Lee <a href="https://www.otro.cl/x">otro</a>'))
+            C.collect(self.catalog(), out, state, now=NOW, fetch=lambda url, **_: Response(200, url, body))
+            report = json.loads((out / 'fuentes.json').read_text())
+            self.assertIn(('n', True), [(s['id'], s['auto']) for s in report['sources']])
+            self.assertEqual(json.loads(state.read_text())['sources']['n']['links'], ['otro.cl'])
+            self.assertEqual(json.loads((out / 'tendencias.json').read_text())['topics'], [])
+
+    def test_recovered_image_survives_the_next_reading(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out, state = Path(folder, 'data'), Path(folder, 'state.json')
+            body = rss(('Una noticia', 'https://a.cl/1', NOW, ''))
+            run = lambda: C.collect(self.catalog(), out, state, now=NOW, fetch=lambda url, **_: Response(200, url, body))  # noqa: E731
+            run()
+            memory = json.loads(state.read_text())
+            memory['articles'][0].update(image='https://a.cl/f.jpg', image_checked_at='2026-12-27T11:00:00Z')
+            C.save(state, memory)
+            run()
+            item = json.loads((out / 'archivo.json').read_text())['articles'][0]
+            self.assertEqual(item['image'], 'https://a.cl/f.jpg')
+            self.assertNotIn('image_checked_at', item)
+
+    def test_type_is_only_what_the_publisher_declares(self):
+        raw = rss(('Columna', 'https://a.cl/1', NOW, ''), ('Otra', 'https://a.cl/2', NOW, ''))
+        raw = raw.replace(b'<title>Columna</title>', '<title>Columna</title><category>Opinión</category>'.encode())
+        self.assertEqual([i.get('type') for i in parse_feed(raw, source('a', 'a.cl'), NOW)], ['opinion', None])
 
 
 if __name__ == '__main__':

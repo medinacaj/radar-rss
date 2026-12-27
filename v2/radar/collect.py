@@ -14,7 +14,8 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import net
+from . import net, v1
+from .descubrir import investigate
 from .feeds import write_feeds
 from .parse import InvalidFeed, fold, iso, parse_feed
 from .topics import tag
@@ -69,12 +70,14 @@ def read_source(source: dict, previous: dict, now: datetime, fetch) -> tuple[lis
         if reply.status == 304:
             return [], {**state, 'result': 'sin_cambios', 'checked_at': iso(now), 'ok_at': iso(now),
                         'failures': 0, 'retry_at': None, 'error': None}
-        items = parse_feed(reply.body, source, now)
+        links = set(state.get('links') or [])
+        items = parse_feed(reply.body, source, now, links=links)
         latest = max((i['published_at'] for i in items if i['published_at']), default=None)
         return items, {
             'result': 'ok' if items else 'vacia', 'checked_at': iso(now), 'ok_at': iso(now),
             'failures': 0, 'retry_at': None, 'error': None, 'latest': latest or state.get('latest'),
             'etag': reply.headers.get('etag'), 'modified': reply.headers.get('last-modified'),
+            'links': sorted(links)[:80],
         }
     except (net.FetchError, InvalidFeed) as exc:
         error, asked = str(exc), getattr(exc, 'retry_after', None)
@@ -127,11 +130,17 @@ def retain(items: list[dict], now: datetime) -> list[dict]:
 
 
 def collect(catalog: dict, out: Path, state_path: Path, *, now: datetime | None = None,
-            fetch=net.fetch, workers: int = 12) -> dict:
+            fetch=net.fetch, workers: int = 12, explore: bool = False) -> dict:
+    """Con `explore` también busca fuentes nuevas e imágenes, que visitan páginas de los medios."""
     now = now or datetime.now(timezone.utc)
     out.mkdir(parents=True, exist_ok=True)
-    sources = {s['id']: s for s in catalog['sources']}
     memory = load(state_path, {})
+    auto = memory.get('auto', {})
+    if explore:
+        auto = investigate(auto, catalog, memory.get('sources', {}), now)
+    found = [s for s in auto.get('sources', []) if s['url'] not in {k['url'] for k in catalog['sources']}]
+    catalog = {**catalog, 'sources': catalog['sources'] + found}
+    sources = {s['id']: s for s in catalog['sources']}
     states = {k: v for k, v in memory.get('sources', {}).items() if k in sources}
     articles = {a['id']: a for a in memory.get('articles', []) if a.get('source_id') in sources}
 
@@ -152,11 +161,16 @@ def collect(catalog: dict, out: Path, state_path: Path, *, now: datetime | None 
                         if known['source_id'] != key:
                             continue  # La misma noticia en dos canales del medio: gana el primero.
                         item['first_seen_at'] = known['first_seen_at']
+                        if not item['image'] and known.get('image_checked_at'):
+                            item.update(image=known.get('image'), image_checked_at=known['image_checked_at'])
                     articles[item['id']] = item
 
     kept = retain(list(articles.values()), now)
-    save(state_path, {'sources': states, 'articles': kept})
-    public = group([dict(item) for item in kept])
+    if explore:
+        print(v1.images(kept, catalog['sources'], now), 'imágenes recuperadas del sitio del medio')
+    save(state_path, {'sources': states, 'articles': kept, 'auto': auto})
+    save(out / 'tendencias.json', {**v1.trends(kept, catalog['sources'], now), 'generated_at': iso(now)})
+    public = group([{k: v for k, v in item.items() if k != 'image_checked_at'} for item in kept])
     tag(public, catalog['topics'])
     # Sin fecha del medio no se sabe si es nueva: va al final, no a la portada.
     public.sort(key=lambda item: item['published_at'] or '', reverse=True)
@@ -166,7 +180,7 @@ def collect(catalog: dict, out: Path, state_path: Path, *, now: datetime | None 
         for key in {item['source_id'], *(a['source_id'] for a in item['also_in'])}:
             counts[key] += 1
     generated = iso(now)
-    report = [{**{k: s[k] for k in ('id', 'name', 'category', 'site')}, 'replaces': s.get('replaces', []), 'articles': counts[s['id']],
+    report = [{**{k: s[k] for k in ('id', 'name', 'category', 'site', 'url')}, 'auto': s.get('auto', False), 'replaces': s.get('replaces', []), 'articles': counts[s['id']],
                **{k: states[s['id']].get(k) for k in ('result', 'error', 'ok_at', 'latest', 'failures', 'retry_at')}}
               for s in catalog['sources']]
     topics = [{**{k: t[k] for k in ('id', 'name', 'category')}, 'articles': sum(t['id'] in i['topics'] for i in public)}
@@ -176,7 +190,8 @@ def collect(catalog: dict, out: Path, state_path: Path, *, now: datetime | None 
         totals[row['result']] += 1
     save(out / 'archivo.json', {'generated_at': generated, 'articles': public})
     save(out / 'fuentes.json', {'generated_at': generated, 'sources': report, 'topics': topics,
-                                'totals': totals, 'pending': len(catalog['pending'])})
+                                'totals': totals, 'pending': len(catalog['pending']),
+                                'discovery': {k: auto.get(k) for k in ('checked_at', 'last', 'sources')}})
     write_feeds(out.parent / 'feeds', public, list(dict.fromkeys(s['category'] for s in catalog['sources'])), now)
     # La portada se escribe al final: su fecha anuncia una edición completa.
     save(out / 'noticias.json', {'generated_at': generated, 'total': len(public), 'articles': public[:LATEST]})
@@ -189,7 +204,7 @@ def main() -> None:
     parser.add_argument('--state', type=Path, default=ROOT / '.estado.json')
     options = parser.parse_args()
     catalog = json.loads(CATALOG.read_text('utf-8'))
-    result = collect(catalog, options.out, options.state)
+    result = collect(catalog, options.out, options.state, explore=True)
     print(json.dumps(result, ensure_ascii=False))
     if not result['articles'] or not result.get('ok', 0) + result.get('sin_cambios', 0):
         raise SystemExit('Ninguna fuente respondió: no se debe publicar como edición nueva.')
