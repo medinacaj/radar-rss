@@ -1396,6 +1396,16 @@
    ]
   },
   {
+   "id": "b0bbc162929de70c",
+   "name": "MEDIO — INCIBE | Alertas de ciberseguridad",
+   "category": "02 - Tecnología",
+   "url": "https://www.incibe.es/rss.xml",
+   "site": "https://incibe.es",
+   "replaces": [
+    "568fbf64c05d18f5"
+   ]
+  },
+  {
    "id": "f0e23f74085c4f21",
    "name": "MEDIO — Computerworld España",
    "category": "02 - Tecnología",
@@ -1446,6 +1456,16 @@
    ]
   },
   {
+   "id": "96757dcdaa35cd02",
+   "name": "MEDIO — La Vanguardia | Internacional",
+   "category": "03 - Internacionales",
+   "url": "https://www.lavanguardia.com/rss/internacional.xml",
+   "site": "https://lavanguardia.com/internacional",
+   "replaces": [
+    "37fa4cdde05e0511"
+   ]
+  },
+  {
    "id": "177c7afdaada9473",
    "name": "MEDIO — elDiario.es",
    "category": "03 - Internacionales",
@@ -1453,6 +1473,26 @@
    "site": "https://www.eldiario.es",
    "replaces": [
     "60f147d1f769d1b4"
+   ]
+  },
+  {
+   "id": "47d744907da4b419",
+   "name": "MEDIO — El Confidencial | Mundo",
+   "category": "03 - Internacionales",
+   "url": "https://rss.elconfidencial.com/mundo/",
+   "site": "https://elconfidencial.com/mundo",
+   "replaces": [
+    "8ea7ed49da9733b8"
+   ]
+  },
+  {
+   "id": "15c41c21b19b0fa1",
+   "name": "MEDIO — The Conversation | Ciencia y análisis en español",
+   "category": "03 - Internacionales",
+   "url": "https://theconversation.com/es/articles.atom",
+   "site": "https://theconversation.com",
+   "replaces": [
+    "4f4db7e3a416afe7"
    ]
   },
   {
@@ -1637,6 +1677,16 @@
    ]
   },
   {
+   "id": "e0cb161d54caee93",
+   "name": "MEDIO — TalCual",
+   "category": "05 - Venezuela",
+   "url": "https://talcualdigital.com/feed/",
+   "site": "https://talcualdigital.com",
+   "replaces": [
+    "14435b4b88ad93fc"
+   ]
+  },
+  {
    "id": "4f523f8afa227fb0",
    "name": "MEDIO — Últimas Noticias",
    "category": "05 - Venezuela",
@@ -1741,6 +1791,16 @@
    ]
   },
   {
+   "id": "f314e42f95c99254",
+   "name": "MEDIO — El Diario | Venezuela",
+   "category": "05 - Venezuela",
+   "url": "https://eldiario.com/feed/",
+   "site": "https://eldiario.com",
+   "replaces": [
+    "469a177a97b73aab"
+   ]
+  },
+  {
    "id": "b7f8f20bc13b98d2",
    "name": "MEDIO — Clarín Argentina",
    "category": "06 - Latinoamérica",
@@ -1771,6 +1831,16 @@
    ]
   },
   {
+   "id": "acedbb77fc828633",
+   "name": "MEDIO — G1 Brasil",
+   "category": "06 - Latinoamérica",
+   "url": "https://g1.globo.com/rss/g1/",
+   "site": "https://g1.globo.com",
+   "replaces": [
+    "badf9cb794dc3781"
+   ]
+  },
+  {
    "id": "04237c3d98d7ac3b",
    "name": "MEDIO — La República Colombia",
    "category": "06 - Latinoamérica",
@@ -1778,6 +1848,16 @@
    "site": "https://larepublica.co",
    "replaces": [
     "9613829fa6d2974d"
+   ]
+  },
+  {
+   "id": "ef27004af35a6d08",
+   "name": "MEDIO — Chequeado | Verificación",
+   "category": "06 - Latinoamérica",
+   "url": "https://chequeado.com/feed/",
+   "site": "https://chequeado.com/ultimas-noticias",
+   "replaces": [
+    "51dfc0437c658725"
    ]
   },
   {
@@ -1791,6 +1871,26 @@
    ]
   },
   {
+   "id": "defb5b9673ae26ed",
+   "name": "MEDIO — ABC Color | Paraguay",
+   "category": "06 - Latinoamérica",
+   "url": "https://www.abc.com.py/arc/outboundfeeds/rss/nacionales/?outputType=xml",
+   "site": "https://abc.com.py/nacionales",
+   "replaces": [
+    "4909138b2a0504e6"
+   ]
+  },
+  {
+   "id": "ed525d3bc5a55bf9",
+   "name": "MEDIO — El Deber | Bolivia",
+   "category": "06 - Latinoamérica",
+   "url": "https://eldeber.com.bo/feed/",
+   "site": "https://eldeber.com.bo/pais",
+   "replaces": [
+    "dc0294c8f64b77b0"
+   ]
+  },
+  {
    "id": "03631c6fe757bbd2",
    "name": "MEDIO — Diario Libre | República Dominicana",
    "category": "06 - Latinoamérica",
@@ -1798,6 +1898,16 @@
    "site": "https://diariolibre.com/actualidad",
    "replaces": [
     "fb68f490039d4b3b"
+   ]
+  },
+  {
+   "id": "f2b2e78fdb36c6f9",
+   "name": "MEDIO — La Nación | Costa Rica",
+   "category": "06 - Latinoamérica",
+   "url": "https://www.nacion.com/arc/outboundfeeds/rss/?outputType=xml",
+   "site": "https://nacion.com/el-pais",
+   "replaces": [
+    "89fde87c10526325"
    ]
   },
   {
@@ -2391,13 +2501,6 @@
    ]
   },
   {
-   "site": "incibe.es",
-   "category": "02 - Tecnología",
-   "names": [
-    "RADAR — INCIBE | Alertas de ciberseguridad"
-   ]
-  },
-  {
    "site": "welivesecurity.com/es",
    "category": "02 - Tecnología",
    "names": [
@@ -2501,27 +2604,6 @@
    "category": "03 - Internacionales",
    "names": [
     "RADAR — RTVE | Noticias"
-   ]
-  },
-  {
-   "site": "lavanguardia.com/internacional",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — La Vanguardia | Internacional"
-   ]
-  },
-  {
-   "site": "elconfidencial.com/mundo",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — El Confidencial | Mundo"
-   ]
-  },
-  {
-   "site": "theconversation.com",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — The Conversation | Ciencia y análisis en español"
    ]
   },
   {
@@ -2683,13 +2765,6 @@
    ]
   },
   {
-   "site": "talcualdigital.com",
-   "category": "05 - Venezuela",
-   "names": [
-    "MEDIO — TalCual"
-   ]
-  },
-  {
    "site": "eltiempove.com",
    "category": "05 - Venezuela",
    "names": [
@@ -2711,13 +2786,6 @@
    ]
   },
   {
-   "site": "eldiario.com",
-   "category": "05 - Venezuela",
-   "names": [
-    "RADAR — El Diario | Venezuela"
-   ]
-  },
-  {
    "site": "diariodelosandes.com",
    "category": "05 - Venezuela",
    "names": [
@@ -2729,20 +2797,6 @@
    "category": "06 - Latinoamérica",
    "names": [
     "RADAR — El Universal México"
-   ]
-  },
-  {
-   "site": "g1.globo.com",
-   "category": "06 - Latinoamérica",
-   "names": [
-    "RADAR — G1 Brasil"
-   ]
-  },
-  {
-   "site": "chequeado.com/ultimas-noticias",
-   "category": "06 - Latinoamérica",
-   "names": [
-    "RADAR — Chequeado | Verificación"
    ]
   },
   {
@@ -2764,27 +2818,6 @@
    "category": "06 - Latinoamérica",
    "names": [
     "RADAR — OjoPúblico | Investigación"
-   ]
-  },
-  {
-   "site": "abc.com.py/nacionales",
-   "category": "06 - Latinoamérica",
-   "names": [
-    "RADAR — ABC Color | Paraguay"
-   ]
-  },
-  {
-   "site": "eldeber.com.bo/pais",
-   "category": "06 - Latinoamérica",
-   "names": [
-    "RADAR — El Deber | Bolivia"
-   ]
-  },
-  {
-   "site": "nacion.com/el-pais",
-   "category": "06 - Latinoamérica",
-   "names": [
-    "RADAR — La Nación | Costa Rica"
    ]
   },
   {

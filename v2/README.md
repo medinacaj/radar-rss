@@ -29,6 +29,13 @@ Las carpetas propias, las etiquetas y los temas seguidos de la v1 no se muestran
 - `tools/descubrir.py`: busca feeds oficiales respetando `robots.txt`. Su resultado se revisa antes de entrar en `verificadas.json`.
 - `web/`: sitio estático. Funciona en cualquier carpeta y hosting.
 
+## Comprobado con fuentes reales (27-12-2026)
+
+- 73 medios que antes dependían de Google tienen ya feed oficial comprobado; 86 siguen en `pending`, varios porque su `robots.txt` o su servidor no permiten la lectura automática, y eso se respeta.
+- Dos ejecuciones con minutos de diferencia dieron 7 y 30 errores. Buena parte de la diferencia son respuestas 415, 403 y 202 de medios que habían respondido bien poco antes desde otro servidor de GitHub. Indicio, no prueba, de que esos medios bloquean según la dirección de origen. Las noticias ya recogidas se conservan mientras tanto.
+- Los IDs de las 2.245 noticias directas publicadas ese día coinciden con los que calcula la v2.
+- Coste conocido: se pierde la cola larga de medios que solo aparecían a través de Google.
+
 ## Uso
 
 ```sh

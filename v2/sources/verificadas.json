@@ -370,5 +370,71 @@
   "checked_at": "2026-12-27T19:24:29Z",
   "entries": 50,
   "latest": "2026-12-27T19:16:00Z"
+ },
+ "incibe.es": {
+  "url": "https://www.incibe.es/rss.xml",
+  "checked_at": "2026-12-27T19:31:51Z",
+  "entries": 10,
+  "latest": "2026-12-25T04:00:01Z"
+ },
+ "lavanguardia.com/internacional": {
+  "url": "https://www.lavanguardia.com/rss/internacional.xml",
+  "checked_at": "2026-12-27T19:31:51Z",
+  "entries": 50,
+  "latest": "2026-12-27T18:51:28Z"
+ },
+ "elconfidencial.com/mundo": {
+  "url": "https://rss.elconfidencial.com/mundo/",
+  "checked_at": "2026-12-27T19:31:51Z",
+  "entries": 15,
+  "latest": "2026-12-27T17:29:00Z"
+ },
+ "theconversation.com": {
+  "url": "https://theconversation.com/es/articles.atom",
+  "checked_at": "2026-12-27T19:31:51Z",
+  "entries": 50,
+  "latest": "2026-12-23T18:22:28Z"
+ },
+ "talcualdigital.com": {
+  "url": "https://talcualdigital.com/feed/",
+  "checked_at": "2026-12-27T19:31:51Z",
+  "entries": 20,
+  "latest": "2026-12-27T18:52:28Z"
+ },
+ "eldiario.com": {
+  "url": "https://eldiario.com/feed/",
+  "checked_at": "2026-12-27T19:31:51Z",
+  "entries": 12,
+  "latest": "2026-12-27T18:55:09Z"
+ },
+ "g1.globo.com": {
+  "url": "https://g1.globo.com/rss/g1/",
+  "checked_at": "2026-12-27T19:31:51Z",
+  "entries": 50,
+  "latest": "2026-12-27T19:24:29Z"
+ },
+ "chequeado.com/ultimas-noticias": {
+  "url": "https://chequeado.com/feed/",
+  "checked_at": "2026-12-27T19:31:51Z",
+  "entries": 50,
+  "latest": "2026-12-23T15:25:13Z"
+ },
+ "abc.com.py/nacionales": {
+  "url": "https://www.abc.com.py/arc/outboundfeeds/rss/nacionales/?outputType=xml",
+  "checked_at": "2026-12-27T19:31:51Z",
+  "entries": 50,
+  "latest": "2026-12-24T21:42:06Z"
+ },
+ "eldeber.com.bo/pais": {
+  "url": "https://eldeber.com.bo/feed/",
+  "checked_at": "2026-12-27T19:31:51Z",
+  "entries": 25,
+  "latest": "2026-12-27T19:21:43Z"
+ },
+ "nacion.com/el-pais": {
+  "url": "https://www.nacion.com/arc/outboundfeeds/rss/?outputType=xml",
+  "checked_at": "2026-12-27T19:31:51Z",
+  "entries": 50,
+  "latest": "2026-12-27T19:15:00Z"
  }
 }
