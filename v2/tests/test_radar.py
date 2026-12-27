@@ -1,7 +1,9 @@
+import io
 import json
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -115,6 +117,18 @@ class Collect(unittest.TestCase):
         # Al recuperarse vuelve a la normalidad.
         _, rows = self.run_at(NOW + timedelta(hours=3), {'a.cl': good, 'b.cl': Response(304, '')})
         self.assertEqual((rows['a']['result'], rows['a']['failures']), ('ok', 0))
+
+    def test_log_tells_why_each_source_fails(self):
+        good = Response(200, '', rss(('Nota', 'https://b.cl/1', NOW, '')))
+        steps = [(NOW, FetchError('http', 'HTTP 429\n::error::x', 429, '7200')), (NOW + timedelta(hours=1), None),
+                 (NOW + timedelta(hours=3), good)]
+        logs = []
+        for now, answer in steps:
+            with redirect_stdout(io.StringIO()) as log:
+                self.run_at(now, {'a.cl': answer, 'b.cl': good})
+            logs.append(log.getvalue())
+        line = 'MEDIO — a | Sección · motivo: HTTP 429 ::error::x\n'
+        self.assertEqual(logs, [f'[error] {line}', f'[pausa] {line}', ''])
 
     def test_same_headline_groups_only_across_publishers(self):
         text = 'Banco Central sube la tasa a 5,5% en diciembre'
