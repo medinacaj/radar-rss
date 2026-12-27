@@ -54,7 +54,7 @@ python -m http.server -d web 8000
 
 ## Publicación
 
-`publicar.yml` recolecta cada hora y publica. El estado entre ciclos vive en la caché de Actions; si falta, se parte de las noticias ya publicadas. Si ninguna fuente responde, no se publica. `monitor.yml` avisa en un issue si la edición supera 12 h o falla más del 20 % de las fuentes.
+`publicar.yml` recolecta cada hora y publica. El estado entre ciclos vive en la caché de Actions; si falta, se parte de las noticias ya publicadas. Si ninguna fuente responde, no se publica. El log de la recolección muestra el motivo de cada fuente con error o en pausa. `monitor.yml` avisa en un issue si la edición supera 12 h o falla más del 20 % de las fuentes.
 
 **Volver a la v1:** en Actions, desactivar «Publicar Radar RSS» y ejecutar «Volver a la v1 (solo manual)». Para recuperar sus noticias, indicar la ejecución 52135040858, cuya copia caduca hacia el 27-03-2027.
 

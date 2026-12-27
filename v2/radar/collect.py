@@ -188,6 +188,9 @@ def collect(catalog: dict, out: Path, state_path: Path, *, now: datetime | None 
     totals = defaultdict(int)
     for row in report:
         totals[row['result']] += 1
+        if row['error']:  # También en pausa: conserva el motivo del último intento.
+            reason = f"[{row['result']}] {row['name'][:57]} · motivo: {str(row['error'])[:200]}"
+            print(' '.join(reason.split()), flush=True)  # En una sola línea, aunque el motivo traiga saltos.
     save(out / 'archivo.json', {'generated_at': generated, 'articles': public})
     save(out / 'fuentes.json', {'generated_at': generated, 'sources': report, 'topics': topics,
                                 'totals': totals, 'pending': len(catalog['pending']),
