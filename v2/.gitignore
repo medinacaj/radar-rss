@@ -1,0 +1,5 @@
+web/data/
+web/feeds/
+.estado.json
+__pycache__/
+.agenda.json

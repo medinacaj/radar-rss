@@ -2,7 +2,7 @@ name: Vigilar publicación de RadarRRS
 
 on:
   workflow_run:
-    workflows: ["Actualizar noticias y publicar"]
+    workflows: ["Publicar Radar RSS"]
     types: [completed]
   schedule:
     - cron: '45 */6 * * *'
@@ -29,12 +29,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt
       - name: Evaluar sitio publicado
         id: evaluate
         continue-on-error: true
         env:
           DEPLOY_CONCLUSION: ${{ github.event.workflow_run.conclusion || 'success' }}
-        run: python scripts/check_public_health.py > health-report.txt 2>&1
+        working-directory: v2
+        run: python -m radar.vigilar https://medinacaj.github.io/radar-rss/ > ../health-report.txt 2>&1
       - name: Publicar alerta única o cerrar tras recuperarse
         env:
           GH_TOKEN: ${{ github.token }}

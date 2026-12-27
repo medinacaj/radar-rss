@@ -1,20 +1,14 @@
-name: Actualizar noticias y publicar
+name: Volver a la v1 (solo manual)
 
+# Vuelta atrás: republica la versión anterior. Antes hay que desactivar «Publicar Radar RSS»,
+# o su próximo ciclo volverá a publicar la v2.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "web/**"
-      - ".github/workflows/deploy.yml"
   workflow_dispatch:
     inputs:
       restore_run_id:
         description: "ID de una ejecución anterior con copia radar-public-data; solo para recuperación manual"
         required: false
         type: string
-  schedule:
-    # Cada hora (UTC); GitHub puede retrasar ejecuciones programadas.
-    - cron: "17 * * * *"
 
 permissions:
   contents: read

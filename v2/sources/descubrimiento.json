@@ -1,0 +1,2532 @@
+{
+ "checked_at": "2026-12-27T19:31:51Z",
+ "sites": [
+  {
+   "site": "ai.meta.com",
+   "names": [
+    "RADAR — Meta AI"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://ai.meta.com/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://ai.meta.com/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://ai.meta.com/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://ai.meta.com/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://ai.meta.com/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "perplexity.ai",
+   "names": [
+    "RADAR — Perplexity"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://perplexity.ai/",
+     "HTTP 403"
+    ]
+   ],
+   "reason": "acceso denegado (HTTP 403)"
+  },
+  {
+   "site": "csic.es/es/actualidad-del-csic",
+   "names": [
+    "RADAR — CSIC | Investigación de IA"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: Tiempo de espera agotado"
+  },
+  {
+   "site": "aesia.digital.gob.es/es/actualidad",
+   "names": [
+    "RADAR — AESIA | Supervisión y gobernanza de IA"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://aesia.digital.gob.es/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://aesia.digital.gob.es/rss",
+     "no es un feed"
+    ],
+    [
+     "https://aesia.digital.gob.es/rss.xml",
+     "no es un feed"
+    ],
+    [
+     "https://aesia.digital.gob.es/feed.xml",
+     "no es un feed"
+    ],
+    [
+     "https://aesia.digital.gob.es/arc/outboundfeeds/rss/?outputType=xml",
+     "no es un feed"
+    ],
+    [
+     "https://aesia.digital.gob.es/es/actualidad/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://aesia.digital.gob.es/es/actualidad/rss",
+     "no es un feed"
+    ],
+    [
+     "https://aesia.digital.gob.es/es/actualidad/rss.xml",
+     "no es un feed"
+    ],
+    [
+     "https://aesia.digital.gob.es/es/actualidad/feed.xml",
+     "no es un feed"
+    ],
+    [
+     "https://aesia.digital.gob.es/es/actualidad/arc/outboundfeeds/rss/?outputType=xml",
+     "no es un feed"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "incibe.es",
+   "names": [
+    "RADAR — INCIBE | Alertas de ciberseguridad"
+   ],
+   "accepted": true,
+   "tried": [],
+   "entries": 10,
+   "own_links": 10,
+   "latest": "2026-12-25T04:00:01Z",
+   "sample": [
+    "Boletín de vulnerabilidades",
+    "Boletín de vulnerabilidades"
+   ],
+   "url": "https://www.incibe.es/rss.xml"
+  },
+  {
+   "site": "welivesecurity.com/es",
+   "names": [
+    "RADAR — WeLiveSecurity | Ciberseguridad en español"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://www.welivesecurity.com/es/rss/feed/",
+     "La respuesta no es RSS ni Atom"
+    ],
+    [
+     "https://welivesecurity.com/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://welivesecurity.com/rss",
+     "no es un feed"
+    ],
+    [
+     "https://welivesecurity.com/rss.xml",
+     "no es un feed"
+    ],
+    [
+     "https://welivesecurity.com/feed.xml",
+     "no es un feed"
+    ],
+    [
+     "https://welivesecurity.com/arc/outboundfeeds/rss/?outputType=xml",
+     "no es un feed"
+    ],
+    [
+     "https://welivesecurity.com/es/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://welivesecurity.com/es/rss",
+     "no es un feed"
+    ],
+    [
+     "https://welivesecurity.com/es/rss.xml",
+     "no es un feed"
+    ],
+    [
+     "https://welivesecurity.com/es/feed.xml",
+     "no es un feed"
+    ],
+    [
+     "https://welivesecurity.com/es/arc/outboundfeeds/rss/?outputType=xml",
+     "no es un feed"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "portalerp.com",
+   "names": [
+    "RADAR — Portal ERP Latinoamérica"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://portalerp.com/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://portalerp.com/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://portalerp.com/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://portalerp.com/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://portalerp.com/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "cioslatam.com",
+   "names": [
+    "RADAR — CIO's LATAM"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://cioslatam.com/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://cioslatam.com/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://cioslatam.com/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://cioslatam.com/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://cioslatam.com/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "cio.com",
+   "names": [
+    "RADAR — CIO España | Tecnología empresarial"
+   ],
+   "accepted": true,
+   "tried": [
+    [
+     "https://www.cio.com/es/feed/",
+     "robots"
+    ],
+    [
+     "https://www.cio.com/feed/",
+     "robots"
+    ],
+    [
+     "https://cio.com/feed/",
+     "robots"
+    ]
+   ],
+   "entries": 20,
+   "own_links": 20,
+   "latest": "2026-12-25T10:01:51Z",
+   "sample": [
+    "Making AI intelligence a collective effort",
+    "AI is embedding intelligence and efficiency into the IT operations landscape at lower cost"
+   ],
+   "url": "https://www.cio.com/feed/"
+  },
+  {
+   "site": "ituser.es",
+   "names": [
+    "RADAR — IT User"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://ituser.es/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://ituser.es/rss",
+     "no es un feed"
+    ],
+    [
+     "https://ituser.es/rss.xml",
+     "no es un feed"
+    ],
+    [
+     "https://ituser.es/feed.xml",
+     "no es un feed"
+    ],
+    [
+     "https://ituser.es/arc/outboundfeeds/rss/?outputType=xml",
+     "no es un feed"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "interempresas.net",
+   "names": [
+    "RADAR — Interempresas TIC"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://interempresas.net/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://interempresas.net/rss",
+     {
+      "entries": 2,
+      "own_links": 2,
+      "latest": "2026-12-25T23:00:00Z",
+      "accepted": false,
+      "sample": [
+       "FEMAC estrena la tercera temporada de su Agropodcast con ocho nuevos episodios @femac_cat",
+       "Mowi obtiene la máxima calificación del CDP en clima, bosques y seguridad hídrica"
+      ]
+     }
+    ],
+    [
+     "https://interempresas.net/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://interempresas.net/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://interempresas.net/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "itreseller.es",
+   "names": [
+    "RADAR — IT Reseller"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: SSLError"
+  },
+  {
+   "site": "cnnespanol.cnn.com",
+   "names": [
+    "RADAR — CNN en Español"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://cnnespanol.cnn.com/",
+     "Documento demasiado grande"
+    ],
+    [
+     "https://cnnespanol.cnn.com/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://cnnespanol.cnn.com/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://cnnespanol.cnn.com/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://cnnespanol.cnn.com/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://cnnespanol.cnn.com/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "es-us.noticias.yahoo.com",
+   "names": [
+    "RADAR — Yahoo Noticias EE. UU. | Empresas y consumo (español)"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://es-us.noticias.yahoo.com/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://es-us.noticias.yahoo.com/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://es-us.noticias.yahoo.com/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://es-us.noticias.yahoo.com/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://es-us.noticias.yahoo.com/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "apnews.com/hub/noticias",
+   "names": [
+    "RADAR — AP Noticias en Español"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://apnews.com/hub/noticias/",
+     "HTTP 403"
+    ]
+   ],
+   "reason": "acceso denegado (HTTP 403)"
+  },
+  {
+   "site": "reuters.com/world",
+   "names": [
+    "RADAR — Reuters Mundo"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://reuters.com/world/",
+     "robots"
+    ],
+    [
+     "https://reuters.com/",
+     "robots"
+    ],
+    [
+     "https://reuters.com/feed/",
+     "robots"
+    ],
+    [
+     "https://reuters.com/rss",
+     "robots"
+    ],
+    [
+     "https://reuters.com/rss.xml",
+     "robots"
+    ],
+    [
+     "https://reuters.com/feed.xml",
+     "robots"
+    ],
+    [
+     "https://reuters.com/arc/outboundfeeds/rss/?outputType=xml",
+     "robots"
+    ],
+    [
+     "https://reuters.com/world/feed/",
+     "robots"
+    ],
+    [
+     "https://reuters.com/world/rss",
+     "robots"
+    ],
+    [
+     "https://reuters.com/world/rss.xml",
+     "robots"
+    ],
+    [
+     "https://reuters.com/world/feed.xml",
+     "robots"
+    ],
+    [
+     "https://reuters.com/world/arc/outboundfeeds/rss/?outputType=xml",
+     "robots"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "efe.com",
+   "names": [
+    "RADAR — EFE | Cultura internacional",
+    "RADAR — EFE | Latinoamérica"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://efe.com/feed/",
+     "HTTP 500"
+    ],
+    [
+     "https://efe.com/rss",
+     "HTTP 500"
+    ],
+    [
+     "https://efe.com/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://efe.com/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://efe.com/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "elpais.com/cultura",
+   "names": [
+    "RADAR — El País | Cultura"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/cultura/portada",
+     "robots"
+    ],
+    [
+     "https://elpais.com/cultura/",
+     "HTTP 403"
+    ]
+   ],
+   "reason": "acceso denegado (HTTP 403)"
+  },
+  {
+   "site": "es.euronews.com",
+   "names": [
+    "RADAR — Euronews | Cultura internacional"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://es.euronews.com/feed/",
+     "HTTP 406"
+    ],
+    [
+     "https://es.euronews.com/rss",
+     "HTTP 406"
+    ],
+    [
+     "https://es.euronews.com/rss.xml",
+     "HTTP 406"
+    ],
+    [
+     "https://es.euronews.com/feed.xml",
+     "HTTP 406"
+    ],
+    [
+     "https://es.euronews.com/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 406"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "rtve.es/noticias",
+   "names": [
+    "RADAR — RTVE | Noticias"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://api2.rtve.es/rss/temas_noticias.xml",
+     "robots"
+    ],
+    [
+     "https://rtve.es/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://rtve.es/rss",
+     "no es un feed"
+    ],
+    [
+     "https://rtve.es/rss.xml",
+     "robots"
+    ],
+    [
+     "https://rtve.es/feed.xml",
+     "robots"
+    ],
+    [
+     "https://rtve.es/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ],
+    [
+     "https://rtve.es/noticias/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://rtve.es/noticias/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://rtve.es/noticias/rss.xml",
+     "robots"
+    ],
+    [
+     "https://rtve.es/noticias/feed.xml",
+     "robots"
+    ],
+    [
+     "https://rtve.es/noticias/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "lavanguardia.com/internacional",
+   "names": [
+    "RADAR — La Vanguardia | Internacional"
+   ],
+   "accepted": true,
+   "tried": [],
+   "entries": 50,
+   "own_links": 50,
+   "latest": "2026-12-27T18:51:28Z",
+   "sample": [
+    "La comunidad internacional se moviliza ante un posible ataque de EE.UU. a Cuba",
+    "Al menos un muerto y seis heridos, uno grave, en otro ataque ruso con drones sobre Kyiv"
+   ],
+   "url": "https://www.lavanguardia.com/rss/internacional.xml"
+  },
+  {
+   "site": "elconfidencial.com/mundo",
+   "names": [
+    "RADAR — El Confidencial | Mundo"
+   ],
+   "accepted": true,
+   "tried": [],
+   "entries": 15,
+   "own_links": 15,
+   "latest": "2026-12-27T17:29:00Z",
+   "sample": [
+    "Un informe revela que Fuerza Aérea de EE.UU. no estaba preparada contra Irán, según el NYT",
+    "Tras 170 años, los grandes almacenes BHV de París cierran y dejan en el aire 650 empleos"
+   ],
+   "url": "https://rss.elconfidencial.com/mundo/"
+  },
+  {
+   "site": "theconversation.com",
+   "names": [
+    "RADAR — The Conversation | Ciencia y análisis en español"
+   ],
+   "accepted": true,
+   "tried": [],
+   "entries": 50,
+   "own_links": 50,
+   "latest": "2026-12-23T18:22:28Z",
+   "sample": [
+    "Materiales para que la IA crezca con salud",
+    "¿Gastar más en defensa? La opinión pública responde"
+   ],
+   "url": "https://theconversation.com/es/articles.atom"
+  },
+  {
+   "site": "www.nationalgeographic.com.es",
+   "names": [
+    "RADAR — National Geographic España | Ciencia y naturaleza"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: HTTP 403"
+  },
+  {
+   "site": "factual.afp.com/doc.afp.com",
+   "names": [
+    "RADAR — AFP Factual | Verificación"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: HTTP 403"
+  },
+  {
+   "site": "news.un.org/es/story",
+   "names": [
+    "RADAR — Noticias ONU | Actualidad mundial"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://news.un.org/feed/subscribe/es/news/all/rss.xml",
+     "robots"
+    ],
+    [
+     "https://news.un.org/es/story/",
+     "HTTP 404"
+    ],
+    [
+     "https://news.un.org/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://news.un.org/rss",
+     "no es un feed"
+    ],
+    [
+     "https://news.un.org/rss.xml",
+     "no es un feed"
+    ],
+    [
+     "https://news.un.org/feed.xml",
+     "no es un feed"
+    ],
+    [
+     "https://news.un.org/arc/outboundfeeds/rss/?outputType=xml",
+     "no es un feed"
+    ],
+    [
+     "https://news.un.org/es/story/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://news.un.org/es/story/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://news.un.org/es/story/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://news.un.org/es/story/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://news.un.org/es/story/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "paho.org/es/noticias",
+   "names": [
+    "RADAR — OPS | Salud en las Américas"
+   ],
+   "accepted": true,
+   "tried": [
+    [
+     "https://paho.org/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://paho.org/rss",
+     "HTTP 404"
+    ]
+   ],
+   "entries": 10,
+   "own_links": 10,
+   "latest": "2026-12-22T16:09:00Z",
+   "sample": [
+    "El Niño: PAHO warns health risks could increase across the Americas in 2027",
+    "2026: Diez acontecimientos que marcaron la salud en las Américas"
+   ],
+   "url": "https://www.paho.org/en/rss.xml"
+  },
+  {
+   "site": "swissinfo.ch/spa",
+   "names": [
+    "RADAR — SWI swissinfo.ch | Español"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://swissinfo.ch/feed/",
+     "HTTP 410"
+    ],
+    [
+     "https://swissinfo.ch/rss",
+     "HTTP 410"
+    ],
+    [
+     "https://swissinfo.ch/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://swissinfo.ch/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://swissinfo.ch/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ],
+    [
+     "https://swissinfo.ch/spa/feed/",
+     "HTTP 410"
+    ],
+    [
+     "https://swissinfo.ch/spa/rss",
+     "HTTP 410"
+    ],
+    [
+     "https://swissinfo.ch/spa/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://swissinfo.ch/spa/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://swissinfo.ch/spa/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "publico.es/internacional",
+   "names": [
+    "RADAR — Público | Internacional"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://www.publico.es/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://www.publico.es/rss/",
+     "HTTP 404"
+    ],
+    [
+     "https://publico.es/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://publico.es/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://publico.es/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://publico.es/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://publico.es/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ],
+    [
+     "https://publico.es/internacional/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://publico.es/internacional/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://publico.es/internacional/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://publico.es/internacional/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://publico.es/internacional/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "fintechile.org",
+   "names": [
+    "RADAR — FinteChile | Pagos e innovación",
+    "RADAR — FinteChile"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://fintechile.org/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://fintechile.org/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://fintechile.org/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://fintechile.org/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://fintechile.org/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "bcentral.cl",
+   "names": [
+    "RADAR — Banco Central de Chile | Tasas de interés",
+    "RADAR — Banco Central de Chile"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: El dominio no resuelve a una dirección pública"
+  },
+  {
+   "site": "gob.cl",
+   "names": [
+    "RADAR — Gobierno de Chile"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: Tiempo de espera agotado"
+  },
+  {
+   "site": "subtel.gob.cl",
+   "names": [
+    "RADAR — SUBTEL"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://subtel.gob.cl/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://subtel.gob.cl/rss",
+     "no es un feed"
+    ],
+    [
+     "https://subtel.gob.cl/rss.xml",
+     "no es un feed"
+    ],
+    [
+     "https://subtel.gob.cl/feed.xml",
+     "no es un feed"
+    ],
+    [
+     "https://subtel.gob.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "no es un feed"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "sabes.cl",
+   "names": [
+    "REGIONAL — Sabes | Gran Concepción (Google Noticias)",
+    "RADAR — Sabes | Gran Concepción"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://sabes.cl/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://sabes.cl/rss",
+     "no es un feed"
+    ],
+    [
+     "https://sabes.cl/rss.xml",
+     "no es un feed"
+    ],
+    [
+     "https://sabes.cl/feed.xml",
+     "no es un feed"
+    ],
+    [
+     "https://sabes.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "no es un feed"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "biobiochile.cl",
+   "names": [
+    "RADAR — BioBioChile"
+   ],
+   "accepted": true,
+   "tried": [],
+   "entries": 20,
+   "own_links": 20,
+   "latest": "2026-11-11T05:17:22Z",
+   "sample": [
+    "Fracasa moción de censura contra jefe del Pentágono, Pete Hegseth, en EEUU",
+    "Unos 700 camioneros se movilizan y causan cortes de ruta en Bío Bío: hay reunión clave est"
+   ],
+   "url": "https://feeds.feedburner.com/radiobiobio/NNeJ"
+  },
+  {
+   "site": "emol.com",
+   "names": [
+    "RADAR — Emol"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://emol.com/feed/",
+     "ConnectionError"
+    ],
+    [
+     "https://emol.com/rss",
+     "ConnectionError"
+    ],
+    [
+     "https://emol.com/rss.xml",
+     "ConnectionError"
+    ],
+    [
+     "https://emol.com/feed.xml",
+     "ConnectionError"
+    ],
+    [
+     "https://emol.com/arc/outboundfeeds/rss/?outputType=xml",
+     "ConnectionError"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "24horas.cl",
+   "names": [
+    "RADAR — 24 Horas"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://24horas.cl/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://24horas.cl/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://24horas.cl/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://24horas.cl/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://24horas.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "t13.cl",
+   "names": [
+    "RADAR — T13"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://t13.cl/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://t13.cl/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://t13.cl/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://t13.cl/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://t13.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "meganoticias.cl",
+   "names": [
+    "RADAR — Meganoticias"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://meganoticias.cl/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://meganoticias.cl/rss",
+     "ConnectionError"
+    ],
+    [
+     "https://meganoticias.cl/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://meganoticias.cl/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://meganoticias.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "elmostrador.cl",
+   "names": [
+    "RADAR — El Mostrador"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://elmostrador.cl/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://elmostrador.cl/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://elmostrador.cl/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://elmostrador.cl/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://elmostrador.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "eldesconcierto.cl",
+   "names": [
+    "RADAR — El Desconcierto"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://eldesconcierto.cl/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://eldesconcierto.cl/rss",
+     "no es un feed"
+    ],
+    [
+     "https://eldesconcierto.cl/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://eldesconcierto.cl/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://eldesconcierto.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "canal9.cl",
+   "names": [
+    "RADAR — Canal 9 Biobío TV",
+    "RADAR — Canal 9 Biobío TV | Gran Concepción"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://canal9.cl/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://canal9.cl/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://canal9.cl/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://canal9.cl/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://canal9.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "encancha.cl",
+   "names": [
+    "RADAR — En Cancha"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://encancha.cl/feed/",
+     "HTTP 403"
+    ],
+    [
+     "https://encancha.cl/rss",
+     "HTTP 403"
+    ],
+    [
+     "https://encancha.cl/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://encancha.cl/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://encancha.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "fne.gob.cl",
+   "names": [
+    "RADAR — Fiscalía Nacional Económica"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://fne.gob.cl/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://fne.gob.cl/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://fne.gob.cl/rss.xml",
+     "no es un feed"
+    ],
+    [
+     "https://fne.gob.cl/feed.xml",
+     "no es un feed"
+    ],
+    [
+     "https://fne.gob.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "uchile.cl/noticias",
+   "names": [
+    "RADAR — Universidad de Chile | Noticias"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: ConnectionError"
+  },
+  {
+   "site": "talcualdigital.com",
+   "names": [
+    "MEDIO — TalCual"
+   ],
+   "accepted": true,
+   "tried": [],
+   "entries": 20,
+   "own_links": 20,
+   "latest": "2026-12-27T18:52:28Z",
+   "sample": [
+    "Denuncian a Maduro, Cabello y Delcy Rodríguez en Argentina por detención de Germán Giulian",
+    "Teleférico de Caracas retoma operaciones luego de seis meses cerrado por los terremotos"
+   ],
+   "url": "https://talcualdigital.com/feed/"
+  },
+  {
+   "site": "eltiempove.com",
+   "names": [
+    "REGIONAL — El Tiempo Venezuela | Dominio actual (Google Noticias)"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://eltiempove.com/",
+     "Tiempo de espera agotado"
+    ],
+    [
+     "https://eltiempove.com/feed/",
+     "Tiempo de espera agotado"
+    ],
+    [
+     "https://eltiempove.com/rss",
+     "Tiempo de espera agotado"
+    ],
+    [
+     "https://eltiempove.com/rss.xml",
+     "Tiempo de espera agotado"
+    ],
+    [
+     "https://eltiempove.com/feed.xml",
+     "Tiempo de espera agotado"
+    ],
+    [
+     "https://eltiempove.com/arc/outboundfeeds/rss/?outputType=xml",
+     "Tiempo de espera agotado"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "bcv.org.ve",
+   "names": [
+    "RADAR — Banco Central de Venezuela"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: SSLError"
+  },
+  {
+   "site": "bancaynegocios.com",
+   "names": [
+    "RADAR — Banca y Negocios | Google Noticias"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://www.bancaynegocios.com/feed/",
+     "robots"
+    ],
+    [
+     "https://www.bancaynegocios.com/home/feed/",
+     "robots"
+    ],
+    [
+     "https://bancaynegocios.com/feed/",
+     "robots"
+    ],
+    [
+     "https://bancaynegocios.com/rss",
+     "robots"
+    ],
+    [
+     "https://bancaynegocios.com/rss.xml",
+     "robots"
+    ],
+    [
+     "https://bancaynegocios.com/feed.xml",
+     "robots"
+    ],
+    [
+     "https://bancaynegocios.com/arc/outboundfeeds/rss/?outputType=xml",
+     "robots"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "eldiario.com",
+   "names": [
+    "RADAR — El Diario | Venezuela"
+   ],
+   "accepted": true,
+   "tried": [],
+   "entries": 12,
+   "own_links": 12,
+   "latest": "2026-12-27T18:55:09Z",
+   "sample": [
+    "República Democrática del Congo superó los 14.000 casos de ébola y acumula más de 7.000 mu",
+    "Operativo de seguridad en terminales terrestres se mantendrá hasta el 15 de enero"
+   ],
+   "url": "https://eldiario.com/feed/"
+  },
+  {
+   "site": "diariodelosandes.com",
+   "names": [
+    "RADAR — Diario de Los Andes | Regiones"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://diariodelosandes.com/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://diariodelosandes.com/rss",
+     "no es un feed"
+    ],
+    [
+     "https://diariodelosandes.com/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://diariodelosandes.com/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://diariodelosandes.com/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "eluniversal.com.mx",
+   "names": [
+    "RADAR — El Universal México"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://eluniversal.com.mx/",
+     "robots"
+    ],
+    [
+     "https://eluniversal.com.mx/feed/",
+     "robots"
+    ],
+    [
+     "https://eluniversal.com.mx/rss",
+     "robots"
+    ],
+    [
+     "https://eluniversal.com.mx/rss.xml",
+     "robots"
+    ],
+    [
+     "https://eluniversal.com.mx/feed.xml",
+     "robots"
+    ],
+    [
+     "https://eluniversal.com.mx/arc/outboundfeeds/rss/?outputType=xml",
+     "robots"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "g1.globo.com",
+   "names": [
+    "RADAR — G1 Brasil"
+   ],
+   "accepted": true,
+   "tried": [],
+   "entries": 50,
+   "own_links": 50,
+   "latest": "2026-12-27T19:24:29Z",
+   "sample": [
+    "Influenciador AgroTaigo revela assalto dentro de imóvel em Balneário Camboriú: 'Levaram R$",
+    "Casal é encontrado morto a tiros em estrada carroçável no interior do Ceará"
+   ],
+   "url": "https://g1.globo.com/rss/g1/"
+  },
+  {
+   "site": "chequeado.com/ultimas-noticias",
+   "names": [
+    "RADAR — Chequeado | Verificación"
+   ],
+   "accepted": true,
+   "tried": [
+    [
+     "https://chequeado.com/ultimas-noticias/",
+     "HTTP 404"
+    ],
+    [
+     "https://chequeado.com/feed/?post_type=nota",
+     "robots"
+    ],
+    [
+     "https://chequeado.com/feed/",
+     "robots"
+    ]
+   ],
+   "entries": 50,
+   "own_links": 50,
+   "latest": "2026-12-23T15:25:13Z",
+   "sample": [
+    "Gracias a tu apoyo, seguimos creciendo: acá te cuento nuestro impacto 2026",
+    "Nueva investigación: ¿puede un ejercicio simple ayudarnos a detectar mejor la desinformaci"
+   ],
+   "url": "https://chequeado.com/feed/"
+  },
+  {
+   "site": "primicias.ec",
+   "names": [
+    "RADAR — Primicias | Ecuador"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://primicias.ec/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://primicias.ec/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://primicias.ec/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://primicias.ec/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://primicias.ec/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "eluniverso.com",
+   "names": [
+    "RADAR — El Universo | Ecuador"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://www.eluniverso.com/arc/outboundfeeds/rss/?outputType=xml",
+     "robots"
+    ],
+    [
+     "https://eluniverso.com/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://eluniverso.com/rss",
+     "no es un feed"
+    ],
+    [
+     "https://eluniverso.com/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://eluniverso.com/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://eluniverso.com/arc/outboundfeeds/rss/?outputType=xml",
+     "robots"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "ojo-publico.com",
+   "names": [
+    "RADAR — OjoPúblico | Investigación"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://ojo-publico.com/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://ojo-publico.com/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://ojo-publico.com/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://ojo-publico.com/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://ojo-publico.com/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "abc.com.py/nacionales",
+   "names": [
+    "RADAR — ABC Color | Paraguay"
+   ],
+   "accepted": true,
+   "tried": [],
+   "entries": 50,
+   "own_links": 50,
+   "latest": "2026-12-24T21:42:06Z",
+   "sample": [
+    "Entre luces y homenajes, Carapeguá y otros distritos de Paraguarí esperan la Navidad",
+    "Concepción: río Paraguay presenta lento avance y ganaderos evitan que agua corte ruta PY05"
+   ],
+   "url": "https://www.abc.com.py/arc/outboundfeeds/rss/nacionales/?outputType=xml"
+  },
+  {
+   "site": "eldeber.com.bo/pais",
+   "names": [
+    "RADAR — El Deber | Bolivia"
+   ],
+   "accepted": true,
+   "tried": [],
+   "entries": 25,
+   "own_links": 25,
+   "latest": "2026-12-27T19:21:43Z",
+   "sample": [
+    "Hallan sin vida a una madre y sus tres hijos abrazados entre los escombros de su casa en C",
+    "Tragedia en Chuquisaca: la crecida del río Chico arrastra a un niño y a un hombre"
+   ],
+   "url": "https://eldeber.com.bo/feed/"
+  },
+  {
+   "site": "nacion.com/el-pais",
+   "names": [
+    "RADAR — La Nación | Costa Rica"
+   ],
+   "accepted": true,
+   "tried": [],
+   "entries": 50,
+   "own_links": 50,
+   "latest": "2026-12-27T19:15:00Z",
+   "sample": [
+    "Hijo de un agricultor y una emprendedora estudió en un salón pastoral y hoy es uno de los ",
+    "Fichajes, salidas y renovaciones: Así se mueven todos los equipos para el Torneo de Clausu"
+   ],
+   "url": "https://www.nacion.com/arc/outboundfeeds/rss/?outputType=xml"
+  },
+  {
+   "site": "jornada.com.mx/noticia",
+   "names": [
+    "RADAR — La Jornada | México"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://jornada.com.mx/noticia/",
+     "HTTP 403"
+    ]
+   ],
+   "reason": "acceso denegado (HTTP 403)"
+  },
+  {
+   "site": "biobiochile.cl/noticias/nacional/region-del-bio-bio",
+   "names": [
+    "RADAR — BioBioChile | Región del Biobío"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://biobiochile.cl/noticias/nacional/region-del-bio-bio/",
+     "HTTP 403"
+    ]
+   ],
+   "reason": "acceso denegado (HTTP 403)"
+  },
+  {
+   "site": "elconcecuente.cl",
+   "names": [
+    "RADAR — El Concecuente"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://elconcecuente.cl/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://elconcecuente.cl/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://elconcecuente.cl/rss.xml",
+     "HTTP 403"
+    ],
+    [
+     "https://elconcecuente.cl/feed.xml",
+     "HTTP 403"
+    ],
+    [
+     "https://elconcecuente.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "elsur.cl",
+   "names": [
+    "RADAR — El Sur"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://elsur.cl/",
+     "robots"
+    ],
+    [
+     "https://elsur.cl/feed/",
+     "robots"
+    ],
+    [
+     "https://elsur.cl/rss",
+     "robots"
+    ],
+    [
+     "https://elsur.cl/rss.xml",
+     "robots"
+    ],
+    [
+     "https://elsur.cl/feed.xml",
+     "robots"
+    ],
+    [
+     "https://elsur.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "robots"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "estrellaconcepcion.cl",
+   "names": [
+    "RADAR — La Estrella de Concepción"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://estrellaconcepcion.cl/",
+     "robots"
+    ],
+    [
+     "https://estrellaconcepcion.cl/feed/",
+     "robots"
+    ],
+    [
+     "https://estrellaconcepcion.cl/rss",
+     "robots"
+    ],
+    [
+     "https://estrellaconcepcion.cl/rss.xml",
+     "robots"
+    ],
+    [
+     "https://estrellaconcepcion.cl/feed.xml",
+     "robots"
+    ],
+    [
+     "https://estrellaconcepcion.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "robots"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "resumen.cl",
+   "names": [
+    "RADAR — Resumen"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://resumen.cl/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://resumen.cl/rss",
+     "no es un feed"
+    ],
+    [
+     "https://resumen.cl/rss.xml",
+     "no es un feed"
+    ],
+    [
+     "https://resumen.cl/feed.xml",
+     "no es un feed"
+    ],
+    [
+     "https://resumen.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "soychile.cl/concepcion",
+   "names": [
+    "RADAR — Soy Concepción"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://soychile.cl/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://soychile.cl/rss",
+     "no es un feed"
+    ],
+    [
+     "https://soychile.cl/rss.xml",
+     "no es un feed"
+    ],
+    [
+     "https://soychile.cl/feed.xml",
+     "no es un feed"
+    ],
+    [
+     "https://soychile.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "no es un feed"
+    ],
+    [
+     "https://soychile.cl/concepcion/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://soychile.cl/concepcion/rss",
+     "no es un feed"
+    ],
+    [
+     "https://soychile.cl/concepcion/rss.xml",
+     "no es un feed"
+    ],
+    [
+     "https://soychile.cl/concepcion/feed.xml",
+     "no es un feed"
+    ],
+    [
+     "https://soychile.cl/concepcion/arc/outboundfeeds/rss/?outputType=xml",
+     "no es un feed"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "concepcion.cl",
+   "names": [
+    "OFICIAL — Municipalidad de Concepción (Google Noticias)"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: Tiempo de espera agotado"
+  },
+  {
+   "site": "talcahuano.cl",
+   "names": [
+    "OFICIAL — Municipalidad de Talcahuano (Google Noticias)"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: SSLError"
+  },
+  {
+   "site": "santajuana.cl",
+   "names": [
+    "RADAR — Municipalidad de Santa Juana"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://santajuana.cl/",
+     "HTTP 403"
+    ]
+   ],
+   "reason": "acceso denegado (HTTP 403)"
+  },
+  {
+   "site": "munihualqui.cl",
+   "names": [
+    "RADAR — Municipalidad de Hualqui"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://munihualqui.cl/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://munihualqui.cl/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://munihualqui.cl/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://munihualqui.cl/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://munihualqui.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "platzi.com/blog",
+   "names": [
+    "RADAR — Platzi Startups"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://platzi.com/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://platzi.com/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://platzi.com/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://platzi.com/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://platzi.com/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 429"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "rutanmedellin.org",
+   "names": [
+    "RADAR — Ruta N"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://rutanmedellin.org/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://rutanmedellin.org/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://rutanmedellin.org/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://rutanmedellin.org/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://rutanmedellin.org/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "ccb.org.co",
+   "names": [
+    "RADAR — CCB Innovación"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: HTTP 403"
+  },
+  {
+   "site": "pecap.pe",
+   "names": [
+    "RADAR — PECAP"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://pecap.pe/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://pecap.pe/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://pecap.pe/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://pecap.pe/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://pecap.pe/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "madrid.impacthub.net",
+   "names": [
+    "RADAR — Impact Hub Madrid"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://madrid.impacthub.net/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://madrid.impacthub.net/rss",
+     "no es un feed"
+    ],
+    [
+     "https://madrid.impacthub.net/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://madrid.impacthub.net/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://madrid.impacthub.net/arc/outboundfeeds/rss/?outputType=xml",
+     "no es un feed"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "southsummit.io",
+   "names": [
+    "RADAR — South Summit"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: El dominio no resuelve a una dirección pública"
+  },
+  {
+   "site": "todostartups.com",
+   "names": [
+    "RADAR — TodosStartups"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://todostartups.com/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://todostartups.com/rss",
+     "no es un feed"
+    ],
+    [
+     "https://todostartups.com/rss.xml",
+     "no es un feed"
+    ],
+    [
+     "https://todostartups.com/feed.xml",
+     "no es un feed"
+    ],
+    [
+     "https://todostartups.com/arc/outboundfeeds/rss/?outputType=xml",
+     "robots"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "spaincap.org/comunicacion/noticias",
+   "names": [
+    "RADAR — SpainCap | Capital privado y venture capital"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://spaincap.org/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://spaincap.org/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://spaincap.org/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://spaincap.org/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://spaincap.org/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ],
+    [
+     "https://spaincap.org/comunicacion/noticias/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://spaincap.org/comunicacion/noticias/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://spaincap.org/comunicacion/noticias/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://spaincap.org/comunicacion/noticias/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://spaincap.org/comunicacion/noticias/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "enisa.es/actualidad/noticia",
+   "names": [
+    "RADAR — Enisa | Financiación de startups"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: El dominio no resuelve a una dirección pública"
+  },
+  {
+   "site": "prochile.gob.cl",
+   "names": [
+    "RADAR — ProChile Innovación"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: Tiempo de espera agotado"
+  },
+  {
+   "site": "asech.cl",
+   "names": [
+    "RADAR — ASECH"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://asech.cl/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://asech.cl/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://asech.cl/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://asech.cl/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://asech.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "misionpyme.com",
+   "names": [
+    "RADAR — MisiónPyme"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: HTTP 202"
+  },
+  {
+   "site": "corporateexcellence.org",
+   "names": [
+    "RADAR — Corporate Excellence"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://corporateexcellence.org/",
+     "HTTP 403"
+    ]
+   ],
+   "reason": "acceso denegado (HTTP 403)"
+  },
+  {
+   "site": "americaretail-malls.com",
+   "names": [
+    "RADAR — América Retail"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://americaretail-malls.com/",
+     "HTTP 403"
+    ]
+   ],
+   "reason": "acceso denegado (HTTP 403)"
+  },
+  {
+   "site": "eleconomista.es",
+   "names": [
+    "RADAR — elEconomista Digital & IA"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://eleconomista.es/",
+     "HTTP 403"
+    ]
+   ],
+   "reason": "acceso denegado (HTTP 403)"
+  },
+  {
+   "site": "bnamericas.com",
+   "names": [
+    "RADAR — BNamericas TIC"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://bnamericas.com/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://bnamericas.com/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://bnamericas.com/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://bnamericas.com/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://bnamericas.com/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "forbes.com.mx",
+   "names": [
+    "RADAR — Forbes México"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://forbes.com.mx/feed/",
+     "HTTP 403"
+    ],
+    [
+     "https://forbes.com.mx/rss",
+     "HTTP 403"
+    ],
+    [
+     "https://forbes.com.mx/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://forbes.com.mx/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://forbes.com.mx/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "forbes.cl",
+   "names": [
+    "RADAR — Forbes Chile"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://forbes.cl/",
+     "robots"
+    ],
+    [
+     "https://forbes.cl/feed/",
+     "robots"
+    ],
+    [
+     "https://forbes.cl/rss",
+     "robots"
+    ],
+    [
+     "https://forbes.cl/rss.xml",
+     "robots"
+    ],
+    [
+     "https://forbes.cl/feed.xml",
+     "robots"
+    ],
+    [
+     "https://forbes.cl/arc/outboundfeeds/rss/?outputType=xml",
+     "robots"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "forbes.co",
+   "names": [
+    "RADAR — Forbes Colombia"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://forbes.co/",
+     "robots"
+    ],
+    [
+     "https://forbes.co/feed/",
+     "robots"
+    ],
+    [
+     "https://forbes.co/rss",
+     "robots"
+    ],
+    [
+     "https://forbes.co/rss.xml",
+     "robots"
+    ],
+    [
+     "https://forbes.co/feed.xml",
+     "robots"
+    ],
+    [
+     "https://forbes.co/arc/outboundfeeds/rss/?outputType=xml",
+     "robots"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "forbesargentina.com",
+   "names": [
+    "RADAR — Forbes Argentina"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://forbesargentina.com/feed/",
+     {
+      "entries": 0,
+      "own_links": 0,
+      "latest": null,
+      "accepted": false,
+      "sample": []
+     }
+    ],
+    [
+     "https://forbesargentina.com/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://forbesargentina.com/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://forbesargentina.com/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://forbesargentina.com/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "forbes.pe",
+   "names": [
+    "RADAR — Forbes Perú"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://forbes.pe/",
+     "robots"
+    ],
+    [
+     "https://forbes.pe/feed/",
+     "robots"
+    ],
+    [
+     "https://forbes.pe/rss",
+     "robots"
+    ],
+    [
+     "https://forbes.pe/rss.xml",
+     "robots"
+    ],
+    [
+     "https://forbes.pe/feed.xml",
+     "robots"
+    ],
+    [
+     "https://forbes.pe/arc/outboundfeeds/rss/?outputType=xml",
+     "robots"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "revistalatam.digital",
+   "names": [
+    "RADAR — Revista Latinoamericana de Economía y Sociedad Digital"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: HTTP 415"
+  },
+  {
+   "site": "revistaespacios.com",
+   "names": [
+    "RADAR — Revista ESPACIOS"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://revistaespacios.com/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://revistaespacios.com/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://revistaespacios.com/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://revistaespacios.com/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://revistaespacios.com/arc/outboundfeeds/rss/?outputType=xml",
+     "robots"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "revistas.unal.edu.co/index.php/innovar/article/view",
+   "names": [
+    "RADAR — Innovar"
+   ],
+   "accepted": false,
+   "tried": [
+    [
+     "https://revistas.unal.edu.co/feed/",
+     "HTTP 404"
+    ],
+    [
+     "https://revistas.unal.edu.co/rss",
+     "HTTP 404"
+    ],
+    [
+     "https://revistas.unal.edu.co/rss.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://revistas.unal.edu.co/feed.xml",
+     "HTTP 404"
+    ],
+    [
+     "https://revistas.unal.edu.co/arc/outboundfeeds/rss/?outputType=xml",
+     "HTTP 404"
+    ],
+    [
+     "https://revistas.unal.edu.co/index.php/innovar/article/view/feed/",
+     "no es un feed"
+    ],
+    [
+     "https://revistas.unal.edu.co/index.php/innovar/article/view/rss",
+     "no es un feed"
+    ],
+    [
+     "https://revistas.unal.edu.co/index.php/innovar/article/view/rss.xml",
+     "no es un feed"
+    ],
+    [
+     "https://revistas.unal.edu.co/index.php/innovar/article/view/feed.xml",
+     "no es un feed"
+    ],
+    [
+     "https://revistas.unal.edu.co/index.php/innovar/article/view/arc/outboundfeeds/rss/?outputType=xml",
+     "no es un feed"
+    ]
+   ],
+   "reason": "sin feed válido"
+  },
+  {
+   "site": "icesi.edu.co/revistas/index.php/estudios_gerenciales/article/view",
+   "names": [
+    "RADAR — Estudios Gerenciales"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: SSLError"
+  },
+  {
+   "site": "retos.ups.edu.ec/retos/article/view",
+   "names": [
+    "RADAR — Retos | Administración y economía"
+   ],
+   "accepted": false,
+   "tried": [],
+   "reason": "robots.txt: Tiempo de espera agotado"
+  }
+ ]
+}

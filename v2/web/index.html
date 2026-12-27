@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar RSS — Noticias de medios y fuentes oficiales</title>
+<meta name="description" content="Titulares de medios y fuentes oficiales en español, con enlace directo a la publicación original.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: http: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://medinacaj.github.io/radar-rss/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CL">
+<meta property="og:title" content="Radar RSS">
+<meta property="og:description" content="Titulares de medios y fuentes oficiales en español, con enlace directo a la publicación original.">
+<meta property="og:url" content="https://medinacaj.github.io/radar-rss/">
+<meta property="og:image" content="https://medinacaj.github.io/radar-rss/radar-rss-social-card.png">
+<link rel="alternate" type="application/rss+xml" title="Radar RSS · Lo más cubierto" href="feeds/mas-cubierto.xml">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=3">
+<script src="app.js?v=3" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#lista">Saltar a las noticias</a>
+<header class="top">
+  <button id="menuBtn" class="icon-btn only-small" aria-label="Secciones" aria-expanded="false" aria-controls="menu"></button>
+  <a class="brand" href="#/"><img src="icono.svg" alt="" width="28" height="28"><span>Radar RSS</span></a>
+  <div class="find"><input id="buscar" type="search" placeholder="Buscar en las noticias" aria-label="Buscar en las noticias" aria-keyshortcuts="/" autocomplete="off"><kbd>/</kbd></div>
+  <button id="temaBtn" class="icon-btn" type="button"></button>
+  <button id="ajustesBtn" class="icon-btn" type="button" aria-label="Ajustes" title="Ajustes"></button>
+</header>
+<div class="shell">
+  <nav id="menu" aria-label="Secciones">
+    <div id="secciones"></div>
+    <input id="buscarMenu" type="search" placeholder="Buscar carpeta o fuente" aria-label="Buscar carpeta o fuente" autocomplete="off">
+    <div id="carpetas"></div>
+  </nav>
+  <main id="lista" tabindex="-1">
+    <div class="head">
+      <div><h1 id="titulo">Portada</h1><p id="estado" role="status">Cargando…</p></div>
+      <div id="barra" class="bar" hidden></div>
+    </div>
+    <div id="filtros" hidden></div>
+    <div id="nuevas" hidden><button class="btn main" type="button">Hay una edición nueva: mostrarla</button></div>
+    <div id="cuerpo">
+      <div><div id="contenido"></div><button id="mas" class="btn more" type="button" hidden>Mostrar más</button></div>
+      <aside id="lectura" aria-label="Panel de lectura" hidden></aside>
+    </div>
+    <footer>
+      <p>Titulares y extractos pertenecen a cada medio. Radar RSS solo los reúne y enlaza.</p>
+      <p><button id="acercaBtn" class="link" type="button">Acerca de Radar RSS y sus feeds</button> <a href="https://www.linkedin.com/in/medinacaj/" target="_blank" rel="noopener noreferrer">Diseñado por @medinacaj</a></p>
+    </footer>
+  </main>
+</div>
+<div id="opciones" popover role="menu" aria-label="Opciones de la carpeta"></div>
+<dialog id="ajustes" class="drawer" aria-labelledby="ajustesTitulo">
+  <div class="set-head"><h2 id="ajustesTitulo">Ajustes</h2><button id="cerrarAjustes" class="icon-btn" type="button" aria-label="Cerrar ajustes"></button></div>
+  <div class="tabs" role="tablist" aria-label="Grupos de ajustes"></div>
+  <div id="panel" class="panel" role="tabpanel" tabindex="0"></div>
+</dialog>
+<dialog id="historia" class="drawer" aria-label="Vista previa de la noticia"></dialog>
+<dialog id="carpeta" aria-label="Editar carpeta"></dialog>
+<dialog id="atajos" aria-labelledby="atajosTitulo">
+  <div class="set-head"><h2 id="atajosTitulo">Atajos de teclado</h2><button id="cerrarAtajos" class="icon-btn" type="button" aria-label="Cerrar atajos"></button></div>
+  <dl>
+    <div><dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>Noticia siguiente o anterior</dd></div>
+    <div><dt><kbd>o</kbd></dt><dd>Abrir en el medio</dd></div>
+    <div><dt><kbd>v</kbd></dt><dd>Vista previa</dd></div>
+    <div><dt><kbd>s</kbd></dt><dd>Guardar o quitar</dd></div>
+    <div><dt><kbd>m</kbd></dt><dd>Marcar leída o no leída</dd></div>
+    <div><dt><kbd>/</kbd></dt><dd>Buscar</dd></div>
+    <div><dt><kbd>g</kbd> y luego <kbd>i</kbd> <kbd>r</kbd> <kbd>a</kbd> <kbd>t</kbd></dt><dd>Portada, Resumen, Agenda o Todas</dd></div>
+    <div><dt><kbd>?</kbd></dt><dd>Esta ayuda</dd></div>
+  </dl>
+</dialog>
+<dialog id="acerca" aria-labelledby="acercaTitulo">
+  <div class="set-head"><h2 id="acercaTitulo">Acerca de Radar RSS</h2><button id="cerrarAcerca" class="icon-btn" type="button" aria-label="Cerrar"></button></div>
+  <p>Reúne titulares, extractos breves y enlaces de medios y fuentes oficiales. Cada noticia enlaza al sitio original, que conserva sus derechos.</p>
+  <p>Las noticias se recogen cada hora, aunque GitHub puede retrasarlo. Lo que guardas y lees queda solo en este navegador.</p>
+  <h3>Sigue Radar RSS en tu lector</h3>
+  <p class="chips">
+  <a class="chip" href="feeds/mas-cubierto.xml">Lo más cubierto</a>
+  <a class="chip" href="feeds/inteligencia-artificial.xml">Inteligencia Artificial</a>
+  <a class="chip" href="feeds/tecnologia.xml">Tecnología</a>
+  <a class="chip" href="feeds/internacionales.xml">Internacionales</a>
+  <a class="chip" href="feeds/chile.xml">Chile</a>
+  <a class="chip" href="feeds/venezuela.xml">Venezuela</a>
+  <a class="chip" href="feeds/latinoamerica.xml">Latinoamérica</a>
+  <a class="chip" href="feeds/concepcion.xml">Concepción</a>
+  <a class="chip" href="feeds/maturin-monagas.xml">Maturín / Monagas</a>
+  <a class="chip" href="feeds/startups-y-capital.xml">Startups y Capital</a>
+  <a class="chip" href="feeds/empresas-y-economia.xml">Empresas y Economía</a>
+  <a class="chip" href="feeds/investigacion-y-gestion.xml">Investigación y Gestión</a>
+  </p>
+</dialog>
+<div id="aviso" role="status" aria-live="polite"></div>
+<noscript>Radar RSS necesita JavaScript para mostrar las noticias.</noscript>
+</body>
+</html>

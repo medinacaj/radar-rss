@@ -1,0 +1,117 @@
+name: Publicar Radar RSS
+
+on:
+  push:
+    branches: [main]
+    paths: ['v2/radar/**', 'v2/web/**', 'v2/sources/catalogo.json', 'sources/events*.json', '.github/workflows/publicar.yml']
+  workflow_dispatch:
+  schedule:
+    # Cada hora (UTC); GitHub puede retrasar las ejecuciones programadas.
+    - cron: '17 * * * *'
+
+permissions:
+  contents: read
+  actions: read  # Solo para recuperar una vez la agenda de la v1.
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  recolectar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: v2
+    outputs:
+      edition: ${{ steps.edicion.outputs.valor }}
+      sitio: sitio-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r ../requirements.txt
+      - run: python -m unittest discover -s tests
+      - name: Recuperar el estado del ciclo anterior
+        uses: actions/cache/restore@v4
+        with:
+          path: v2/.estado.json
+          key: radar-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: radar-v2-
+      - name: Sin estado, partir de lo ya publicado
+        run: python -m radar.semilla https://medinacaj.github.io/radar-rss/
+      - name: Recolectar
+        run: python -m radar.collect
+      - name: Guardar el estado para el próximo ciclo
+        uses: actions/cache/save@v4
+        with:
+          path: v2/.estado.json
+          key: radar-v2-${{ github.run_id }}-${{ github.run_attempt }}
+      # La agenda usa el recolector de la v1 y se guarda aparte: si falla, las noticias salen igual
+      # con la última agenda válida.
+      - name: Recuperar la agenda del ciclo anterior
+        uses: actions/cache/restore@v4
+        with:
+          path: v2/.agenda.json
+          key: radar-agenda-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: radar-agenda-
+      - name: Sin agenda guardada, partir de la publicada o de la última de la v1
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f .agenda.json ] && exit 0
+          curl -fsS https://medinacaj.github.io/radar-rss/data/agenda.json -o .agenda.json && exit 0
+          rm -f .agenda.json
+          gh run download 52135040858 -R "$GITHUB_REPOSITORY" -n radar-public-data-52135040858 -D "$RUNNER_TEMP/v1"
+          cp "$RUNNER_TEMP/v1/events.json" .agenda.json
+      - name: Actividades de los próximos 90 días
+        continue-on-error: true
+        timeout-minutes: 8
+        working-directory: .
+        run: >-
+          python scripts/collect_events.py --catalog sources/feeds.opml --config sources/events.json
+          --direct-config sources/events-direct.json --out v2/.agenda.json
+          --generation-from v2/web/data/noticias.json
+      - name: Publicar la agenda disponible
+        run: if [ -f .agenda.json ]; then cp .agenda.json web/data/agenda.json; else echo '::warning::Sin agenda en esta edición'; fi
+      - name: Guardar la agenda para el próximo ciclo
+        if: hashFiles('v2/.agenda.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: v2/.agenda.json
+          key: radar-agenda-${{ github.run_id }}-${{ github.run_attempt }}
+      - id: edicion
+        run: python -c "import json; print('valor=' + json.load(open('web/data/noticias.json'))['generated_at'])" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          name: sitio-${{ github.run_attempt }}
+          path: v2/web
+
+  publicar:
+    needs: recolectar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - id: pages
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.recolectar.outputs.sitio }}
+      - name: Comprobar que la edición nueva es la que se ve
+        working-directory: v2
+        run: python -m radar.vigilar https://medinacaj.github.io/radar-rss/ --edition '${{ needs.recolectar.outputs.edition }}'

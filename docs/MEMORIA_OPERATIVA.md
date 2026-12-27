@@ -2,6 +2,12 @@
 
 Para la ejecución del inventario completo, consultar [el registro de verificación y cierre](SEGUIMIENTO_INVENTARIO_20261208.md). Las notas más antiguas conservan el estado y limitaciones de cada corte.
 
+## Actualización 27-12-2026 — la v2 reemplaza a la v1
+
+Por decisión del propietario (D-12), el sitio se publica desde `v2/` con `publicar.yml`. Lo que sigue describe la v1. Estado, límites y evidencia de la v2 en [`v2/README.md`](../v2/README.md).
+
+El mismo día, por D-13, la v2 recuperó las herramientas de la v1 (Agenda, Resumen, radar, carpetas, etiquetas, búsqueda de fuentes cada 48 h y el resto de la lista de su README).
+
 ## Comprobación en producción del 11-12-2026 a las 15:57 de Chile
 
 - Tras vencer la pausa de Google Noticias y comprobar el respaldo vigente, se ejecutó una sola ingesta de verificación con #236 y #237 en `main`. Producción publicó 5.000 artículos, 444 suscripciones y la generación `2026-12-11T18:57:28Z`. De 251 consultas de Google, 248 quedaron OK y tres vacías. Respondieron con entradas 131 consultas antes aplazadas. El monitor sigue alertando por seis errores directos frente al umbral de cinco. La regularidad de los ciclos programados todavía requiere evidencia de esos ciclos. [Publicación](https://github.com/medinacaj/radar-rss/actions/runs/48852895636) · [Monitor](https://github.com/medinacaj/radar-rss/actions/runs/48853836357)

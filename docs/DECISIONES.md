@@ -47,3 +47,11 @@ Solicitud del 26-11: consolidar este producto y continuidad verificable sin abri
 ## D-11 — Agenda: año deducido con resguardos [CONFIRMADO]
 
 Decisión expresa del propietario (28-11-2026), que acota D-05 sin sustituirla: un anuncio que da día y mes sin año («se realizará el próximo sábado 6 de diciembre») puede confirmarse **solo si** cumple todas las exigencias de texto ya vigentes (título de actividad, cláusula de realización inmediata, sin fechas alternativas ni negaciones) y el año se toma de la **fecha de publicación del propio anuncio**: la siguiente ocurrencia de ese día y mes en los 90 días posteriores. Sin fecha de publicación, o fuera de ese margen, sigue pendiente. Una publicación con fecha futura usa la hora actual como referencia. La ficha queda marcada (`date_evidence.year_inferred`) y la agenda muestra «año deducido del anuncio». No aplica a calendarios directos (`event_sources.py`), que siguen exigiendo hechos explícitos. Motivo: con la regla anterior la agenda mostraba 0 confirmadas y 101 pendientes.
+
+## D-12 — Reemplazo por la versión reconstruida [CONFIRMADO]
+
+Decisión expresa del propietario (27-12-2026): rehacer el producto desde cero y reemplazar ya la versión publicada, sabiendo que dejan de publicarse Agenda, Resumen y los medios que solo llegaban por Google Noticias. Sustituye D-06 en cuanto al catálogo de 444 suscripciones (la retención de 45/730 días se mantiene) y deja sin efecto D-07 (AUTO) y D-11 (Agenda) mientras esas funciones no vuelvan. Siguen vigentes D-01 a D-05, D-08 en cuanto a respetar robots y denegaciones, y D-09. La v1 se conserva en el repositorio y puede republicarse a mano con `deploy.yml`.
+
+## D-13 — Mejorar no es quitar herramientas [CONFIRMADO]
+
+Instrucción expresa del propietario (27-12-2026): «te dije que lo mejoraras; no que le quitaras herramientas». La v2 debe conservar todas las funciones de la v1. Corrige D-12 en lo relativo a Agenda y Resumen, que vuelven a publicarse, y restablece D-07 y D-11 con las fuentes de la v2. No reintroduce Google Noticias.
