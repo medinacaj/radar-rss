@@ -29,7 +29,7 @@ jobs:
       - name: Descargar repositorio
         uses: actions/checkout@v4
       - name: Instalar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: pip
@@ -193,7 +193,7 @@ jobs:
       - name: Descargar verificador del repositorio
         uses: actions/checkout@v4
       - name: Preparar Python para verificación
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Instalar dependencias del verificador de agenda
