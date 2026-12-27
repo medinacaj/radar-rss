@@ -74,7 +74,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - id: pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.recolectar.outputs.sitio }}
       - name: Comprobar que la edición nueva es la que se ve
