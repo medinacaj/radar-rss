@@ -313,14 +313,20 @@
    "name": "MEDIO — Hipertextual",
    "category": "02 - Tecnología",
    "url": "https://hipertextual.com/feed/",
-   "site": "https://hipertextual.com/"
+   "site": "https://hipertextual.com/",
+   "replaces": [
+    "f8e099d39356fa38"
+   ]
   },
   {
    "id": "79326070488e08da",
    "name": "MEDIO — WIRED en Español",
    "category": "02 - Tecnología",
    "url": "https://es.wired.com/feed/rss",
-   "site": "https://es.wired.com/"
+   "site": "https://es.wired.com/",
+   "replaces": [
+    "0b37362919f6b74b"
+   ]
   },
   {
    "id": "0c6a6dd26d732218",
@@ -516,7 +522,10 @@
    "name": "MEDIO — MIT Technology Review en español",
    "category": "02 - Tecnología",
    "url": "https://www.technologyreview.es/rss/all",
-   "site": "https://www.technologyreview.es/"
+   "site": "https://www.technologyreview.es/",
+   "replaces": [
+    "0b4605acb23d8613"
+   ]
   },
   {
    "id": "62040dfdbe134177",
@@ -635,7 +644,10 @@
    "name": "MEDIO — BBC Mundo",
    "category": "03 - Internacionales",
    "url": "https://feeds.bbci.co.uk/mundo/rss.xml",
-   "site": "https://www.bbc.com/mundo"
+   "site": "https://www.bbc.com/mundo",
+   "replaces": [
+    "ed7e72a38ae4bc07"
+   ]
   },
   {
    "id": "87a3c2ff72276c10",
@@ -796,14 +808,20 @@
    "name": "MEDIO — El Nacional",
    "category": "05 - Venezuela",
    "url": "https://www.elnacional.com/feed/",
-   "site": "https://www.elnacional.com/"
+   "site": "https://www.elnacional.com/",
+   "replaces": [
+    "6ee2e10f84fc743a"
+   ]
   },
   {
    "id": "32cdeba44449bdd9",
    "name": "MEDIO — El Pitazo",
    "category": "05 - Venezuela",
    "url": "https://elpitazo.net/feed/",
-   "site": "https://elpitazo.net/"
+   "site": "https://elpitazo.net/",
+   "replaces": [
+    "2d4c289a7b5b0ee3"
+   ]
   },
   {
    "id": "fad8bc1bc0fbc369",
@@ -824,7 +842,10 @@
    "name": "REGIONAL — La Verdad de Monagas",
    "category": "05 - Venezuela",
    "url": "https://laverdaddemonagas.com/feed/",
-   "site": "https://laverdaddemonagas.com/"
+   "site": "https://laverdaddemonagas.com/",
+   "replaces": [
+    "2cbe5e1a55cb77b1"
+   ]
   },
   {
    "id": "651ab64aa56233ff",
@@ -1343,6 +1364,561 @@
    "category": "11 - Investigación y Gestión",
    "url": "https://ojs.ehu.eus/index.php/CG/gateway/plugin/WebFeedGatewayPlugin/rss2",
    "site": "https://ojs.ehu.eus/index.php/CG/"
+  },
+  {
+   "id": "6234518db032ece8",
+   "name": "MEDIO — Think Big / Telefónica | IA aplicada",
+   "category": "01 - Inteligencia Artificial",
+   "url": "https://blogthinkbig.com/feed",
+   "site": "https://blogthinkbig.com",
+   "replaces": [
+    "d5af80bd4a10f986"
+   ]
+  },
+  {
+   "id": "2400ff5b1b287ea5",
+   "name": "MEDIO — Retina | Análisis de IA",
+   "category": "01 - Inteligencia Artificial",
+   "url": "https://retinatendencias.com/feed/",
+   "site": "https://retinatendencias.com",
+   "replaces": [
+    "e5ada8df2d52e1ac"
+   ]
+  },
+  {
+   "id": "f94fea416cf60d34",
+   "name": "MEDIO — iProUP | Fintech y tecnología",
+   "category": "02 - Tecnología",
+   "url": "https://www.iproup.com/rss/home",
+   "site": "https://iproup.com",
+   "replaces": [
+    "0a303e4a2a455c98"
+   ]
+  },
+  {
+   "id": "f0e23f74085c4f21",
+   "name": "MEDIO — Computerworld España",
+   "category": "02 - Tecnología",
+   "url": "https://www.computerworld.es/feed/",
+   "site": "https://computerworld.es",
+   "replaces": [
+    "2f3265b17402edbe"
+   ]
+  },
+  {
+   "id": "6ebfcc9d776d807b",
+   "name": "MEDIO — France 24 en Español",
+   "category": "03 - Internacionales",
+   "url": "https://www.france24.com/es/rss",
+   "site": "https://france24.com/es",
+   "replaces": [
+    "34b7311bb3346539"
+   ]
+  },
+  {
+   "id": "4a33ad2da9d99aca",
+   "name": "MEDIO — El Mundo España",
+   "category": "03 - Internacionales",
+   "url": "https://www.elmundo.es/rss/googlenews/portada.xml",
+   "site": "https://elmundo.es",
+   "replaces": [
+    "5a25971c1bbaaff5"
+   ]
+  },
+  {
+   "id": "1ba472ccaa809b49",
+   "name": "MEDIO — 20minutos España",
+   "category": "03 - Internacionales",
+   "url": "https://www.20minutos.es/rss",
+   "site": "https://20minutos.es",
+   "replaces": [
+    "87117fec74569ed2"
+   ]
+  },
+  {
+   "id": "58cb4fa009c47eba",
+   "name": "MEDIO — RFI en Español",
+   "category": "03 - Internacionales",
+   "url": "https://www.rfi.fr/es/rss",
+   "site": "https://rfi.fr/es",
+   "replaces": [
+    "230aea16ae9906c1"
+   ]
+  },
+  {
+   "id": "177c7afdaada9473",
+   "name": "MEDIO — elDiario.es",
+   "category": "03 - Internacionales",
+   "url": "https://www.eldiario.es/rss/",
+   "site": "https://www.eldiario.es",
+   "replaces": [
+    "60f147d1f769d1b4"
+   ]
+  },
+  {
+   "id": "224e6097cc47bc8c",
+   "name": "MEDIO — Maldita.es | Verificación",
+   "category": "03 - Internacionales",
+   "url": "https://maldita.es/feed",
+   "site": "https://maldita.es/malditobulo",
+   "replaces": [
+    "292fdd2b1cec53ae"
+   ]
+  },
+  {
+   "id": "4c542c3463fab94d",
+   "name": "MEDIO — Newtral | Verificación",
+   "category": "03 - Internacionales",
+   "url": "https://www.newtral.es/feed/",
+   "site": "https://www.newtral.es",
+   "replaces": [
+    "99fcce3c4aebe68a"
+   ]
+  },
+  {
+   "id": "5bd4d2fb8a3f3cdd",
+   "name": "MEDIO — Rolling Stone en Español | Música y cultura",
+   "category": "03 - Internacionales",
+   "url": "https://es.rollingstone.com/feed/",
+   "site": "https://es.rollingstone.com",
+   "replaces": [
+    "885344fe61accc33"
+   ]
+  },
+  {
+   "id": "de3fe9a422cf87ab",
+   "name": "MEDIO — NASA Ciencia | Espacio en español",
+   "category": "03 - Internacionales",
+   "url": "https://ciencia.nasa.gov/feed/",
+   "site": "https://ciencia.nasa.gov",
+   "replaces": [
+    "966b93d455c59c8e"
+   ]
+  },
+  {
+   "id": "4d9a83d8884b14f0",
+   "name": "MEDIO — IPS Noticias | Mundo y desarrollo",
+   "category": "03 - Internacionales",
+   "url": "https://ipsnoticias.net/feed/",
+   "site": "https://ipsnoticias.net",
+   "replaces": [
+    "5d26ad784f8b99c8"
+   ]
+  },
+  {
+   "id": "a9ea0bca14af5527",
+   "name": "MEDIO — Global Voices en Español | Voces del mundo",
+   "category": "03 - Internacionales",
+   "url": "https://es.globalvoices.org/feed/",
+   "site": "https://es.globalvoices.org",
+   "replaces": [
+    "ec2d20e1ff835376"
+   ]
+  },
+  {
+   "id": "06ba8a93e54a902b",
+   "name": "MEDIO — El Orden Mundial | Análisis internacional",
+   "category": "03 - Internacionales",
+   "url": "https://elordenmundial.com/feed/",
+   "site": "https://elordenmundial.com",
+   "replaces": [
+    "76d754bed5f19514"
+   ]
+  },
+  {
+   "id": "a15890f95352f718",
+   "name": "MEDIO — Descifrando la Guerra | Conflictos y geopolítica",
+   "category": "03 - Internacionales",
+   "url": "https://www.descifrandolaguerra.es/rss.xml",
+   "site": "https://descifrandolaguerra.es",
+   "replaces": [
+    "0c48aabf2d180137"
+   ]
+  },
+  {
+   "id": "07fbd89950f56978",
+   "name": "MEDIO — Chócale | Economía y banca",
+   "category": "04 - Chile",
+   "url": "https://chocale.cl/feed/",
+   "site": "https://chocale.cl",
+   "replaces": [
+    "eac11bef7b3251ed"
+   ]
+  },
+  {
+   "id": "1bb2645cd4829ce3",
+   "name": "MEDIO — Diario Concepción | Biobío",
+   "category": "04 - Chile",
+   "url": "https://www.diarioconcepcion.cl/rss.xml",
+   "site": "https://diarioconcepcion.cl",
+   "replaces": [
+    "7dd10ede48f0ebfe",
+    "73aba2b68448dcdb"
+   ]
+  },
+  {
+   "id": "d2aeb82d6af9d673",
+   "name": "MEDIO — ADN Radio",
+   "category": "04 - Chile",
+   "url": "https://www.adnradio.cl:443/arc/outboundfeeds/rss/?outputType=xml",
+   "site": "https://adnradio.cl",
+   "replaces": [
+    "6600af11bab7433b"
+   ]
+  },
+  {
+   "id": "e1b90f7004ddc98b",
+   "name": "MEDIO — CIPER Chile",
+   "category": "04 - Chile",
+   "url": "https://www.ciperchile.cl/feed/",
+   "site": "https://ciperchile.cl",
+   "replaces": [
+    "0408fd7d9b48e985"
+   ]
+  },
+  {
+   "id": "042c825071479636",
+   "name": "MEDIO — The Clinic",
+   "category": "04 - Chile",
+   "url": "https://www.theclinic.cl/feed/",
+   "site": "https://theclinic.cl",
+   "replaces": [
+    "11d5865fac020bb1"
+   ]
+  },
+  {
+   "id": "3b727d87784145e9",
+   "name": "MEDIO — Ex-Ante",
+   "category": "04 - Chile",
+   "url": "https://www.ex-ante.cl/feed/",
+   "site": "https://ex-ante.cl",
+   "replaces": [
+    "a220d64e31a9bc08"
+   ]
+  },
+  {
+   "id": "c7445d75c0f6ac8c",
+   "name": "MEDIO — La Discusión Ñuble",
+   "category": "04 - Chile",
+   "url": "https://ladiscusion.cl/feed/",
+   "site": "https://ladiscusion.cl",
+   "replaces": [
+    "a0a047b73a9a9486"
+   ]
+  },
+  {
+   "id": "ccad411fb6adc07d",
+   "name": "MEDIO — Chillán Online",
+   "category": "04 - Chile",
+   "url": "https://www.chillanonline.cl/V7/feed/",
+   "site": "https://chillanonline.cl",
+   "replaces": [
+    "631c505cdc8c40e5"
+   ]
+  },
+  {
+   "id": "9b41f182af5d8942",
+   "name": "MEDIO — RedGol",
+   "category": "04 - Chile",
+   "url": "https://redgol.cl/rss/feed",
+   "site": "https://redgol.cl",
+   "replaces": [
+    "7d2d611a7064c3b3"
+   ]
+  },
+  {
+   "id": "f53bf8e5784543c1",
+   "name": "MEDIO — Efecto Cocuyo",
+   "category": "05 - Venezuela",
+   "url": "https://efectococuyo.com/feed/",
+   "site": "https://efectococuyo.com",
+   "replaces": [
+    "d5e78f46d957f379"
+   ]
+  },
+  {
+   "id": "4f523f8afa227fb0",
+   "name": "MEDIO — Últimas Noticias",
+   "category": "05 - Venezuela",
+   "url": "https://ultimasnoticias.com.ve/feed/",
+   "site": "https://ultimasnoticias.com.ve",
+   "replaces": [
+    "c26bf136aa24e070"
+   ]
+  },
+  {
+   "id": "a9646b5936729917",
+   "name": "MEDIO — La Prensa de Monagas",
+   "category": "05 - Venezuela",
+   "url": "https://laprensademonagas.com/feed/",
+   "site": "https://laprensademonagas.com",
+   "replaces": [
+    "9ed143eedbe4f07d",
+    "5ac67196d0ab78e4"
+   ]
+  },
+  {
+   "id": "dc0b6335471f48a5",
+   "name": "MEDIO — El Periódico de Monagas | Google Noticias",
+   "category": "05 - Venezuela",
+   "url": "https://elperiodicodemonagas.com.ve/feed/",
+   "site": "https://elperiodicodemonagas.com.ve",
+   "replaces": [
+    "180e278653ca52bc",
+    "c769896465093729"
+   ]
+  },
+  {
+   "id": "b1de03f55eb567d7",
+   "name": "MEDIO — Diario El Oriental | Monagas (Google Noticias)",
+   "category": "05 - Venezuela",
+   "url": "https://diarioeloriental.com/feed/",
+   "site": "https://diarioeloriental.com",
+   "replaces": [
+    "11b1202c7e2cd021",
+    "2da37ff3dc74494d"
+   ]
+  },
+  {
+   "id": "ab04e15f75c2e31e",
+   "name": "MEDIO — La Patilla",
+   "category": "05 - Venezuela",
+   "url": "https://lapatilla.com/feed/",
+   "site": "https://lapatilla.com",
+   "replaces": [
+    "5a007eeef7c70d3a"
+   ]
+  },
+  {
+   "id": "e1e078566d4fe83f",
+   "name": "MEDIO — El Estímulo",
+   "category": "05 - Venezuela",
+   "url": "https://elestimulo.com/feed/",
+   "site": "https://elestimulo.com",
+   "replaces": [
+    "e78ca8b7691dec98"
+   ]
+  },
+  {
+   "id": "9cbf49212860b6be",
+   "name": "MEDIO — Primicia",
+   "category": "05 - Venezuela",
+   "url": "https://primicia.com.ve/feed/",
+   "site": "https://primicia.com.ve",
+   "replaces": [
+    "3aab1e3832b66c50"
+   ]
+  },
+  {
+   "id": "9c8f6c6367458fdb",
+   "name": "MEDIO — Crónica Uno",
+   "category": "05 - Venezuela",
+   "url": "https://cronica.uno/feed/",
+   "site": "https://cronica.uno",
+   "replaces": [
+    "ec0a03cccfad36cf"
+   ]
+  },
+  {
+   "id": "3e0dd2664fbd8f31",
+   "name": "MEDIO — Radio Fe y Alegría Noticias",
+   "category": "05 - Venezuela",
+   "url": "https://www.radiofeyalegrianoticias.com/feed/",
+   "site": "https://radiofeyalegrianoticias.com",
+   "replaces": [
+    "ee42a45c30757831",
+    "525c69c3b374a99f"
+   ]
+  },
+  {
+   "id": "41b0ea79a486b0ba",
+   "name": "MEDIO — Armando.info | Investigación",
+   "category": "05 - Venezuela",
+   "url": "https://armando.info/feed/",
+   "site": "https://armando.info",
+   "replaces": [
+    "271f4baa0df7a7c6"
+   ]
+  },
+  {
+   "id": "b7f8f20bc13b98d2",
+   "name": "MEDIO — Clarín Argentina",
+   "category": "06 - Latinoamérica",
+   "url": "https://www.clarin.com/rss/lo-ultimo/",
+   "site": "https://clarin.com",
+   "replaces": [
+    "b07ddbcd3f2f7b3b"
+   ]
+  },
+  {
+   "id": "f86145d2ff2bb84c",
+   "name": "MEDIO — El Espectador Colombia",
+   "category": "06 - Latinoamérica",
+   "url": "https://www.elespectador.com/arc/outboundfeeds/discover/",
+   "site": "https://elespectador.com",
+   "replaces": [
+    "e72e59c1dfa59f3e"
+   ]
+  },
+  {
+   "id": "69bbb05ed7b3e9c0",
+   "name": "MEDIO — La República Perú",
+   "category": "06 - Latinoamérica",
+   "url": "https://larepublica.pe/rss/home.xml",
+   "site": "https://larepublica.pe",
+   "replaces": [
+    "56e98d8bb89910f0"
+   ]
+  },
+  {
+   "id": "04237c3d98d7ac3b",
+   "name": "MEDIO — La República Colombia",
+   "category": "06 - Latinoamérica",
+   "url": "https://www.larepublica.co/rss",
+   "site": "https://larepublica.co",
+   "replaces": [
+    "9613829fa6d2974d"
+   ]
+  },
+  {
+   "id": "d8b71c621ca70a35",
+   "name": "MEDIO — la diaria | Uruguay",
+   "category": "06 - Latinoamérica",
+   "url": "https://ladiaria.com.uy/feeds/articulos/",
+   "site": "https://ladiaria.com.uy/politica",
+   "replaces": [
+    "3d09e587a9b41433"
+   ]
+  },
+  {
+   "id": "03631c6fe757bbd2",
+   "name": "MEDIO — Diario Libre | República Dominicana",
+   "category": "06 - Latinoamérica",
+   "url": "https://diariolibre.com/rss/portada.xml",
+   "site": "https://diariolibre.com/actualidad",
+   "replaces": [
+    "fb68f490039d4b3b"
+   ]
+  },
+  {
+   "id": "237da32dbb6d3488",
+   "name": "MEDIO — Confidencial | Nicaragua",
+   "category": "06 - Latinoamérica",
+   "url": "https://confidencial.digital/noticias/feed/",
+   "site": "https://confidencial.digital/noticias",
+   "replaces": [
+    "7c6079bb1822d65c"
+   ]
+  },
+  {
+   "id": "e45980049e7bb7b9",
+   "name": "MEDIO — TVU",
+   "category": "07 - Concepción",
+   "url": "https://www.tvu.cl/rss.xml",
+   "site": "https://tvu.cl",
+   "replaces": [
+    "d2595c637cc9e824"
+   ]
+  },
+  {
+   "id": "15f09603a2f97b50",
+   "name": "MEDIO — Lanalhue Noticias | Biobío",
+   "category": "07 - Concepción",
+   "url": "https://lanalhuenoticias.cl/rss.php",
+   "site": "https://lanalhuenoticias.cl",
+   "replaces": [
+    "ee81a30becc92f65"
+   ]
+  },
+  {
+   "id": "a2ba9b3807439d08",
+   "name": "MEDIO — Maturín News | Monagas",
+   "category": "08 - Maturín / Monagas",
+   "url": "https://maturinnews.com/feed/",
+   "site": "https://maturinnews.com",
+   "replaces": [
+    "cb686fda7f99713c"
+   ]
+  },
+  {
+   "id": "a019d16bf063b435",
+   "name": "MEDIO — MundoUR / Unión Radio | Monagas",
+   "category": "08 - Maturín / Monagas",
+   "url": "https://mundour.com/feed/",
+   "site": "https://mundour.com",
+   "replaces": [
+    "77958e3ee815478a"
+   ]
+  },
+  {
+   "id": "29c36b1a712b739e",
+   "name": "MEDIO — Fedecámaras Radio | Monagas",
+   "category": "08 - Maturín / Monagas",
+   "url": "https://fedecamarasradio.com/feed/",
+   "site": "https://fedecamarasradio.com",
+   "replaces": [
+    "cad9d4db27a045b8"
+   ]
+  },
+  {
+   "id": "21af6e1177380252",
+   "name": "MEDIO — Otilca Radio | Cultura en Maturín",
+   "category": "08 - Maturín / Monagas",
+   "url": "https://radio.otilca.org/feed/",
+   "site": "https://radio.otilca.org",
+   "replaces": [
+    "07dddb428481ad08"
+   ]
+  },
+  {
+   "id": "1450038eb148dcc6",
+   "name": "MEDIO — ANID",
+   "category": "10 - Empresas y Economía",
+   "url": "https://anid.cl/feed/",
+   "site": "https://anid.cl",
+   "replaces": [
+    "fde13373bf7d8f9c"
+   ]
+  },
+  {
+   "id": "07fab34bb6fe2f50",
+   "name": "MEDIO — Dirigentes Digital / The Officer",
+   "category": "10 - Empresas y Economía",
+   "url": "https://theofficer.es/feed/",
+   "site": "https://theofficer.es",
+   "replaces": [
+    "929e84b8d5a9e54b"
+   ]
+  },
+  {
+   "id": "b633460138b7c15a",
+   "name": "MEDIO — Expansión Economía Digital",
+   "category": "10 - Empresas y Economía",
+   "url": "https://www.expansion.com/rss/googlenews/portada.xml",
+   "site": "https://expansion.com",
+   "replaces": [
+    "22554c4f110d4726"
+   ]
+  },
+  {
+   "id": "c6a92f0a1f8110ea",
+   "name": "MEDIO — Portafolio Innovación",
+   "category": "10 - Empresas y Economía",
+   "url": "https://www.portafolio.co/rss/economia.xml",
+   "site": "https://portafolio.co",
+   "replaces": [
+    "9d225afba80fee55"
+   ]
+  },
+  {
+   "id": "94d90773e4eb2fa0",
+   "name": "MEDIO — Gestión Tecnología",
+   "category": "10 - Empresas y Economía",
+   "url": "https://gestion.pe/arc/outboundfeeds/rss/?outputType=xml",
+   "site": "https://gestion.pe",
+   "replaces": [
+    "4e9a537cfb3abce5"
+   ]
   }
  ],
  "topics": [
@@ -1350,13 +1926,13 @@
    "id": "dec2414ad13d8684",
    "name": "Anthropic y Claude",
    "category": "01 - Inteligencia Artificial",
-   "query": "(Anthropic OR Claude OR \"Claude Code\") inteligencia artificial"
+   "query": "Anthropic OR \"Claude Code\""
   },
   {
    "id": "d569242ebb07cabd",
    "name": "Mistral AI",
    "category": "01 - Inteligencia Artificial",
-   "query": "(\"Mistral AI\" OR \"Mistral Le Chat\") (IA OR modelo OR chatbot)"
+   "query": "\"Mistral AI\" OR \"Le Chat\""
   },
   {
    "id": "d27e09f105698930",
@@ -1368,19 +1944,19 @@
    "id": "986be8e3aeebafef",
    "name": "xAI / Grok",
    "category": "01 - Inteligencia Artificial",
-   "query": "(xAI OR Grok) (modelo OR chatbot OR \"modelo de lenguaje\")"
+   "query": "xAI OR Grok"
   },
   {
    "id": "6d17b72951729c8f",
    "name": "DeepSeek",
    "category": "01 - Inteligencia Artificial",
-   "query": "DeepSeek (\"inteligencia artificial\" OR modelo OR chatbot)"
+   "query": "DeepSeek"
   },
   {
    "id": "e59d4dcd5e85b22d",
    "name": "Qwen / Alibaba",
    "category": "01 - Inteligencia Artificial",
-   "query": "\"Qwen\" Alibaba IA"
+   "query": "Qwen"
   },
   {
    "id": "686c36e7f1474907",
@@ -1392,7 +1968,7 @@
    "id": "d03172baf89a45da",
    "name": "Cursor, Claude Code, Copilot y Codex",
    "category": "01 - Inteligencia Artificial",
-   "query": "(\"Cursor AI\" OR \"Claude Code\" OR \"GitHub Copilot\" OR \"OpenAI Codex\") (AI OR IA OR programming OR programación) when:30d"
+   "query": "\"Cursor AI\" OR \"Claude Code\" OR \"GitHub Copilot\" OR Codex"
   },
   {
    "id": "f9f6ea34d664191d",
@@ -1404,7 +1980,7 @@
    "id": "1b1c3b44b379a102",
    "name": "MCP y protocolos de agentes",
    "category": "01 - Inteligencia Artificial",
-   "query": "(\"Model Context Protocol\" OR \"MCP inteligencia artificial\")"
+   "query": "\"Model Context Protocol\" OR MCP"
   },
   {
    "id": "2c4debe65dc876aa",
@@ -1416,13 +1992,13 @@
    "id": "efb4f234952a2144",
    "name": "IA multimodal",
    "category": "01 - Inteligencia Artificial",
-   "query": "\"IA multimodal\" OR \"modelo multimodal\""
+   "query": "\"IA multimodal\" OR \"modelo multimodal\" OR multimodal"
   },
   {
    "id": "42979bcf29c7ddcd",
    "name": "Open weights / IA abierta",
    "category": "01 - Inteligencia Artificial",
-   "query": "(\"open weights\" OR \"IA open source\" OR \"IA de código abierto\")"
+   "query": "\"open weights\" OR \"open-weight\" OR \"IA open source\" OR \"IA de código abierto\" OR \"modelo abierto\""
   },
   {
    "id": "b232db0872e86f6e",
@@ -1434,7 +2010,7 @@
    "id": "2d8e91ea40f2dd30",
    "name": "Imagen, video y audio generativo",
    "category": "01 - Inteligencia Artificial",
-   "query": "(\"generación de imágenes\" OR \"generación de video\" OR \"imagen generativa\" OR \"video generativo\" OR \"audio generativo\")"
+   "query": "\"generación de imágenes\" OR \"generación de video\" OR \"generación de vídeo\" OR \"imagen generativa\" OR \"video generativo\" OR \"vídeo generativo\" OR \"audio generativo\" OR \"video generation\" OR \"image generation\""
   },
   {
    "id": "187e8034e0473330",
@@ -1446,7 +2022,7 @@
    "id": "abdee6c2fa894f6f",
    "name": "Chips y aceleradores de IA",
    "category": "01 - Inteligencia Artificial",
-   "query": "(\"chips de IA\" OR \"aceleradores de IA\" OR GPU) IA"
+   "query": "(IA OR AI) (chip OR chips OR GPU OR GPUs OR aceleradores)"
   },
   {
    "id": "02c54ae04012d2ed",
@@ -1464,13 +2040,13 @@
    "id": "79d119e5d708fbbe",
    "name": "Benchmarks y evaluación de modelos",
    "category": "01 - Inteligencia Artificial",
-   "query": "IA (benchmark OR \"evaluación de modelos\")"
+   "query": "(IA OR AI) (benchmark OR benchmarks OR evaluación OR evaluation OR evaluations)"
   },
   {
    "id": "c4ee16258c265820",
    "name": "IA y salud",
    "category": "01 - Inteligencia Artificial",
-   "query": "\"inteligencia artificial\" salud"
+   "query": "(IA OR \"inteligencia artificial\") (salud OR hospital OR médicos OR pacientes)"
   },
   {
    "id": "45149fc20577e053",
@@ -1488,7 +2064,7 @@
    "id": "496e99e73b9e894e",
    "name": "Startups e inversión en IA",
    "category": "01 - Inteligencia Artificial",
-   "query": "(\"startup de IA\" OR \"startup de inteligencia artificial\") (inversión OR financiación OR ronda)"
+   "query": "(IA OR AI OR \"inteligencia artificial\") (startup OR startups) (inversión OR financiación OR ronda OR millones OR funding)"
   },
   {
    "id": "0e3a5f69fb0c4ff7",
@@ -1506,31 +2082,31 @@
    "id": "d32fb9c3fdb76c64",
    "name": "Conferencias y congresos de IA | Español",
    "category": "01 - Inteligencia Artificial",
-   "query": "(\"conferencia de inteligencia artificial\" OR \"congreso de IA\" OR \"jornada de inteligencia artificial\") when:30d"
+   "query": "(IA OR \"inteligencia artificial\") (conferencia OR congreso OR jornada OR cumbre)"
   },
   {
    "id": "59366ab465d11617",
    "name": "Lanzamientos de modelos y herramientas IA | Español",
    "category": "01 - Inteligencia Artificial",
-   "query": "(\"nuevo modelo de IA\" OR \"lanzamiento de IA\" OR \"nueva herramienta de inteligencia artificial\") when:30d"
+   "query": "(IA OR \"inteligencia artificial\") (lanza OR lanzamiento OR presenta OR estrena) (modelo OR herramienta OR asistente)"
   },
   {
    "id": "ae79d5a5e4da71cd",
    "name": "ElevenLabs | video y herramientas IA",
    "category": "01 - Inteligencia Artificial",
-   "query": "ElevenLabs (video OR vídeo OR generación OR ElevenCreative OR MCP) when:45d"
+   "query": "ElevenLabs"
   },
   {
    "id": "b27d3825b2641252",
    "name": "Semiconductores y nueva computación",
    "category": "02 - Tecnología",
-   "query": "(semiconductores OR \"nuevos chips\") tecnología"
+   "query": "semiconductores OR semiconductor OR semiconductors OR \"nuevos chips\""
   },
   {
    "id": "68c4b05fc8ee5874",
    "name": "Ciberseguridad y privacidad digital",
    "category": "02 - Tecnología",
-   "query": "(ciberseguridad OR \"privacidad digital\") tecnología"
+   "query": "ciberseguridad OR ciberataque OR ciberataques OR ransomware OR malware OR \"privacidad digital\""
   },
   {
    "id": "2e2ceca12f6f2b81",
@@ -1542,13 +2118,13 @@
    "id": "f3c56013635ebcb0",
    "name": "Computación espacial / XR",
    "category": "02 - Tecnología",
-   "query": "(\"computación espacial\" OR \"realidad mixta\" OR XR) tecnología"
+   "query": "\"computación espacial\" OR \"realidad mixta\" OR \"realidad virtual\" OR \"realidad aumentada\" OR XR"
   },
   {
    "id": "fb0833b51d03db85",
    "name": "Robótica y automatización",
    "category": "02 - Tecnología",
-   "query": "robótica automatización tecnología"
+   "query": "robótica OR robot OR robots OR automatización"
   },
   {
    "id": "5bfd5e0888ad42bd",
@@ -1674,7 +2250,7 @@
    "id": "a659119a48b16105",
    "name": "Telecomunicaciones e Internet en Venezuela",
    "category": "05 - Venezuela",
-   "query": "Venezuela (CANTV OR Movilnet OR \"fibra óptica\" OR \"interrupción de internet\" OR telecomunicaciones) when:30d"
+   "query": "CANTV OR Movilnet OR Conatel OR (Venezuela (internet OR \"fibra óptica\" OR telecomunicaciones))"
   },
   {
    "id": "97a83b4a89294a24",
@@ -1710,7 +2286,7 @@
    "id": "7cea0a3541dd4f63",
    "name": "Maturín y Monagas | Actualidad",
    "category": "08 - Maturín / Monagas",
-   "query": "(Maturín OR Maturin OR Monagas) (noticias OR actualidad)"
+   "query": "Maturín OR Monagas"
   },
   {
    "id": "25f43e6daddeb4b3",
@@ -1801,27 +2377,6 @@
    ]
   },
   {
-   "site": "technologyreview.es",
-   "category": "01 - Inteligencia Artificial",
-   "names": [
-    "RADAR — MIT Technology Review en español | IA"
-   ]
-  },
-  {
-   "site": "hipertextual.com",
-   "category": "01 - Inteligencia Artificial",
-   "names": [
-    "RADAR — Hipertextual | IA"
-   ]
-  },
-  {
-   "site": "es.wired.com",
-   "category": "01 - Inteligencia Artificial",
-   "names": [
-    "RADAR — WIRED en Español | IA"
-   ]
-  },
-  {
    "site": "csic.es/es/actualidad-del-csic",
    "category": "01 - Inteligencia Artificial",
    "names": [
@@ -1829,31 +2384,10 @@
    ]
   },
   {
-   "site": "blogthinkbig.com",
-   "category": "01 - Inteligencia Artificial",
-   "names": [
-    "RADAR — Think Big / Telefónica | IA aplicada"
-   ]
-  },
-  {
-   "site": "retinatendencias.com",
-   "category": "01 - Inteligencia Artificial",
-   "names": [
-    "RADAR — Retina | Análisis de IA"
-   ]
-  },
-  {
    "site": "aesia.digital.gob.es/es/actualidad",
    "category": "01 - Inteligencia Artificial",
    "names": [
     "RADAR — AESIA | Supervisión y gobernanza de IA"
-   ]
-  },
-  {
-   "site": "iproup.com",
-   "category": "02 - Tecnología",
-   "names": [
-    "RADAR — iProUP | Fintech y tecnología"
    ]
   },
   {
@@ -1892,13 +2426,6 @@
    ]
   },
   {
-   "site": "computerworld.es",
-   "category": "02 - Tecnología",
-   "names": [
-    "RADAR — Computerworld España"
-   ]
-  },
-  {
    "site": "ituser.es",
    "category": "02 - Tecnología",
    "names": [
@@ -1934,13 +2461,6 @@
    ]
   },
   {
-   "site": "france24.com/es",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — France 24 en Español"
-   ]
-  },
-  {
    "site": "apnews.com/hub/noticias",
    "category": "03 - Internacionales",
    "names": [
@@ -1952,27 +2472,6 @@
    "category": "03 - Internacionales",
    "names": [
     "RADAR — Reuters Mundo"
-   ]
-  },
-  {
-   "site": "elmundo.es",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — El Mundo España"
-   ]
-  },
-  {
-   "site": "20minutos.es",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — 20minutos España"
-   ]
-  },
-  {
-   "site": "bbc.com/mundo",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — BBC Mundo | Cultura y artistas"
    ]
   },
   {
@@ -2005,13 +2504,6 @@
    ]
   },
   {
-   "site": "rfi.fr/es",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — RFI en Español"
-   ]
-  },
-  {
    "site": "lavanguardia.com/internacional",
    "category": "03 - Internacionales",
    "names": [
@@ -2019,24 +2511,10 @@
    ]
   },
   {
-   "site": "www.eldiario.es",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — elDiario.es"
-   ]
-  },
-  {
    "site": "elconfidencial.com/mundo",
    "category": "03 - Internacionales",
    "names": [
     "RADAR — El Confidencial | Mundo"
-   ]
-  },
-  {
-   "site": "agenciasinc.es",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — Agencia SINC | Ciencia"
    ]
   },
   {
@@ -2061,27 +2539,6 @@
    ]
   },
   {
-   "site": "maldita.es/malditobulo",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — Maldita.es | Verificación"
-   ]
-  },
-  {
-   "site": "www.newtral.es",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — Newtral | Verificación"
-   ]
-  },
-  {
-   "site": "es.rollingstone.com",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — Rolling Stone en Español | Música y cultura"
-   ]
-  },
-  {
    "site": "news.un.org/es/story",
    "category": "03 - Internacionales",
    "names": [
@@ -2096,45 +2553,10 @@
    ]
   },
   {
-   "site": "ciencia.nasa.gov",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — NASA Ciencia | Espacio en español"
-   ]
-  },
-  {
-   "site": "ipsnoticias.net",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — IPS Noticias | Mundo y desarrollo"
-   ]
-  },
-  {
    "site": "swissinfo.ch/spa",
    "category": "03 - Internacionales",
    "names": [
     "RADAR — SWI swissinfo.ch | Español"
-   ]
-  },
-  {
-   "site": "es.globalvoices.org",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — Global Voices en Español | Voces del mundo"
-   ]
-  },
-  {
-   "site": "elordenmundial.com",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — El Orden Mundial | Análisis internacional"
-   ]
-  },
-  {
-   "site": "descifrandolaguerra.es",
-   "category": "03 - Internacionales",
-   "names": [
-    "RADAR — Descifrando la Guerra | Conflictos y geopolítica"
    ]
   },
   {
@@ -2153,33 +2575,11 @@
    ]
   },
   {
-   "site": "df.cl",
-   "category": "04 - Chile",
-   "names": [
-    "RADAR — Diario Financiero | Tecnología y startups"
-   ]
-  },
-  {
-   "site": "chocale.cl",
-   "category": "04 - Chile",
-   "names": [
-    "RADAR — Chócale | Economía y banca"
-   ]
-  },
-  {
    "site": "bcentral.cl",
    "category": "04 - Chile",
    "names": [
     "RADAR — Banco Central de Chile | Tasas de interés",
     "RADAR — Banco Central de Chile"
-   ]
-  },
-  {
-   "site": "diarioconcepcion.cl",
-   "category": "04 - Chile",
-   "names": [
-    "RADAR — Diario Concepción | Biobío",
-    "RADAR — Diario Concepción"
    ]
   },
   {
@@ -2226,13 +2626,6 @@
    ]
   },
   {
-   "site": "adnradio.cl",
-   "category": "04 - Chile",
-   "names": [
-    "RADAR — ADN Radio"
-   ]
-  },
-  {
    "site": "t13.cl",
    "category": "04 - Chile",
    "names": [
@@ -2247,31 +2640,10 @@
    ]
   },
   {
-   "site": "ciperchile.cl",
-   "category": "04 - Chile",
-   "names": [
-    "RADAR — CIPER Chile"
-   ]
-  },
-  {
    "site": "elmostrador.cl",
    "category": "04 - Chile",
    "names": [
     "RADAR — El Mostrador"
-   ]
-  },
-  {
-   "site": "theclinic.cl",
-   "category": "04 - Chile",
-   "names": [
-    "RADAR — The Clinic"
-   ]
-  },
-  {
-   "site": "ex-ante.cl",
-   "category": "04 - Chile",
-   "names": [
-    "RADAR — Ex-Ante"
    ]
   },
   {
@@ -2282,32 +2654,11 @@
    ]
   },
   {
-   "site": "ladiscusion.cl",
-   "category": "04 - Chile",
-   "names": [
-    "RADAR — La Discusión Ñuble"
-   ]
-  },
-  {
-   "site": "chillanonline.cl",
-   "category": "04 - Chile",
-   "names": [
-    "RADAR — Chillán Online"
-   ]
-  },
-  {
    "site": "canal9.cl",
    "category": "04 - Chile",
    "names": [
     "RADAR — Canal 9 Biobío TV",
     "RADAR — Canal 9 Biobío TV | Gran Concepción"
-   ]
-  },
-  {
-   "site": "redgol.cl",
-   "category": "04 - Chile",
-   "names": [
-    "RADAR — RedGol"
    ]
   },
   {
@@ -2332,24 +2683,10 @@
    ]
   },
   {
-   "site": "efectococuyo.com",
-   "category": "05 - Venezuela",
-   "names": [
-    "MEDIO — Efecto Cocuyo"
-   ]
-  },
-  {
    "site": "talcualdigital.com",
    "category": "05 - Venezuela",
    "names": [
     "MEDIO — TalCual"
-   ]
-  },
-  {
-   "site": "ultimasnoticias.com.ve",
-   "category": "05 - Venezuela",
-   "names": [
-    "MEDIO — Últimas Noticias"
    ]
   },
   {
@@ -2367,77 +2704,10 @@
    ]
   },
   {
-   "site": "laprensademonagas.com",
-   "category": "05 - Venezuela",
-   "names": [
-    "REGIONAL — La Prensa de Monagas",
-    "RADAR — La Prensa de Monagas | Maturín"
-   ]
-  },
-  {
-   "site": "elperiodicodemonagas.com.ve",
-   "category": "05 - Venezuela",
-   "names": [
-    "REGIONAL — El Periódico de Monagas | Google Noticias",
-    "RADAR — El Periódico de Monagas | Actualidad local"
-   ]
-  },
-  {
    "site": "bancaynegocios.com",
    "category": "05 - Venezuela",
    "names": [
     "RADAR — Banca y Negocios | Google Noticias"
-   ]
-  },
-  {
-   "site": "diarioeloriental.com",
-   "category": "05 - Venezuela",
-   "names": [
-    "REGIONAL — Diario El Oriental | Monagas (Google Noticias)",
-    "RADAR — Diario El Oriental | Maturín"
-   ]
-  },
-  {
-   "site": "lapatilla.com",
-   "category": "05 - Venezuela",
-   "names": [
-    "RADAR — La Patilla"
-   ]
-  },
-  {
-   "site": "elestimulo.com",
-   "category": "05 - Venezuela",
-   "names": [
-    "RADAR — El Estímulo"
-   ]
-  },
-  {
-   "site": "primicia.com.ve",
-   "category": "05 - Venezuela",
-   "names": [
-    "RADAR — Primicia"
-   ]
-  },
-  {
-   "site": "cronica.uno",
-   "category": "05 - Venezuela",
-   "names": [
-    "RADAR — Crónica Uno"
-   ]
-  },
-  {
-   "site": "radiofeyalegrianoticias.com",
-   "category": "05 - Venezuela",
-   "names": [
-    "RADAR — Radio Fe y Alegría Noticias",
-    "RADAR — Radio Fe y Alegría | Maturín y Monagas"
-   ]
-  },
-  {
-   "site": "armando.info",
-   "category": "05 - Venezuela",
-   "names": [
-    "RADAR — Armando.info | Investigación"
    ]
   },
   {
@@ -2455,20 +2725,6 @@
    ]
   },
   {
-   "site": "clarin.com",
-   "category": "06 - Latinoamérica",
-   "names": [
-    "RADAR — Clarín Argentina"
-   ]
-  },
-  {
-   "site": "elespectador.com",
-   "category": "06 - Latinoamérica",
-   "names": [
-    "RADAR — El Espectador Colombia"
-   ]
-  },
-  {
    "site": "eluniversal.com.mx",
    "category": "06 - Latinoamérica",
    "names": [
@@ -2476,24 +2732,10 @@
    ]
   },
   {
-   "site": "larepublica.pe",
-   "category": "06 - Latinoamérica",
-   "names": [
-    "RADAR — La República Perú"
-   ]
-  },
-  {
    "site": "g1.globo.com",
    "category": "06 - Latinoamérica",
    "names": [
     "RADAR — G1 Brasil"
-   ]
-  },
-  {
-   "site": "larepublica.co",
-   "category": "06 - Latinoamérica",
-   "names": [
-    "RADAR — La República Colombia"
    ]
   },
   {
@@ -2518,13 +2760,6 @@
    ]
   },
   {
-   "site": "ladiaria.com.uy/politica",
-   "category": "06 - Latinoamérica",
-   "names": [
-    "RADAR — la diaria | Uruguay"
-   ]
-  },
-  {
    "site": "ojo-publico.com",
    "category": "06 - Latinoamérica",
    "names": [
@@ -2546,24 +2781,10 @@
    ]
   },
   {
-   "site": "diariolibre.com/actualidad",
-   "category": "06 - Latinoamérica",
-   "names": [
-    "RADAR — Diario Libre | República Dominicana"
-   ]
-  },
-  {
    "site": "nacion.com/el-pais",
    "category": "06 - Latinoamérica",
    "names": [
     "RADAR — La Nación | Costa Rica"
-   ]
-  },
-  {
-   "site": "confidencial.digital/noticias",
-   "category": "06 - Latinoamérica",
-   "names": [
-    "RADAR — Confidencial | Nicaragua"
    ]
   },
   {
@@ -2616,13 +2837,6 @@
    ]
   },
   {
-   "site": "tvu.cl",
-   "category": "07 - Concepción",
-   "names": [
-    "RADAR — TVU"
-   ]
-  },
-  {
    "site": "concepcion.cl",
    "category": "07 - Concepción",
    "names": [
@@ -2644,66 +2858,10 @@
    ]
   },
   {
-   "site": "lanalhuenoticias.cl",
-   "category": "07 - Concepción",
-   "names": [
-    "RADAR — Lanalhue Noticias | Biobío"
-   ]
-  },
-  {
    "site": "munihualqui.cl",
    "category": "07 - Concepción",
    "names": [
     "RADAR — Municipalidad de Hualqui"
-   ]
-  },
-  {
-   "site": "laverdaddemonagas.com",
-   "category": "08 - Maturín / Monagas",
-   "names": [
-    "RADAR — La Verdad de Monagas | Maturín y Monagas"
-   ]
-  },
-  {
-   "site": "elnacional.com",
-   "category": "08 - Maturín / Monagas",
-   "names": [
-    "RADAR — El Nacional | Monagas"
-   ]
-  },
-  {
-   "site": "elpitazo.net",
-   "category": "08 - Maturín / Monagas",
-   "names": [
-    "RADAR — El Pitazo | Maturín y Monagas"
-   ]
-  },
-  {
-   "site": "maturinnews.com",
-   "category": "08 - Maturín / Monagas",
-   "names": [
-    "RADAR — Maturín News | Monagas"
-   ]
-  },
-  {
-   "site": "mundour.com",
-   "category": "08 - Maturín / Monagas",
-   "names": [
-    "RADAR — MundoUR / Unión Radio | Monagas"
-   ]
-  },
-  {
-   "site": "fedecamarasradio.com",
-   "category": "08 - Maturín / Monagas",
-   "names": [
-    "RADAR — Fedecámaras Radio | Monagas"
-   ]
-  },
-  {
-   "site": "radio.otilca.org",
-   "category": "08 - Maturín / Monagas",
-   "names": [
-    "RADAR — Otilca Radio | Cultura en Maturín"
    ]
   },
   {
@@ -2784,24 +2942,10 @@
    ]
   },
   {
-   "site": "anid.cl",
-   "category": "10 - Empresas y Economía",
-   "names": [
-    "RADAR — ANID"
-   ]
-  },
-  {
    "site": "misionpyme.com",
    "category": "10 - Empresas y Economía",
    "names": [
     "RADAR — MisiónPyme"
-   ]
-  },
-  {
-   "site": "theofficer.es",
-   "category": "10 - Empresas y Economía",
-   "names": [
-    "RADAR — Dirigentes Digital / The Officer"
    ]
   },
   {
@@ -2826,31 +2970,10 @@
    ]
   },
   {
-   "site": "expansion.com",
-   "category": "10 - Empresas y Economía",
-   "names": [
-    "RADAR — Expansión Economía Digital"
-   ]
-  },
-  {
    "site": "bnamericas.com",
    "category": "10 - Empresas y Economía",
    "names": [
     "RADAR — BNamericas TIC"
-   ]
-  },
-  {
-   "site": "portafolio.co",
-   "category": "10 - Empresas y Economía",
-   "names": [
-    "RADAR — Portafolio Innovación"
-   ]
-  },
-  {
-   "site": "gestion.pe",
-   "category": "10 - Empresas y Economía",
-   "names": [
-    "RADAR — Gestión Tecnología"
    ]
   },
   {
@@ -2886,13 +3009,6 @@
    "category": "10 - Empresas y Economía",
    "names": [
     "RADAR — Forbes Perú"
-   ]
-  },
-  {
-   "site": "puromarketing.com",
-   "category": "10 - Empresas y Economía",
-   "names": [
-    "RADAR — PuroMarketing"
    ]
   },
   {
@@ -2937,6 +3053,10 @@
    "reason": "mismo feed que «MEDIO — MuyComputerPRO | Informática profesional»"
   },
   {
+   "name": "RADAR — Agencia SINC | Ciencia",
+   "reason": "el medio ya tiene feed directo en el catálogo"
+  },
+  {
    "name": "RADAR — Mundo | Principales titulares",
    "reason": "portada genérica de Google: la cubre la categoría"
   },
@@ -2959,6 +3079,14 @@
   {
    "name": "RADAR — Cultura, artes y entretenimiento",
    "reason": "portada genérica de Google: la cubre la categoría"
+  },
+  {
+   "name": "RADAR — Diario Financiero | Tecnología y startups",
+   "reason": "el medio ya tiene feed directo en el catálogo"
+  },
+  {
+   "name": "RADAR — PuroMarketing",
+   "reason": "el medio ya tiene feed directo en el catálogo"
   }
  ]
 }

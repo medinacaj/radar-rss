@@ -17,7 +17,7 @@ def _term(text: str):
     negative = text.startswith('-') and len(text) > 1
     text = text[1:] if negative else text
     in_title = text.lower().startswith('intitle:')
-    text = (text[9:] if in_title else text).strip('"').strip()
+    text = (text[len('intitle:'):] if in_title else text).strip('"').strip()
     if not text or re.match(r'(site|when):', text, re.I):
         return None
     # Siglas cortas (IA, AI, XR, GPU) exigen mayúsculas para no confundirse con palabras.

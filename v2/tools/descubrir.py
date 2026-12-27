@@ -24,6 +24,7 @@ from radar.net import AGENT, FetchError, fetch, safe_url  # noqa: E402
 from radar.parse import InvalidFeed, iso, parse_feed  # noqa: E402
 
 COMMON = ('feed/', 'rss', 'rss.xml', 'feed.xml', 'arc/outboundfeeds/rss/?outputType=xml')
+HINTS = json.loads((ROOT / 'sources' / 'pistas.json').read_text('utf-8'))
 BLOCKED = {401, 402, 403, 429}
 
 
@@ -56,6 +57,22 @@ def discover(row: dict) -> dict:
     host = urlsplit(home).hostname
     result = {'site': site, 'names': row['names'], 'accepted': False, 'tried': []}
     try:
+        for url in HINTS.get(site, []):  # Direcciones conocidas: se comprueban igual que las demás.
+            try:
+                robots = fetch(urljoin(url, '/robots.txt'), max_bytes=500_000).body.decode('utf-8', 'replace')
+            except FetchError as exc:
+                robots = '' if exc.status in (404, 410) else 'User-agent: *\nDisallow: /'
+            if not Protego.parse(robots).can_fetch(url, AGENT):
+                result['tried'].append([url, 'robots'])
+                continue
+            try:
+                reply = fetch(url)
+                verdict = judge(reply.body, host, now)
+                if verdict['accepted']:
+                    return {**result, **verdict, 'url': url}
+                result['tried'].append([url, verdict])
+            except (FetchError, InvalidFeed) as exc:
+                result['tried'].append([url, str(exc)])
         try:
             rules = Protego.parse(fetch(f'https://{host}/robots.txt', max_bytes=500_000).body.decode('utf-8', 'replace'))
         except FetchError as exc:
@@ -77,8 +94,8 @@ def discover(row: dict) -> dict:
                 result['tried'].append([base, str(exc)])
                 if exc.status in BLOCKED:
                     return {**result, 'reason': f'acceso denegado ({exc})'}
-        candidates += [urljoin(home, path) for path in COMMON]
-        for url in list(dict.fromkeys(candidates))[:9]:
+        candidates += [urljoin(base, path) for base in dict.fromkeys([f'https://{host}/', home]) for path in COMMON]
+        for url in list(dict.fromkeys(candidates))[:10]:
             if not safe_url(url) or not rules.can_fetch(url, AGENT):
                 result['tried'].append([url, 'robots'])
                 continue
@@ -102,7 +119,7 @@ def discover(row: dict) -> dict:
 
 if __name__ == '__main__':
     pending = json.loads((ROOT / 'sources' / 'catalogo.json').read_text('utf-8'))['pending']
-    with ThreadPoolExecutor(12) as pool:
+    with ThreadPoolExecutor(24) as pool:
         rows = list(pool.map(discover, pending))
     (ROOT / 'sources' / 'descubrimiento.json').write_text(json.dumps(
         {'checked_at': iso(datetime.now(timezone.utc)), 'sites': rows}, ensure_ascii=False, indent=1) + '\n', 'utf-8')

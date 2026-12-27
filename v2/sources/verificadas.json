@@ -1,0 +1,374 @@
+{
+ "technologyreview.es": {
+  "url": "https://www.technologyreview.es/rss/all",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-25T05:00:00Z"
+ },
+ "hipertextual.com": {
+  "url": "https://hipertextual.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 15,
+  "latest": "2026-12-25T13:00:39Z"
+ },
+ "es.wired.com": {
+  "url": "https://es.wired.com/feed/rss",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 50,
+  "latest": "2026-12-27T16:30:00Z"
+ },
+ "blogthinkbig.com": {
+  "url": "https://blogthinkbig.com/feed",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 15,
+  "latest": "2026-12-24T10:00:00Z"
+ },
+ "retinatendencias.com": {
+  "url": "https://retinatendencias.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-16T08:30:33Z"
+ },
+ "iproup.com": {
+  "url": "https://www.iproup.com/rss/home",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 6,
+  "latest": "2026-12-27T09:15:00Z"
+ },
+ "computerworld.es": {
+  "url": "https://www.computerworld.es/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 20,
+  "latest": "2026-12-23T11:23:52Z"
+ },
+ "france24.com/es": {
+  "url": "https://www.france24.com/es/rss",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 24,
+  "latest": "2026-12-27T19:06:22Z"
+ },
+ "elmundo.es": {
+  "url": "https://www.elmundo.es/rss/googlenews/portada.xml",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 31,
+  "latest": "2026-12-27T19:17:58Z"
+ },
+ "20minutos.es": {
+  "url": "https://www.20minutos.es/rss",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 50,
+  "latest": "2026-12-27T19:16:18Z"
+ },
+ "bbc.com/mundo": {
+  "url": "https://feeds.bbci.co.uk/mundo/rss.xml",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 36,
+  "latest": "2026-12-27T17:17:13Z"
+ },
+ "rfi.fr/es": {
+  "url": "https://www.rfi.fr/es/rss",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 22,
+  "latest": "2026-12-27T15:32:11Z"
+ },
+ "www.eldiario.es": {
+  "url": "https://www.eldiario.es/rss/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 50,
+  "latest": "2026-12-27T19:11:29Z"
+ },
+ "maldita.es/malditobulo": {
+  "url": "https://maldita.es/feed",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 50,
+  "latest": "2026-12-25T11:30:00Z"
+ },
+ "www.newtral.es": {
+  "url": "https://www.newtral.es/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T14:22:23Z"
+ },
+ "es.rollingstone.com": {
+  "url": "https://es.rollingstone.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 12,
+  "latest": "2026-12-25T15:54:00Z"
+ },
+ "ciencia.nasa.gov": {
+  "url": "https://ciencia.nasa.gov/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-18T13:21:33Z"
+ },
+ "ipsnoticias.net": {
+  "url": "https://ipsnoticias.net/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 40,
+  "latest": "2026-12-18T19:43:57Z"
+ },
+ "es.globalvoices.org": {
+  "url": "https://es.globalvoices.org/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T06:00:39Z"
+ },
+ "elordenmundial.com": {
+  "url": "https://elordenmundial.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-22T12:14:29Z"
+ },
+ "descifrandolaguerra.es": {
+  "url": "https://www.descifrandolaguerra.es/rss.xml",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 20,
+  "latest": "2026-12-27T12:22:39Z"
+ },
+ "chocale.cl": {
+  "url": "https://chocale.cl/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T17:27:59Z"
+ },
+ "diarioconcepcion.cl": {
+  "url": "https://www.diarioconcepcion.cl/rss.xml",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T15:55:05Z"
+ },
+ "adnradio.cl": {
+  "url": "https://www.adnradio.cl:443/arc/outboundfeeds/rss/?outputType=xml",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 50,
+  "latest": "2026-12-27T18:51:29Z"
+ },
+ "ciperchile.cl": {
+  "url": "https://www.ciperchile.cl/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 16,
+  "latest": "2026-12-27T11:04:30Z"
+ },
+ "theclinic.cl": {
+  "url": "https://www.theclinic.cl/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T17:21:11Z"
+ },
+ "ex-ante.cl": {
+  "url": "https://www.ex-ante.cl/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T19:02:21Z"
+ },
+ "ladiscusion.cl": {
+  "url": "https://ladiscusion.cl/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T18:15:16Z"
+ },
+ "chillanonline.cl": {
+  "url": "https://www.chillanonline.cl/V7/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T18:59:21Z"
+ },
+ "redgol.cl": {
+  "url": "https://redgol.cl/rss/feed",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 50,
+  "latest": "2026-12-27T19:04:55Z"
+ },
+ "efectococuyo.com": {
+  "url": "https://efectococuyo.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T19:08:51Z"
+ },
+ "ultimasnoticias.com.ve": {
+  "url": "https://ultimasnoticias.com.ve/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T18:59:50Z"
+ },
+ "laprensademonagas.com": {
+  "url": "https://laprensademonagas.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 50,
+  "latest": "2026-12-27T18:49:02Z"
+ },
+ "elperiodicodemonagas.com.ve": {
+  "url": "https://elperiodicodemonagas.com.ve/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 30,
+  "latest": "2026-12-27T18:12:25Z"
+ },
+ "diarioeloriental.com": {
+  "url": "https://diarioeloriental.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 20,
+  "latest": "2026-12-27T19:06:39Z"
+ },
+ "lapatilla.com": {
+  "url": "https://lapatilla.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 20,
+  "latest": "2026-12-27T18:48:17Z"
+ },
+ "elestimulo.com": {
+  "url": "https://elestimulo.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 20,
+  "latest": "2026-12-27T17:46:00Z"
+ },
+ "primicia.com.ve": {
+  "url": "https://primicia.com.ve/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 20,
+  "latest": "2026-12-27T19:15:44Z"
+ },
+ "cronica.uno": {
+  "url": "https://cronica.uno/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T12:30:00Z"
+ },
+ "radiofeyalegrianoticias.com": {
+  "url": "https://www.radiofeyalegrianoticias.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T16:08:48Z"
+ },
+ "armando.info": {
+  "url": "https://armando.info/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 6,
+  "latest": "2026-12-20T10:55:00Z"
+ },
+ "clarin.com": {
+  "url": "https://www.clarin.com/rss/lo-ultimo/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T18:51:10Z"
+ },
+ "elespectador.com": {
+  "url": "https://www.elespectador.com/arc/outboundfeeds/discover/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 20,
+  "latest": "2026-12-27T19:00:00Z"
+ },
+ "larepublica.pe": {
+  "url": "https://larepublica.pe/rss/home.xml",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 50,
+  "latest": "2026-12-27T19:23:00Z"
+ },
+ "larepublica.co": {
+  "url": "https://www.larepublica.co/rss",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 50,
+  "latest": "2026-12-27T19:20:47Z"
+ },
+ "ladiaria.com.uy/politica": {
+  "url": "https://ladiaria.com.uy/feeds/articulos/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 50,
+  "latest": "2026-12-27T00:01:12Z"
+ },
+ "diariolibre.com/actualidad": {
+  "url": "https://diariolibre.com/rss/portada.xml",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 48,
+  "latest": "2026-12-27T14:08:00Z"
+ },
+ "confidencial.digital/noticias": {
+  "url": "https://confidencial.digital/noticias/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 50,
+  "latest": "2026-12-27T07:20:00Z"
+ },
+ "tvu.cl": {
+  "url": "https://www.tvu.cl/rss.xml",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-26T19:50:43Z"
+ },
+ "lanalhuenoticias.cl": {
+  "url": "https://lanalhuenoticias.cl/rss.php",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 25,
+  "latest": "2026-12-27T16:12:59Z"
+ },
+ "laverdaddemonagas.com": {
+  "url": "https://laverdaddemonagas.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T00:37:20Z"
+ },
+ "elnacional.com": {
+  "url": "https://www.elnacional.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 50,
+  "latest": "2026-12-27T19:23:00Z"
+ },
+ "elpitazo.net": {
+  "url": "https://elpitazo.net/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T19:17:24Z"
+ },
+ "maturinnews.com": {
+  "url": "https://maturinnews.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-26T14:47:44Z"
+ },
+ "mundour.com": {
+  "url": "https://mundour.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T19:00:00Z"
+ },
+ "fedecamarasradio.com": {
+  "url": "https://fedecamarasradio.com/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-21T10:15:05Z"
+ },
+ "radio.otilca.org": {
+  "url": "https://radio.otilca.org/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T13:12:30Z"
+ },
+ "anid.cl": {
+  "url": "https://anid.cl/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-22T21:30:29Z"
+ },
+ "theofficer.es": {
+  "url": "https://theofficer.es/feed/",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T17:00:00Z"
+ },
+ "expansion.com": {
+  "url": "https://www.expansion.com/rss/googlenews/portada.xml",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 50,
+  "latest": "2026-12-27T18:03:58Z"
+ },
+ "portafolio.co": {
+  "url": "https://www.portafolio.co/rss/economia.xml",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 10,
+  "latest": "2026-12-27T18:20:14Z"
+ },
+ "gestion.pe": {
+  "url": "https://gestion.pe/arc/outboundfeeds/rss/?outputType=xml",
+  "checked_at": "2026-12-27T19:24:29Z",
+  "entries": 50,
+  "latest": "2026-12-27T19:16:00Z"
+ }
+}

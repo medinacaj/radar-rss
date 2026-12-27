@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
-from migrar import migrate  # noqa: E402
+from migrar import build  # noqa: E402
 from radar import collect as C  # noqa: E402
 from radar.net import FetchError, Response, safe_url  # noqa: E402
 from radar.parse import InvalidFeed, article_id, parse_feed  # noqa: E402
@@ -45,6 +45,7 @@ class Topics(unittest.TestCase):
         self.assertFalse(matches('IA', 'quando ia embora'))
 
     def test_intitle_only_reads_title(self):
+        self.assertTrue(matches('intitle:Israel OR intitle:"Oriente Medio"', 'Israel y sus vecinos'))
         self.assertFalse(matches('intitle:Chile', 'Noticias', 'Chile'))
 
     def test_query_without_conditions_is_rejected(self):
@@ -135,10 +136,8 @@ class Collect(unittest.TestCase):
 
 class Catalog(unittest.TestCase):
     def test_published_catalog_is_current_and_has_no_google(self):
-        path = ROOT / 'sources' / 'verificadas.json'
-        verified = json.loads(path.read_text('utf-8')) if path.exists() else {}
         catalog = json.loads((ROOT / 'sources' / 'catalogo.json').read_text('utf-8'))
-        self.assertEqual(catalog, migrate(ROOT.parent / 'sources' / 'feeds.opml', verified))
+        self.assertEqual(catalog, build())
         self.assertFalse([s for s in catalog['sources'] if 'news.google.' in s['url']])
         self.assertEqual(len({s['id'] for s in catalog['sources']}), len(catalog['sources']))
         for topic in catalog['topics']:

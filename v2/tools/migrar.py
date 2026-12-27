@@ -24,7 +24,8 @@ def digest(url: str) -> str:
     return sha256(url.encode()).hexdigest()[:16]
 
 
-def migrate(opml: Path, verified: dict) -> dict:
+def migrate(opml: Path, verified: dict, wording: dict) -> dict:
+    """`wording` reescribe las búsquedas que solo tenían sentido con el buscador de Google."""
     sources, topics, pending, dropped, urls = [], [], {}, [], {}
     folders = ET.parse(opml).getroot().find('body').findall('outline')
     rows = [(folder.get('text'), node) for folder in folders for node in folder.iter('outline') if node.get('xmlUrl')]
@@ -46,6 +47,7 @@ def migrate(opml: Path, verified: dict) -> dict:
     for category, node in rows:
         if urlsplit(node.get('xmlUrl')).hostname != 'news.google.com':
             add(node.get('text'), category, node.get('xmlUrl'), node.get('htmlUrl') or '')
+    direct = {(urlsplit(s['site']).hostname or '').removeprefix('www.') for s in sources}
     for category, node in rows:
         url, name = node.get('xmlUrl'), node.get('text')
         if urlsplit(url).hostname != 'news.google.com':
@@ -60,18 +62,25 @@ def migrate(opml: Path, verified: dict) -> dict:
             if site in verified:
                 add(re.sub(r'^(RADAR|REGIONAL|MEDIO) — ', 'MEDIO — ', name), category, verified[site]['url'],
                     'https://' + site, replaces=digest(url))
+            elif site == next(iter(hosts)) and site in direct:
+                dropped.append({'name': name, 'reason': 'el medio ya tiene feed directo en el catálogo'})
             else:
                 pending.setdefault(site, {'site': site, 'category': category, 'names': []})['names'].append(name)
         else:
+            short = re.sub(r'^[A-ZÁÉÍÓÚÑ]+ — ', '', name)
+            query = wording.get(short, query)
             compile_query(query)  # Falla aquí si una consulta no se puede traducir.
-            topics.append({'id': digest(url), 'name': re.sub(r'^[A-ZÁÉÍÓÚÑ]+ — ', '', name),
-                           'category': category, 'query': query})
+            topics.append({'id': digest(url), 'name': short, 'category': category, 'query': query})
     return {'sources': sources, 'topics': topics, 'pending': list(pending.values()), 'dropped': dropped}
 
 
+def build() -> dict:
+    verified, wording = (json.loads((ROOT / 'sources' / name).read_text('utf-8'))
+                         for name in ('verificadas.json', 'temas.json'))
+    return migrate(ROOT.parent / 'sources' / 'feeds.opml', verified, wording)
+
+
 if __name__ == '__main__':
-    path = ROOT / 'sources' / 'verificadas.json'
-    verified = json.loads(path.read_text('utf-8')) if path.exists() else {}
-    catalog = migrate(ROOT.parent / 'sources' / 'feeds.opml', verified)
+    catalog = build()
     (ROOT / 'sources' / 'catalogo.json').write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + '\n', 'utf-8')
     print({key: len(value) for key, value in catalog.items()})
