@@ -158,6 +158,8 @@ def collect(catalog: dict, out: Path, state_path: Path, *, now: datetime | None 
     save(state_path, {'sources': states, 'articles': kept})
     public = group([dict(item) for item in kept])
     tag(public, catalog['topics'])
+    # Sin fecha del medio no se sabe si es nueva: va al final, no a la portada.
+    public.sort(key=lambda item: item['published_at'] or '', reverse=True)
 
     counts = defaultdict(int)
     for item in public:
