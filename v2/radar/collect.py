@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from . import net
+from .feeds import write_feeds
 from .parse import InvalidFeed, fold, iso, parse_feed
 from .topics import tag
 
@@ -174,6 +175,7 @@ def collect(catalog: dict, out: Path, state_path: Path, *, now: datetime | None 
     save(out / 'archivo.json', {'generated_at': generated, 'articles': public})
     save(out / 'fuentes.json', {'generated_at': generated, 'sources': report, 'topics': topics,
                                 'totals': totals, 'pending': len(catalog['pending'])})
+    write_feeds(out.parent / 'feeds', public, list(dict.fromkeys(s['category'] for s in catalog['sources'])), now)
     # La portada se escribe al final: su fecha anuncia una edición completa.
     save(out / 'noticias.json', {'generated_at': generated, 'total': len(public), 'articles': public[:LATEST]})
     return {'articles': len(public), **totals}
@@ -187,8 +189,8 @@ def main() -> None:
     catalog = json.loads(CATALOG.read_text('utf-8'))
     result = collect(catalog, options.out, options.state)
     print(json.dumps(result, ensure_ascii=False))
-    if not result['articles']:
-        raise SystemExit('Edición sin noticias: no se debe publicar.')
+    if not result['articles'] or not result.get('ok', 0) + result.get('sin_cambios', 0):
+        raise SystemExit('Ninguna fuente respondió: no se debe publicar como edición nueva.')
 
 
 if __name__ == '__main__':

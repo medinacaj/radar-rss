@@ -189,7 +189,12 @@ async function load() {
   if (all.generated_at !== first.generated_at || state.generated_at !== first.generated_at) throw Error('edición incompleta');
   items = all.articles; info = state; generated = first.generated_at; complete = true;
   // Quien ocultó una búsqueda de un medio en la v1 conserva oculto su feed oficial.
-  for (const s of info.sources) if (s.replaces?.length && s.replaces.every(id => hidden.has(id))) hidden.add(s.id);
+  // Se traslada una sola vez, para que volver a mostrarlo también se recuerde.
+  let moved = false;
+  for (const s of info.sources) if (s.replaces?.length && s.replaces.every(id => hidden.has(id))) {
+    s.replaces.forEach(id => hidden.delete(id)); hidden.add(s.id); moved = true;
+  }
+  if (moved) store.set('hidden-sources', JSON.stringify([...hidden]));
   $('nuevas').hidden = true;
   render();
 }

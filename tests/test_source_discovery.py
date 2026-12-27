@@ -675,7 +675,6 @@ class NetworkSafetyTests(unittest.TestCase):
 
     def test_workflow_caches_state_uses_runtime_and_attempt_specific_pages_artifact(self):
         workflow = (ROOT/'.github/workflows/deploy.yml').read_text()
-        self.assertIn('17 * * * *', workflow)
         self.assertIn('python scripts/source_discovery.py', workflow)
         self.assertIn('--opml "$RUNNER_TEMP/effective-feeds.opml"', workflow)
         self.assertGreaterEqual(workflow.count('web/data/discovered-sources.json'), 2)

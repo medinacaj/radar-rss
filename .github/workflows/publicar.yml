@@ -1,0 +1,82 @@
+name: Publicar Radar RSS
+
+on:
+  push:
+    branches: [main]
+    paths: ['v2/radar/**', 'v2/web/**', 'v2/sources/catalogo.json', '.github/workflows/publicar.yml']
+  workflow_dispatch:
+  schedule:
+    # Cada hora (UTC); GitHub puede retrasar las ejecuciones programadas.
+    - cron: '17 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  recolectar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: v2
+    outputs:
+      edition: ${{ steps.edicion.outputs.valor }}
+      sitio: sitio-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r ../requirements.txt
+      - run: python -m unittest discover -s tests
+      - name: Recuperar el estado del ciclo anterior
+        uses: actions/cache/restore@v4
+        with:
+          path: v2/.estado.json
+          key: radar-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: radar-v2-
+      - name: Sin estado, partir de lo ya publicado
+        run: python -m radar.semilla https://medinacaj.github.io/radar-rss/
+      - name: Recolectar
+        run: python -m radar.collect
+      - name: Guardar el estado para el próximo ciclo
+        uses: actions/cache/save@v4
+        with:
+          path: v2/.estado.json
+          key: radar-v2-${{ github.run_id }}-${{ github.run_attempt }}
+      - id: edicion
+        run: python -c "import json; print('valor=' + json.load(open('web/data/noticias.json'))['generated_at'])" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          name: sitio-${{ github.run_attempt }}
+          path: v2/web
+
+  publicar:
+    needs: recolectar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - id: pages
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.recolectar.outputs.sitio }}
+      - name: Comprobar que la edición nueva es la que se ve
+        working-directory: v2
+        run: python -m radar.vigilar https://medinacaj.github.io/radar-rss/ --edition '${{ needs.recolectar.outputs.edition }}'

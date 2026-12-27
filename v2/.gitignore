@@ -1,3 +1,4 @@
 web/data/
+web/feeds/
 .estado.json
 __pycache__/

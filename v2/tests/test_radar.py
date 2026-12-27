@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 from migrar import build  # noqa: E402
 from radar import collect as C  # noqa: E402
+from radar.semilla import convert  # noqa: E402
+from radar.vigilar import assess  # noqa: E402
 from radar.net import FetchError, Response, safe_url  # noqa: E402
 from radar.parse import InvalidFeed, article_id, parse_feed  # noqa: E402
 from radar.topics import compile_query, document  # noqa: E402
@@ -120,6 +122,30 @@ class Collect(unittest.TestCase):
             'b.cl': Response(200, '', rss((text, 'https://b.cl/1', NOW - timedelta(hours=2), ''),
                                           (text.replace('5,5', '5,7'), 'https://b.cl/2', NOW, '')))})
         self.assertEqual(sorted(len(i['also_in']) for i in items), [0, 1])
+
+    def test_public_feeds_keep_their_addresses(self):
+        self.run_at(NOW, {'a.cl': Response(200, '', rss(('Uno &amp; dos', 'https://a.cl/1', NOW, ''))),
+                          'b.cl': Response(200, '', rss(('Otra', 'https://b.cl/1', NOW, '')))})
+        folder = self.out.parent / 'feeds'
+        self.assertEqual({p.name for p in folder.iterdir()}, {'mas-cubierto.xml', 'tecnologia.xml'})
+        items = parse_feed((folder / 'tecnologia.xml').read_bytes(), source('z', 'z.cl'), NOW)
+        self.assertEqual({i['title'] for i in items}, {'Uno & dos', 'Otra'})
+
+    def test_seed_from_v1_keeps_only_direct_sources(self):
+        base = {'id': 'x', 'title': 'T', 'first_seen_at': C.iso(NOW), 'published_at': C.iso(NOW), 'publisher': 'P'}
+        rows = convert({'items': [{**base, 'url': 'https://a.cl/1', 'source_ids': ['viejo', 'a']},
+                                  {**base, 'url': 'https://news.google.com/x', 'source_ids': ['a']},
+                                  {**base, 'url': 'https://c.cl/1', 'source_ids': ['viejo']}]},
+                       {s['id']: s for s in self.catalog['sources']})
+        self.assertEqual([(r['url'], r['source_id']) for r in rows], [('https://a.cl/1', 'a')])
+
+    def test_monitor_ignores_isolated_failures(self):
+        def check(failing, hours):
+            stamp = C.iso(NOW - timedelta(hours=hours))
+            feeds = [{'name': 'n', 'error': 'e', 'failures': int(n < failing)} for n in range(10)]
+            return len(assess({'generated_at': stamp, 'articles': [1]}, {'generated_at': stamp, 'sources': feeds}, NOW))
+        self.assertEqual((check(2, 11), check(0, 13)), (0, 1))
+        self.assertGreater(check(3, 1), 0)
 
     def test_retention(self):
         def item(n, days, category='02 - Tecnología'):

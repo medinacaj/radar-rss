@@ -14,17 +14,16 @@ Este archivo recoge reglas compartidas para trabajar desde ChatGPT Chat y Claude
 
 ## Proyecto
 Python 3.12 para ingesta y pruebas; frontend JavaScript estático; GitHub Pages.
-- `scripts/collect.py`: obtención y normalización RSS. Evitar consultas de red en tests.
-- `scripts/insights.py`: agrupación y tendencias.
-- `sources/feeds.opml`: configuración de medios.
-- `web/`: interfaz y datos estáticos.
+- **`v2/` es el producto publicado desde el 27-12-2026** (leer `v2/README.md`): `v2/radar/` recolecta, `v2/sources/` define fuentes y temas, `v2/web/` es la interfaz. No consulta Google Noticias.
+- `web/`, `scripts/`, `sources/feeds.opml`, `tests/` y `browser_tests/` son la v1, conservada como vuelta atrás y como origen del catálogo. No añadirle funciones.
 - Preferencia expresa del usuario (2026-11-10): pulsar un titular o imagen de noticia abre directamente la URL original del medio. No expandir titulares ni interceptarlos con una vista previa interna; comparar medios es una acción explícita independiente. Conservar la preferencia de pestaña y la navegación nativa con teclado/modificadores/clic central.
-- `.github/workflows/deploy.yml`: ingestión periódica y publicación; no modificar sin tarea explícita.
+- `.github/workflows/publicar.yml`: ingestión periódica y publicación; no modificar sin tarea explícita. `deploy.yml` republica la v1 y solo se lanza a mano.
 
 ## Pruebas locales pertinentes
 ```sh
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
+(cd v2 && python -m unittest discover -s tests -v && node --check web/app.js)
 node --check web/app.js
 node --check web/library.js
 node --check web/sidebar-layout.js

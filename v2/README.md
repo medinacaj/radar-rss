@@ -1,6 +1,6 @@
 # Radar RSS v2
 
-Reconstrucción desde cero, en paralelo a la versión publicada. Nada de esta carpeta se publica todavía.
+Versión publicada en https://medinacaj.github.io/radar-rss/ desde el 27-12-2026. La anterior sigue en `../web` y `../scripts`.
 
 ## Qué cambia
 
@@ -18,6 +18,7 @@ Reconstrucción desde cero, en paralelo a la versión publicada. Nada de esta ca
 - IDs de fuentes y noticias, y claves del navegador: guardadas, leídas, fuentes ocultas, columnas y tamaño de titular (14–22 px).
 - Retención de 45 días, 730 para investigación con 200 plazas reservadas, y máximo de 5.000 noticias.
 - Agrupación solo por titular idéntico en 24 h, sin inventar ni reescribir contenido.
+- Los RSS de salida mantienen su dirección: `feeds/<categoría>.xml` y `feeds/mas-cubierto.xml`.
 - Privacidad: sin cuentas, analítica ni servidor propio.
 
 Las carpetas propias, las etiquetas y los temas seguidos de la v1 no se muestran todavía; sus datos no se tocan.
@@ -46,9 +47,13 @@ python -m radar.collect            # escribe web/data/
 python -m http.server -d web 8000
 ```
 
-## Antes de sustituir la versión publicada
+## Publicación
 
-1. Revisar los medios que siguen en `pending`.
-2. Crear el flujo de publicación, con el estado (`.estado.json`) conservado entre ciclos.
-3. Resolver la puntualidad: el cron de GitHub se retrasa varias horas.
-4. Aprobación expresa del propietario.
+`publicar.yml` recolecta cada hora y publica. El estado entre ciclos vive en la caché de Actions; si falta, se parte de las noticias ya publicadas. Si ninguna fuente responde, no se publica. `monitor.yml` avisa en un issue si la edición supera 12 h o falla más del 20 % de las fuentes.
+
+**Volver a la v1:** en Actions, desactivar «Publicar Radar RSS» y ejecutar «Volver a la v1 (solo manual)». Para recuperar sus noticias, indicar la ejecución 52135040858, cuya copia caduca hacia el 27-03-2027.
+
+## Pendiente
+
+- Medios en `pending` y carpetas, etiquetas y temas seguidos de la v1.
+- Puntualidad: el cron de GitHub se retrasa varias horas.
