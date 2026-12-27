@@ -14,7 +14,7 @@ import requests
 from .collect import CATALOG, ROOT, save
 from .net import AGENT, safe_url
 
-FIELDS = ('id', 'title', 'url', 'summary', 'image', 'published_at', 'first_seen_at', 'publisher')
+FIELDS = ('id', 'title', 'url', 'summary', 'image', 'published_at', 'first_seen_at', 'publisher', 'type')
 
 
 def convert(document: dict, sources: dict) -> list[dict]:
@@ -40,8 +40,11 @@ def main() -> None:
         if reply.status_code == 404:
             continue
         reply.raise_for_status()
+        found = requests.get(f"{options.site.rstrip('/')}/data/fuentes.json", headers={'User-Agent': AGENT}, timeout=60)
+        auto = found.json().get('discovery') or {} if found.ok else {}
+        sources |= {s['id']: s for s in auto.get('sources') or []}
         items = convert(reply.json(), sources)
-        save(options.state, {'sources': {}, 'articles': items})
+        save(options.state, {'sources': {}, 'articles': items, 'auto': {k: v for k, v in auto.items() if v}})
         print(f'{len(items)} noticias recuperadas de {name}')
         return
     print('::warning::No hay noticias publicadas que recuperar; se empieza de cero.')

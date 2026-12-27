@@ -9,8 +9,8 @@ Versión publicada en https://medinacaj.github.io/radar-rss/ desde el 27-12-2026
 | 251 de 444 suscripciones eran búsquedas en Google Noticias; un solo 429 pausaba todas las que faltaban | Ninguna consulta a Google. Los medios se leen en su feed oficial y las búsquedas por tema se resuelven sobre las noticias propias |
 | Una pausa afectaba a todo el proveedor | Cada fuente tiene su propia espera (1, 2, 4… 24 h) y nunca arrastra a otras |
 | Se descargaba todo en cada ciclo | `ETag` y `Last-Modified`: lo que no cambió no se vuelve a descargar |
-| 18 hojas de estilo y 16 scripts superpuestos | Un HTML, un CSS y un JS |
-| Agenda, altas automáticas, mapa de radar e imágenes rastreadas | Fuera de la base: se añaden solo si hacen falta |
+| 18 hojas de estilo y 16 scripts superpuestos | Un HTML, un CSS y seis módulos JS |
+| Altas automáticas de fuentes a partir de Google Noticias | Búsqueda cada 48 h entre los medios pendientes y los que enlazan dos o más fuentes propias |
 
 ## Qué se conserva
 
@@ -21,14 +21,19 @@ Versión publicada en https://medinacaj.github.io/radar-rss/ desde el 27-12-2026
 - Los RSS de salida mantienen su dirección: `feeds/<categoría>.xml` y `feeds/mas-cubierto.xml`.
 - Privacidad: sin cuentas, analítica ni servidor propio.
 
-Las carpetas propias, las etiquetas y los temas seguidos de la v1 no se muestran todavía; sus datos no se tocan.
+## Herramientas
+
+Las de la v1 vuelven a estar disponibles y leen los mismos datos del navegador: Agenda (lista, calendario, guardadas, `.ics`), Resumen del día (escuchar, copiar, WhatsApp), radar gráfico, lo más cubierto, comparación entre medios, temas en alza y seguidos, carpetas, etiquetas, búsquedas guardadas, filtros, vista previa y panel de lectura, atajos, OPML, CSV, respaldo v2/v3 y lectura sin conexión.
+
+Una petición de mejora no autoriza a retirar ninguna (D-13).
 
 ## Estructura
 
 - `sources/catalogo.json`: fuentes, temas, medios pendientes de feed y entradas retiradas. Lo genera `tools/migrar.py` desde `../sources/feeds.opml` y `sources/verificadas.json`; no se edita a mano.
-- `radar/`: `net` (descarga), `parse` (RSS/Atom), `topics` (búsquedas por tema), `collect` (edición completa).
+- `radar/`: `net` (descarga), `parse` (RSS/Atom), `topics` (búsquedas por tema), `descubrir` (fuentes nuevas), `v1` (lo que se reutiliza de `../scripts`: temas en alza, imágenes del medio y validación), `collect` (edición completa).
+- La agenda la recoge `../scripts/collect_events.py` con `../sources/events*.json`, y se guarda aparte del estado de las noticias.
 - `tools/descubrir.py`: busca feeds oficiales respetando `robots.txt`. Su resultado se revisa antes de entrar en `verificadas.json`.
-- `web/`: sitio estático. Funciona en cualquier carpeta y hosting.
+- `web/`: sitio estático. Funciona en cualquier carpeta y hosting. `base.js` (datos y utilidades), `app.js` (rutas, menú y listado), `portada.js` (portada y resumen), `agenda.js`, `historia.js` (vista previa) y `ajustes.js`. Al cambiar un módulo, subir `?v=` en todos a la vez.
 
 ## Comprobado con fuentes reales (27-12-2026)
 
@@ -55,5 +60,5 @@ python -m http.server -d web 8000
 
 ## Pendiente
 
-- Medios en `pending` y carpetas, etiquetas y temas seguidos de la v1.
+- Medios en `pending`.
 - Puntualidad: el cron de GitHub se retrasa varias horas.

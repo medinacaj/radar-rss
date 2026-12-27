@@ -51,3 +51,7 @@ Decisión expresa del propietario (28-11-2026), que acota D-05 sin sustituirla: 
 ## D-12 — Reemplazo por la versión reconstruida [CONFIRMADO]
 
 Decisión expresa del propietario (27-12-2026): rehacer el producto desde cero y reemplazar ya la versión publicada, sabiendo que dejan de publicarse Agenda, Resumen y los medios que solo llegaban por Google Noticias. Sustituye D-06 en cuanto al catálogo de 444 suscripciones (la retención de 45/730 días se mantiene) y deja sin efecto D-07 (AUTO) y D-11 (Agenda) mientras esas funciones no vuelvan. Siguen vigentes D-01 a D-05, D-08 en cuanto a respetar robots y denegaciones, y D-09. La v1 se conserva en el repositorio y puede republicarse a mano con `deploy.yml`.
+
+## D-13 — Mejorar no es quitar herramientas [CONFIRMADO]
+
+Instrucción expresa del propietario (27-12-2026): «te dije que lo mejoraras; no que le quitaras herramientas». La v2 debe conservar todas las funciones de la v1. Corrige D-12 en lo relativo a Agenda y Resumen, que vuelven a publicarse, y restablece D-07 y D-11 con las fuentes de la v2. No reintroduce Google Noticias.

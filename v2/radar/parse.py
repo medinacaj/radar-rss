@@ -13,6 +13,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 import feedparser
 
 from .net import safe_url
+from .v1 import publisher_content_type
 
 PREFIX = re.compile(r'^\s*[A-ZÁÉÍÓÚÑ]+\s*[—–-]\s*')
 
@@ -40,7 +41,7 @@ def article_id(link: str) -> str:
 class _Text(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.parts, self.image, self.skip = [], None, 0
+        self.parts, self.image, self.skip, self.links = [], None, 0, set()
 
     def handle_starttag(self, tag, attrs):
         if tag in ('script', 'style'):
@@ -48,6 +49,8 @@ class _Text(HTMLParser):
         elif tag == 'img' and not self.image:
             attrs = dict(attrs)
             self.image = safe_url(attrs.get('src')) or safe_url(attrs.get('data-src'))
+        elif tag == 'a' and safe_url(dict(attrs).get('href')):
+            self.links.add((urlsplit(dict(attrs)['href'].strip()).hostname or '').removeprefix('www.'))
 
     def handle_endtag(self, tag):
         if tag in ('script', 'style') and self.skip:
@@ -58,10 +61,12 @@ class _Text(HTMLParser):
             self.parts.append(data)
 
 
-def plain(html: str | None) -> tuple[str, str | None]:
+def plain(html: str | None, links: set | None = None) -> tuple[str, str | None]:
     parser = _Text()
     parser.feed(html or '')
     parser.close()
+    if links is not None:
+        links |= parser.links
     return re.sub(r'\s+', ' ', ' '.join(parser.parts)).strip(), parser.image
 
 
@@ -89,7 +94,9 @@ def _image(entry, embedded: str | None) -> str | None:
     return embedded
 
 
-def parse_feed(raw: bytes, source: dict, now: datetime, limit: int = 50) -> list[dict]:
+def parse_feed(raw: bytes, source: dict, now: datetime, limit: int = 50,
+               links: set | None = None) -> list[dict]:
+    """En `links` se anotan los sitios que enlaza el medio: pistas para descubrir fuentes."""
     feed = feedparser.parse(raw)
     if not feed.get('version') or (feed.get('bozo') and not feed.entries):
         raise InvalidFeed('La respuesta no es RSS ni Atom')
@@ -103,16 +110,20 @@ def parse_feed(raw: bytes, source: dict, now: datetime, limit: int = 50) -> list
             date = None  # Una fecha futura no es fiable: se trata como desconocida.
         summary, image = '', None
         for html in [entry.get('summary'), *[c.get('value') for c in entry.get('content') or []]]:
-            text, found = plain(html)
+            text, found = plain(html, links)
             image = image or found
+            for credit in ('The post', 'La entrada', 'El cargo'):  # Firma que WordPress añade al extracto.
+                text = text.partition(f'{credit} {title[:25]}')[0].rstrip()
             if not summary and text and fold(text) != fold(title):
                 summary = text
+        kind = publisher_content_type(entry).get('content_type')  # Solo si el medio lo declara.
         items.append({
             'id': article_id(link), 'title': _shorten(title, 250), 'url': link,
             'summary': _shorten(summary, 280), 'image': _image(entry, image),
             'published_at': iso(date), 'first_seen_at': iso(now),
             'publisher': PREFIX.sub('', source['name']).split(' | ')[0].strip(),
             'source_id': source['id'], 'category': source['category'],
+            **({'type': kind} if kind else {}),
         })
     items.sort(key=lambda item: item['published_at'] or '', reverse=True)
     return items[:limit]
