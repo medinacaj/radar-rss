@@ -1,5 +1,7 @@
 # Radar RSS v2
 
+Lector de RSS y agregador de noticias en la nube. [Qué está disponible y qué falta](../README.md).
+
 Versión publicada en https://medinacaj.github.io/radar-rss/ desde el 27-12-2026. La anterior sigue en `../web` y `../scripts`.
 
 ## Qué cambia
