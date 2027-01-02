@@ -55,3 +55,7 @@ Decisión expresa del propietario (27-12-2026): rehacer el producto desde cero y
 ## D-13 — Mejorar no es quitar herramientas [CONFIRMADO]
 
 Instrucción expresa del propietario (27-12-2026): «te dije que lo mejoraras; no que le quitaras herramientas». La v2 debe conservar todas las funciones de la v1. Corrige D-12 en lo relativo a Agenda y Resumen, que vuelven a publicarse, y restablece D-07 y D-11 con las fuentes de la v2. No reintroduce Google Noticias.
+
+## D-14 — Qué es el producto [CONFIRMADO]
+
+Definición del propietario (31-12-2026): Radar-RSS es un «lector de RSS y agregador de noticias en la nube», no un portal de noticias. Reúne sitios web, blogs, boletines, podcasts y algunas redes sociales para leerlos sin depender de algoritmos. El README distingue lo disponible de lo que falta; no anunciar como disponible lo que no exista en `v2/`. La corrección de textos no encarga construir lo que falta.

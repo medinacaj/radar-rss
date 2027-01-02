@@ -1,4 +1,25 @@
-# Radar-RSS · Gestor y lector de fuentes RSS/Atom
+# Radar-RSS · Lector de RSS y agregador de noticias en la nube
+
+Radar-RSS reúne en un solo lugar artículos de sitios web, blogs, boletines, podcasts y algunas redes sociales para leerlos sin depender de algoritmos. **No es un portal de noticias:** no redacta ni publica contenido propio; cada titular abre la publicación original.
+
+Esa es la definición del producto. Lo que ya funciona y lo que falta, comprobado en el código de `v2/` el 02-01-2027:
+
+| Función | Estado |
+|---|---|
+| Fuentes RSS/Atom de medios, blogs y organismos oficiales | Disponible, sobre un catálogo común |
+| Canales de YouTube | Parcial: dos canales en el catálogo, leídos por su feed |
+| Boletines | Falta: no hay ninguno en el catálogo ni recepción por correo |
+| Podcasts | Falta: sin fuentes de pódcast ni reproductor de audio |
+| Telegram y Mastodon | Falta |
+| Añadir una fuente propia desde la web | Falta: importar un OPML solo activa fuentes que ya están en el catálogo |
+| Sincronización entre dispositivos | Falta: todo se guarda en el navegador; se traslada con un respaldo manual |
+| Carpetas y etiquetas | Disponible |
+| Leer después | Parcial: guarda noticias del catálogo, no páginas de cualquier dirección |
+| Resaltar textos, tomar notas y exportar a PDF | Falta |
+| Filtros y búsquedas guardadas | Disponible |
+| Reglas para filtrar lo que entra | Parcial: palabras silenciadas y fuentes ocultas |
+| Seguimiento de palabras clave | Parcial: temas seguidos dentro de las noticias recogidas, sin avisos |
+| Seguimiento de cambios en páginas | Falta |
 
 > **Desde el 27-12-2026 el sitio se publica desde [`v2/`](v2/README.md).** El resto de este documento describe la versión anterior, conservada como vuelta atrás.
 
@@ -252,7 +273,7 @@ La [ampliación de cobertura mundial](docs/fuentes-cobertura-mundial-2026-10-28.
 
 ## Continuidad operativa
 
-**Propósito:** Agregador y lector RSS estático con fuentes OPML y actualización por Actions.
+**Propósito:** Lector de RSS y agregador de noticias en la nube, no un portal de noticias. Sitio estático con catálogo de fuentes y actualización por Actions.
 
 **Límite:** Los feeds externos pueden fallar o quedar desactualizados.
 
