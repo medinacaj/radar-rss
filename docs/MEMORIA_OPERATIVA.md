@@ -129,7 +129,7 @@ Diagnóstico **solo de log** para la agenda: `extract_event(..., diagnostics=dic
 | Infraestructura | GitHub Actions → JSON/RSS estáticos → GitHub Pages. Sin backend, cuentas, BD, pagos, Vercel ni sincronización actual. |
 | Entornos | Desarrollo con fixtures/servidor local; no se identificó staging desplegado independiente. |
 
-La descripción de GitHub se corrigió el 02-01-2027 (antes decía Notisonda); documentación antigua usa /notisonda/ y radar-rss-publico. Son residuos/historia. Código, propietario, URL canónica y despliegue confirman este destino. No se cambiaron ajustes del repositorio.
+La descripción de GitHub aún dice Notisonda; documentación antigua usa /notisonda/ y radar-rss-publico. Son residuos/historia. Código, propietario, URL canónica y despliegue confirman este destino. No se cambiaron ajustes del repositorio.
 
 ## Estado implementado, integrado y verificado
 
